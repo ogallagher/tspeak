@@ -77,6 +77,28 @@ See "Compiler Features, Fixes, and Tests" in [AGENTS.md](AGENTS.md) for test for
 go -C ./tsc test -run='TestLocal/<test name>' ./internal/testrunner
 ```
 
+## JavaScript engine tests
+
+Some Go tests check their results against a real JavaScript engine (for example the `jsnum` and `lsconv` tests). They are skipped when the engine's binary is not found, so run them with `-v` and look for `SKIP` to be sure they ran. Each variable below is read from the environment first, then from the `.env` file at the repository root.
+
+- `TSPEAK_JSTEST_ENGINE`: `node` (default) or `d8-speak`.
+- `NODE`: path to the `node` binary. Without it, `node` is looked up on `PATH`.
+- `V8_SPEAK`: path to a v8-speak checkout. d8-speak runs from `$V8_SPEAK/out/$V8_SPEAK_CONFIG/d8-speak`.
+- `V8_SPEAK_CONFIG`: the build directory under `out/`, by default `<arch>.release` (for example `x64.release`).
+
+If Node.js comes from nvm, `node` is only on `PATH` in shells that load nvm, so editors and non-interactive shells skip the node tests. From a shell where nvm is loaded, record its node in `.env`:
+
+```bash
+nvm use 24
+echo "NODE=$NVM_BIN/node" >> .env
+```
+
+To run the oracle tests on d8-speak:
+
+```bash
+TSPEAK_JSTEST_ENGINE=d8-speak go -C ./tsc test -v ./internal/jsnum ./internal/ls/lsconv
+```
+
 ## Before submitting a pull request
 
 Run:

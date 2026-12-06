@@ -1,20 +1,19 @@
 package lsconv_test
 
 import (
-	"bytes"
-	"encoding/binary"
 	"fmt"
-	"os/exec"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
-	"github.com/microsoft/TypeScript/tsc/internal/json"
 	"github.com/microsoft/TypeScript/tsc/internal/ls/lsconv"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
 	"github.com/microsoft/TypeScript/tsc/internal/parser"
 	"github.com/microsoft/TypeScript/tsc/internal/spanmap"
+	"github.com/microsoft/TypeScript/tsc/internal/testutil/jstest"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 	"gotest.tools/v3/assert"
 )
@@ -297,8 +296,8 @@ func TestConvertersFailedContentMapperPosition(t *testing.T) {
 }
 
 // TestConvertersInvalidUTF8 verifies behavior on text containing invalid UTF-8
-// sequences (e.g. lone continuation bytes). Node's TextDecoder substitutes such
-// bytes with U+FFFD, so the JS-reference test cannot cover this; we assert the
+// sequences (e.g. lone continuation bytes). JS engines decode such bytes to
+// U+FFFD, so the JS-reference test cannot cover this; we assert the
 // expected Go-side behavior directly. Each invalid byte advances the byte
 // position by 1 and the UTF-16 character by 1 (RuneError = 1 code unit).
 func TestConvertersInvalidUTF8(t *testing.T) {
@@ -343,44 +342,30 @@ func TestConvertersInvalidUTF8(t *testing.T) {
 	}
 }
 
-// jsReferenceScript is a Node.js script that, given a list of UTF-8 byte buffers,
+// jsReferenceScript is a jstest script that, given a list of UTF-8 files,
 // computes the authoritative mapping between (line, character in UTF-16 code units)
 // and UTF-8 byte offsets.
 //
-// To avoid any string round-tripping at the protocol boundary, the inputs are sent
-// as raw bytes: the test writes a length-prefixed binary stream to stdin
-// ([uint32 little-endian count][uint32 LE len][bytes]...[uint32 LE len][bytes]).
-// Node reads the buffers and decodes each with TextDecoder('utf-8') — which is
-// essentially what tsserver / sys.ts does when reading file contents from disk
-// (read as Buffer, decode as UTF-8 to a JS string with real UTF-16 semantics).
+// To avoid any string round-tripping at the protocol boundary, each input is
+// written to its own file as raw bytes. The script reads each file twice: as a
+// string decoded as UTF-8 by the JS engine, which is essentially what tsserver /
+// sys.ts does when reading file contents from disk (read as bytes, decode as
+// UTF-8 to a JS string with real UTF-16 semantics), and as the raw bytes.
 //
-// For each input buffer, Node walks the underlying UTF-8 bytes (NOT the decoded
-// string) to identify codepoint boundaries: every byte is the start of a codepoint
-// unless it's a UTF-8 continuation byte (0b10xxxxxx). At each boundary it records
-// the UTF-8 byte offset and the corresponding UTF-16 code unit offset (in the
-// decoded JS string) and (line, char) using the LSP line-break rules
-// (\n, \r, \r\n only).
+// For each input, the script walks the UTF-8 bytes (NOT the decoded string) to
+// identify codepoint boundaries: every byte is the start of a codepoint unless
+// it's a UTF-8 continuation byte (0b10xxxxxx). At each boundary it records the
+// UTF-8 byte offset and the corresponding UTF-16 code unit offset (in the decoded
+// JS string) and (line, char) using the LSP line-break rules (\n, \r, \r\n only).
 //
-// Output is JSON on stdout: [ [ { bytePos, line, char }, ... ], ... ]
+// It returns [ [ { bytePos, line, char }, ... ], ... ].
 const jsReferenceScript = `
-const inChunks = [];
-process.stdin.on('data', c => inChunks.push(c));
-process.stdin.on('end', () => {
-  const buf = Buffer.concat(inChunks);
-  let off = 0;
-  const readU32 = () => { const v = buf.readUInt32LE(off); off += 4; return v; };
-  const n = readU32();
-  const buffers = [];
-  for (let i = 0; i < n; i++) {
-    const len = readU32();
-    buffers.push(buf.subarray(off, off + len));
-    off += len;
-  }
+import { readBytes, readText } from "./host.mjs";
 
-  const decoder = new TextDecoder('utf-8', { fatal: true });
-  const out = buffers.map(bytes => {
-    // Decode the raw UTF-8 bytes to a JS string (this is what sys.ts does with file contents).
-    const text = decoder.decode(bytes);
+export default function (...paths) {
+  return paths.map(path => {
+    const bytes = readBytes(path);
+    const text = readText(path);
 
     // LSP line starts in the *decoded* JS string: \\n, \\r, \\r\\n only.
     const lineStartsJs = [0];
@@ -394,7 +379,7 @@ process.stdin.on('end', () => {
       }
     }
 
-    // Walk the original UTF-8 byte buffer to find codepoint boundaries. Inputs are
+    // Walk the original UTF-8 bytes to find codepoint boundaries. Inputs are
     // valid UTF-8, so we advance bytePos by the sequence length of each lead byte
     // and jsIdx by the corresponding UTF-16 code unit count (1 for BMP, 2 for
     // surrogate pair) of the codepoint at jsIdx in the decoded string.
@@ -407,6 +392,9 @@ process.stdin.on('end', () => {
       jsIdx += cp > 0xFFFF ? 2 : 1;
       boundaries.push({ bytePos, jsIdx });
     }
+    if (jsIdx !== text.length) {
+      throw new Error('decoded length ' + text.length + ' does not match walked length ' + jsIdx + ' in ' + path);
+    }
 
     return boundaries.map(({ bytePos, jsIdx }) => {
       let lo = 0, hi = lineStartsJs.length - 1;
@@ -418,9 +406,7 @@ process.stdin.on('end', () => {
       return { bytePos, line: lo, char: jsIdx - lineStartsJs[lo] };
     });
   });
-
-  process.stdout.write(JSON.stringify(out));
-});
+}
 
 function utf8SeqLen(b) {
   if (b < 0x80) return 1;
@@ -439,38 +425,23 @@ type jsTuple struct {
 
 func runJSReference(t *testing.T, texts []string) [][]jsTuple {
 	t.Helper()
-	if _, err := exec.LookPath("node"); err != nil {
-		t.Skipf("node not available: %v", err)
+	jstest.SkipIfNoEngine(t)
+
+	dir := t.TempDir()
+	paths := make([]string, len(texts))
+	for i, s := range texts {
+		paths[i] = filepath.Join(dir, fmt.Sprintf("text%d.txt", i))
+		assert.NilError(t, os.WriteFile(paths[i], []byte(s), 0o644))
 	}
 
-	// Build a length-prefixed binary stream of the raw UTF-8 bytes:
-	// [uint32 LE count] then for each: [uint32 LE length][bytes].
-	var in bytes.Buffer
-	var u32 [4]byte
-	binary.LittleEndian.PutUint32(u32[:], uint32(len(texts)))
-	in.Write(u32[:])
-	for _, s := range texts {
-		binary.LittleEndian.PutUint32(u32[:], uint32(len(s)))
-		in.Write(u32[:])
-		in.WriteString(s)
-	}
-
-	cmd := exec.Command("node", "-e", jsReferenceScript)
-	cmd.Stdin = &in
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
-		t.Fatalf("node failed: %v\nstderr: %s", err, stderr.String())
-	}
-
-	var out [][]jsTuple
-	assert.NilError(t, json.Unmarshal(stdout.Bytes(), &out))
+	out, err := jstest.EvalScript[[][]jsTuple](t, jsReferenceScript, dir, paths...)
+	assert.NilError(t, err)
 	return out
 }
 
 // TestConvertersAgainstJSReference cross-checks the Go UTF-16 conversions against
-// authoritative results computed by Node.js using real UTF-16 string semantics.
+// authoritative results computed by a JS engine (see jstest) using real UTF-16
+// string semantics.
 func TestConvertersAgainstJSReference(t *testing.T) {
 	t.Parallel()
 

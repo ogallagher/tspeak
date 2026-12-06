@@ -201,7 +201,7 @@ func TestStringRoundtrip(t *testing.T) {
 
 func TestStringJS(t *testing.T) {
 	t.Parallel()
-	jstest.SkipIfNoNodeJS(t)
+	jstest.SkipIfNoEngine(t)
 
 	t.Run("stringTests", func(t *testing.T) {
 		t.Parallel()
@@ -236,7 +236,7 @@ func isFuzzing() bool {
 }
 
 func FuzzStringJS(f *testing.F) {
-	jstest.SkipIfNoNodeJS(f)
+	jstest.SkipIfNoEngine(f)
 
 	if isFuzzing() {
 		// Avoid running anything other than regressions in the fuzzing mode.
@@ -264,7 +264,7 @@ func FuzzStringJS(f *testing.F) {
 }
 
 func FuzzFromStringJS(f *testing.F) {
-	jstest.SkipIfNoNodeJS(f)
+	jstest.SkipIfNoEngine(f)
 
 	if isFuzzing() {
 		// Avoid running anything other than regressions in the fuzzing mode.
@@ -313,7 +313,7 @@ func getStringResultsFromJS(t testing.TB, tests []stringTest) []stringTest {
 	assert.NilError(t, err)
 
 	script := `
-		import fs from 'fs';
+		import { readText } from './host.mjs';
 
 		function fromBits(bits) {
 			const buffer = new ArrayBuffer(8);
@@ -329,7 +329,7 @@ func getStringResultsFromJS(t testing.TB, tests []stringTest) []stringTest {
 		}
 
 		export default function(inputFile) {
-			const input = JSON.parse(fs.readFileSync(inputFile, 'utf8'));
+			const input = JSON.parse(readText(inputFile));
 
 			const output = input.map((input) => ({
 				str: ""+fromBits(input.bits),
@@ -340,7 +340,7 @@ func getStringResultsFromJS(t testing.TB, tests []stringTest) []stringTest {
 		};
 	`
 
-	outputData, err := jstest.EvalNodeScript[[]data](t, script, tmpdir, jsonInputPath)
+	outputData, err := jstest.EvalScript[[]data](t, script, tmpdir, jsonInputPath)
 	assert.NilError(t, err)
 	assert.Equal(t, len(outputData), len(tests))
 

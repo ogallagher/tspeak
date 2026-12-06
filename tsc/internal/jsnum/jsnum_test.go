@@ -93,11 +93,11 @@ func uint32sToNum(a [2]uint32) Number {
 	return numberFromBits(bits)
 }
 
-// evalBinaryOp evaluates a binary JS expression on all cases using Node.js.
-// Skips the calling test if Node.js is not available.
+// evalBinaryOp evaluates a binary JS expression on all cases using the selected JS engine.
+// Skips the calling test if the engine is not available.
 func evalBinaryOp(t *testing.T, op string, xs, ys []Number) []Number {
 	t.Helper()
-	jstest.SkipIfNoNodeJS(t)
+	jstest.SkipIfNoEngine(t)
 
 	tmpdir := t.TempDir()
 	inputs := make([]binaryInput, len(xs))
@@ -113,7 +113,7 @@ func evalBinaryOp(t *testing.T, op string, xs, ys []Number) []Number {
 	assert.NilError(t, err)
 
 	script := fmt.Sprintf(`
-		import fs from 'fs';
+		import { readText } from './host.mjs';
 
 		function fromBits(bits) {
 			const buffer = new ArrayBuffer(8);
@@ -129,7 +129,7 @@ func evalBinaryOp(t *testing.T, op string, xs, ys []Number) []Number {
 		}
 
 		export default function(inputFile) {
-			const input = JSON.parse(fs.readFileSync(inputFile, 'utf8'));
+			const input = JSON.parse(readText(inputFile));
 			return input.map(({x, y}) => {
 				const a = fromBits(x);
 				const b = fromBits(y);
@@ -138,7 +138,7 @@ func evalBinaryOp(t *testing.T, op string, xs, ys []Number) []Number {
 		};
 	`, op)
 
-	results, err := jstest.EvalNodeScript[[]binaryResult](t, script, tmpdir, inputPath)
+	results, err := jstest.EvalScript[[]binaryResult](t, script, tmpdir, inputPath)
 	assert.NilError(t, err)
 	assert.Equal(t, len(results), len(xs))
 
@@ -149,11 +149,11 @@ func evalBinaryOp(t *testing.T, op string, xs, ys []Number) []Number {
 	return out
 }
 
-// evalUnaryOp evaluates a unary JS expression on all cases using Node.js.
-// Skips the calling test if Node.js is not available.
+// evalUnaryOp evaluates a unary JS expression on all cases using the selected JS engine.
+// Skips the calling test if the engine is not available.
 func evalUnaryOp(t *testing.T, op string, xs []Number) []Number {
 	t.Helper()
-	jstest.SkipIfNoNodeJS(t)
+	jstest.SkipIfNoEngine(t)
 
 	tmpdir := t.TempDir()
 	inputs := make([]unaryInput, len(xs))
@@ -169,7 +169,7 @@ func evalUnaryOp(t *testing.T, op string, xs []Number) []Number {
 	assert.NilError(t, err)
 
 	script := fmt.Sprintf(`
-		import fs from 'fs';
+		import { readText } from './host.mjs';
 
 		function fromBits(bits) {
 			const buffer = new ArrayBuffer(8);
@@ -185,7 +185,7 @@ func evalUnaryOp(t *testing.T, op string, xs []Number) []Number {
 		}
 
 		export default function(inputFile) {
-			const input = JSON.parse(fs.readFileSync(inputFile, 'utf8'));
+			const input = JSON.parse(readText(inputFile));
 			return input.map(({x}) => {
 				const a = fromBits(x);
 				return { x, result: toBits(%s) };
@@ -193,7 +193,7 @@ func evalUnaryOp(t *testing.T, op string, xs []Number) []Number {
 		};
 	`, op)
 
-	results, err := jstest.EvalNodeScript[[]unaryResult](t, script, tmpdir, inputPath)
+	results, err := jstest.EvalScript[[]unaryResult](t, script, tmpdir, inputPath)
 	assert.NilError(t, err)
 	assert.Equal(t, len(results), len(xs))
 
@@ -274,7 +274,7 @@ func TestToInt32(t *testing.T) {
 		})
 	}
 
-	t.Run("Node", func(t *testing.T) {
+	t.Run("JS", func(t *testing.T) {
 		jsResults := evalBinaryOp(t, "a | b", inputs, zeros)
 		for i, test := range toInt32Tests {
 			t.Run(fmt.Sprintf("%s (%v)", test.name, float64(test.input)), func(t *testing.T) {
@@ -330,7 +330,7 @@ func TestBitwiseNOT(t *testing.T) {
 		})
 	}
 
-	t.Run("Node", func(t *testing.T) {
+	t.Run("JS", func(t *testing.T) {
 		jsResults := evalUnaryOp(t, "~a", xs)
 		for i, test := range tests {
 			t.Run(fmt.Sprintf("~%v", test.x), func(t *testing.T) {
@@ -367,7 +367,7 @@ func TestBitwiseAND(t *testing.T) {
 		})
 	}
 
-	t.Run("Node", func(t *testing.T) {
+	t.Run("JS", func(t *testing.T) {
 		jsResults := evalBinaryOp(t, "a & b", xs, ys)
 		for i, test := range tests {
 			t.Run(fmt.Sprintf("%v & %v", test.x, test.y), func(t *testing.T) {
@@ -404,7 +404,7 @@ func TestBitwiseOR(t *testing.T) {
 		})
 	}
 
-	t.Run("Node", func(t *testing.T) {
+	t.Run("JS", func(t *testing.T) {
 		jsResults := evalBinaryOp(t, "a | b", xs, ys)
 		for i, test := range tests {
 			t.Run(fmt.Sprintf("%v | %v", test.x, test.y), func(t *testing.T) {
@@ -441,7 +441,7 @@ func TestBitwiseXOR(t *testing.T) {
 		})
 	}
 
-	t.Run("Node", func(t *testing.T) {
+	t.Run("JS", func(t *testing.T) {
 		jsResults := evalBinaryOp(t, "a ^ b", xs, ys)
 		for i, test := range tests {
 			t.Run(fmt.Sprintf("%v ^ %v", test.x, test.y), func(t *testing.T) {
@@ -487,7 +487,7 @@ func TestSignedRightShift(t *testing.T) {
 		})
 	}
 
-	t.Run("Node", func(t *testing.T) {
+	t.Run("JS", func(t *testing.T) {
 		jsResults := evalBinaryOp(t, "a >> b", xs, ys)
 		for i, test := range tests {
 			t.Run(fmt.Sprintf("%v >> %v", test.x, test.y), func(t *testing.T) {
@@ -533,7 +533,7 @@ func TestUnsignedRightShift(t *testing.T) {
 		})
 	}
 
-	t.Run("Node", func(t *testing.T) {
+	t.Run("JS", func(t *testing.T) {
 		jsResults := evalBinaryOp(t, "a >>> b", xs, ys)
 		for i, test := range tests {
 			t.Run(fmt.Sprintf("%v >>> %v", test.x, test.y), func(t *testing.T) {
@@ -577,7 +577,7 @@ func TestLeftShift(t *testing.T) {
 		})
 	}
 
-	t.Run("Node", func(t *testing.T) {
+	t.Run("JS", func(t *testing.T) {
 		jsResults := evalBinaryOp(t, "a << b", xs, ys)
 		for i, test := range tests {
 			t.Run(fmt.Sprintf("%v << %v", test.x, test.y), func(t *testing.T) {
@@ -638,7 +638,7 @@ func TestRemainder(t *testing.T) {
 		})
 	}
 
-	t.Run("Node", func(t *testing.T) {
+	t.Run("JS", func(t *testing.T) {
 		jsResults := evalBinaryOp(t, "a % b", xs, ys)
 		for i, test := range tests {
 			t.Run(fmt.Sprintf("%v %% %v", test.x, test.y), func(t *testing.T) {
@@ -712,7 +712,7 @@ func TestExponentiate(t *testing.T) {
 	// The ES spec says exponentiate is "implementation-approximated".
 	// Different JS engines (V8, SpiderMonkey, JSC) use different pow
 	// implementations that can differ by 1 ULP. Allow that tolerance.
-	t.Run("Node", func(t *testing.T) {
+	t.Run("JS", func(t *testing.T) {
 		jsResults := evalBinaryOp(t, "a ** b", xs, ys)
 		for i, test := range tests {
 			t.Run(fmt.Sprintf("%v ** %v", test.x, test.y), func(t *testing.T) {
