@@ -1,14 +1,14 @@
 ---
 name: compiler-and-fourslash-tests
 description: >
-  How to write, run, and debug compiler tests and fourslash (LSP) tests in the
-  TypeScript repository. Covers test file formats, directives, markers,
+  How to write, run, and debug compiler tests and fourslash (LSP) tests in this
+  repository. Covers test file formats, directives, markers,
   baseline management, and the fourslash verification API.
 ---
 
 # Writing, Running, and Debugging Compiler Tests and Fourslash Tests
 
-This guide covers the complete testing workflow for the TypeScript repository, including compiler tests (type-checking, emit, diagnostics) and fourslash tests (language server features like completions, hover, go-to-definition).
+This guide covers the complete testing workflow for this repository, including compiler tests (type-checking, emit, diagnostics) and fourslash tests (language server features like completions, hover, go-to-definition).
 
 ## 1. Compiler Tests
 

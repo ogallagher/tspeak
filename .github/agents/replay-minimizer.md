@@ -30,7 +30,7 @@ If either is missing, ask the user to provide it before proceeding.
 Use the built-in Go test `TestReplay` located at `internal/lsp/replay_test.go`. Run it from the repository root with:
 
 ```bash
-cd <TypeScript repo root>
+cd <repo root>
 go -C ./tsc test ./internal/lsp/ -run ^TestReplay$ -replay <path/to/replay.txt> -testDir <path/to/project/dir> -timeout 120s 2>&1
 ```
 
