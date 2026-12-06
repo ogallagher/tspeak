@@ -77,7 +77,7 @@ const p: Prop = {
 				},
 			},
 		},
-		UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue},
+		UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue}},
 	})
 	f.VerifyCompletions(t, "b", &fourslash.CompletionsExpectedList{
 		IsIncomplete: false,
@@ -119,7 +119,7 @@ const p: Prop = {
 				},
 			},
 		},
-		UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue},
+		UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue}},
 	})
 	{
 		f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
@@ -138,7 +138,7 @@ const p: Prop = {
 					},
 				},
 			},
-			UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue},
+			UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue}},
 		})
 	}
 	f.VerifyCompletions(t, "d", &fourslash.CompletionsExpectedList{
@@ -166,7 +166,7 @@ const p: Prop = {
 				},
 			},
 		},
-		UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue},
+		UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue}},
 	})
 	{
 		f, done := fourslash.NewFourslash(t, fourslash.GetDefaultCapabilitiesWithOptions(&fourslash.ClientCapabilitiesOptions{
@@ -202,7 +202,7 @@ const p: Prop = {
 					},
 				},
 			},
-			UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue},
+			UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue}},
 		})
 	}
 	{
@@ -235,7 +235,7 @@ const p: Prop = {
 					},
 				},
 			},
-			UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue},
+			UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue}},
 		})
 	}
 }

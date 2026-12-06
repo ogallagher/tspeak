@@ -64,7 +64,7 @@ export class MyComponent extends Component {
 				},
 			},
 		},
-		UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithClassMemberSnippets: core.TSTrue},
+		UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithClassMemberSnippets: core.TSTrue}},
 	})
 	f.GoToFile(t, "/home/src/workspaces/project/utils.ts")
 	f.GoToMarker(t, "")
@@ -90,6 +90,6 @@ export class MyComponent extends Component {
 				},
 			},
 		},
-		UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithClassMemberSnippets: core.TSTrue},
+		UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithClassMemberSnippets: core.TSTrue}},
 	})
 }

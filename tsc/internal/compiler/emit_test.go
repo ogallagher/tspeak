@@ -21,12 +21,16 @@ func TestEmitStopsWritingOnCancellation(t *testing.T) {
 		"/src/b.ts": "export const b = 2;",
 	}, tspath.CaseSensitive)
 	program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
-		Config: tsoptions.NewParsedCommandLine(
-			&core.CompilerOptions{NoLib: core.TSTrue, Declaration: core.TSTrue, SourceMap: core.TSTrue},
-			testFileNames("/src/a.ts", "/src/b.ts"), nil, "/src", tspath.CaseSensitive,
-		),
-		SingleThreaded: core.TSTrue,
-		Host:           compiler.NewCompilerHost(fs, "/", nil, nil, nil),
+		ProgramConfig: compiler.ProgramConfig{
+			Config: tsoptions.NewParsedCommandLine(
+				&core.CompilerOptions{NoLib: core.TSTrue, Declaration: core.TSTrue, SourceMap: core.TSTrue},
+				testFileNames("/src/a.ts", "/src/b.ts"), nil, "/src", tspath.CaseSensitive,
+			),
+			SingleThreaded: core.TSTrue,
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host: compiler.NewCompilerHost(fs, "/", nil, nil, nil),
+		},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -90,8 +94,12 @@ func BenchmarkEmitLongLines(b *testing.B) {
 			host := compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil)
 
 			p, err := compiler.NewProgram(b.Context(), compiler.ProgramOptions{
-				Config: tsoptions.NewParsedCommandLine(&opts, testFileNames("/dev/src/index.ts"), nil, "/dev/src", fs.CaseSensitivity()),
-				Host:   host,
+				ProgramConfig: compiler.ProgramConfig{
+					Config: tsoptions.NewParsedCommandLine(&opts, testFileNames("/dev/src/index.ts"), nil, "/dev/src", fs.CaseSensitivity()),
+				},
+				ProgramHosts: compiler.ProgramHosts{
+					Host: host,
+				},
 			})
 			if err != nil {
 				b.Fatal(err)
@@ -143,8 +151,12 @@ func BenchmarkEmitManyFiles(b *testing.B) {
 	host := compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil)
 
 	p, err := compiler.NewProgram(b.Context(), compiler.ProgramOptions{
-		Config: tsoptions.NewParsedCommandLine(&opts, testFileNames(fileNames...), nil, "/dev/src", fs.CaseSensitivity()),
-		Host:   host,
+		ProgramConfig: compiler.ProgramConfig{
+			Config: tsoptions.NewParsedCommandLine(&opts, testFileNames(fileNames...), nil, "/dev/src", fs.CaseSensitivity()),
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host: host,
+		},
 	})
 	if err != nil {
 		b.Fatal(err)
@@ -199,8 +211,12 @@ func BenchmarkEmitLongLinesWithLineBreaks(b *testing.B) {
 	host := compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil)
 
 	p, err := compiler.NewProgram(b.Context(), compiler.ProgramOptions{
-		Config: tsoptions.NewParsedCommandLine(&opts, testFileNames("/dev/src/index.ts"), nil, "/dev/src", fs.CaseSensitivity()),
-		Host:   host,
+		ProgramConfig: compiler.ProgramConfig{
+			Config: tsoptions.NewParsedCommandLine(&opts, testFileNames("/dev/src/index.ts"), nil, "/dev/src", fs.CaseSensitivity()),
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host: host,
+		},
 	})
 	if err != nil {
 		b.Fatal(err)

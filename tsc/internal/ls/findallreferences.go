@@ -518,8 +518,10 @@ func (l *LanguageService) getNonLocalDefinition(ctx context.Context, entry *Symb
 				continue
 			}
 			return &nonLocalDefinition{
-				uri: lsconv.FileNameToDocumentURI(fileName),
-				pos: lspPosition,
+				position: position{
+					uri: lsconv.FileNameToDocumentURI(fileName),
+					pos: lspPosition,
+				},
 				GetSourcePosition: sync.OnceValue(func() lsproto.HasTextDocumentPosition {
 					mapped := l.tryGetSourcePosition(fileName, startPos)
 					if mapped != nil {
@@ -744,7 +746,8 @@ func (l *LanguageService) getSymbolAndEntries(
 }
 
 func (l *LanguageService) ProvideReferences(ctx context.Context, params *lsproto.ReferenceParams, orchestrator CrossProjectOrchestrator) (lsproto.ReferencesResponse, error) {
-	return l.handleCrossProject(
+	return handleCrossProject(
+		l,
 		ctx,
 		params,
 		orchestrator,
@@ -758,7 +761,8 @@ func (l *LanguageService) ProvideReferences(ctx context.Context, params *lsproto
 }
 
 func (l *LanguageService) provideReferencesFromData(ctx context.Context, params *lsproto.ReferenceParams, orchestrator CrossProjectOrchestrator, data SymbolAndEntriesData) (lsproto.ReferencesResponse, error) {
-	return l.handleCrossProject(
+	return handleCrossProject(
+		l,
 		ctx,
 		params,
 		orchestrator,
@@ -772,7 +776,8 @@ func (l *LanguageService) provideReferencesFromData(ctx context.Context, params 
 }
 
 func (l *LanguageService) ProvideVSReferences(ctx context.Context, params *lsproto.ReferenceParams, orchestrator CrossProjectOrchestrator) (lsproto.VSReferencesResponse, error) {
-	return l.handleCrossProject(
+	return handleCrossProject(
+		l,
 		ctx,
 		params,
 		orchestrator,
@@ -1017,7 +1022,8 @@ func (l *LanguageService) ProvideImplementations(ctx context.Context, params *ls
 }
 
 func (l *LanguageService) provideImplementationsEx(ctx context.Context, params *lsproto.ImplementationParams, options symbolEntryTransformOptions, orchestrator CrossProjectOrchestrator) (lsproto.ImplementationResponse, error) {
-	return l.handleCrossProject(
+	return handleCrossProject(
+		l,
 		ctx,
 		params,
 		orchestrator,
@@ -1031,7 +1037,8 @@ func (l *LanguageService) provideImplementationsEx(ctx context.Context, params *
 }
 
 func (l *LanguageService) provideImplementationsFromData(ctx context.Context, params *lsproto.ImplementationParams, options symbolEntryTransformOptions, orchestrator CrossProjectOrchestrator, data SymbolAndEntriesData) (lsproto.ImplementationResponse, error) {
-	return l.handleCrossProject(
+	return handleCrossProject(
+		l,
 		ctx,
 		params,
 		orchestrator,

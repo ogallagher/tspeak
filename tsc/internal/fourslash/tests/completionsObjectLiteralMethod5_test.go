@@ -56,6 +56,6 @@ const foo: Foo = {
 				},
 			},
 		},
-		UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue},
+		UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue}},
 	})
 }

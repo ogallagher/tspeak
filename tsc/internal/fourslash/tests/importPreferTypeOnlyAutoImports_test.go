@@ -23,9 +23,11 @@ let y = MyV/*value*/;
 	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
 	defer done()
 	f.Configure(t, lsutil.UserPreferences{
-		IncludeCompletionsForModuleExports:    core.TSTrue,
-		IncludeCompletionsForImportStatements: core.TSTrue,
-		PreferTypeOnlyAutoImports:             core.TSTrue,
+		CompletionPreferences: lsutil.CompletionPreferences{
+			IncludeCompletionsForModuleExports:    core.TSTrue,
+			IncludeCompletionsForImportStatements: core.TSTrue,
+		},
+		PreferTypeOnlyAutoImports: core.TSTrue,
 	})
 
 	// Baseline auto-import completions at both markers

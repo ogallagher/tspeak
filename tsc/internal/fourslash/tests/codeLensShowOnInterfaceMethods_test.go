@@ -46,8 +46,10 @@ class AbstractC implements J {
 			f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
 			defer done()
 			f.VerifyBaselineCodeLens(t, &lsutil.UserPreferences{
-				ImplementationsCodeLensEnabled:                core.TSTrue,
-				ImplementationsCodeLensShowOnInterfaceMethods: value,
+				CodeLensUserPreferences: lsutil.CodeLensUserPreferences{
+					ImplementationsCodeLensEnabled:                core.TSTrue,
+					ImplementationsCodeLensShowOnInterfaceMethods: value,
+				},
 			})
 		})
 	}

@@ -28,8 +28,10 @@ a/**/
 	defer done()
 	f.VerifyCompletions(t, "", &fourslash.CompletionsExpectedList{
 		UserPreferences: &lsutil.UserPreferences{
-			IncludeCompletionsForModuleExports:    core.TSTrue,
-			IncludeCompletionsForImportStatements: core.TSTrue,
+			CompletionPreferences: lsutil.CompletionPreferences{
+				IncludeCompletionsForModuleExports:    core.TSTrue,
+				IncludeCompletionsForImportStatements: core.TSTrue,
+			},
 		},
 		IsIncomplete: false,
 		ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{
@@ -43,9 +45,11 @@ a/**/
 	f.BaselineAutoImportsCompletions(t, []string{""})
 	f.VerifyCompletions(t, "", &fourslash.CompletionsExpectedList{
 		UserPreferences: &lsutil.UserPreferences{
-			// completion autoimport preferences off; this tests if fourslash server communication correctly registers changes in user preferences
-			IncludeCompletionsForModuleExports:    core.TSFalse,
-			IncludeCompletionsForImportStatements: core.TSFalse,
+			CompletionPreferences: lsutil.CompletionPreferences{
+				// completion autoimport preferences off; this tests if fourslash server communication correctly registers changes in user preferences
+				IncludeCompletionsForModuleExports:    core.TSFalse,
+				IncludeCompletionsForImportStatements: core.TSFalse,
+			},
 		},
 		IsIncomplete: false,
 		ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{
@@ -74,8 +78,10 @@ a/**/
 	defer done()
 	f.VerifyCompletions(t, "", &fourslash.CompletionsExpectedList{
 		UserPreferences: &lsutil.UserPreferences{
-			IncludeCompletionsForModuleExports:    core.TSTrue,
-			IncludeCompletionsForImportStatements: core.TSTrue,
+			CompletionPreferences: lsutil.CompletionPreferences{
+				IncludeCompletionsForModuleExports:    core.TSTrue,
+				IncludeCompletionsForImportStatements: core.TSTrue,
+			},
 		},
 		IsIncomplete: false,
 		ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{
@@ -106,8 +112,10 @@ b/**/
 	defer done()
 	f.VerifyCompletions(t, "", &fourslash.CompletionsExpectedList{
 		UserPreferences: &lsutil.UserPreferences{
-			IncludeCompletionsForModuleExports:    core.TSTrue,
-			IncludeCompletionsForImportStatements: core.TSTrue,
+			CompletionPreferences: lsutil.CompletionPreferences{
+				IncludeCompletionsForModuleExports:    core.TSTrue,
+				IncludeCompletionsForImportStatements: core.TSTrue,
+			},
 		},
 		IsIncomplete: false,
 		ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{

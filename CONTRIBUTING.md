@@ -8,7 +8,8 @@ AI tools may be used to help write issues and pull requests. [AGENTS.md](AGENTS.
 
 ## Prerequisites
 
-- Go 1.27
+- Go 1.26. The repository stays on Go 1.26, the last release that supports macOS 12, so don't use Go 1.27 language features or standard library APIs.
+- For editor support, gopls v0.23.0 (newer gopls releases require Go 1.27). Install it with your local toolchain so Go doesn't download a newer one: `GOTOOLCHAIN=local go install golang.org/x/tools/gopls@v0.23.0`. In VS Code, also turn off `go.toolsManagement.autoUpdate` so the Go extension doesn't replace it with the latest gopls.
 - Node.js 24
 - npm (the version declared by `packageManager` in `package.json`)
 - Git

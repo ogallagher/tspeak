@@ -52,7 +52,7 @@ abstract class B1 extends A {
 				},
 			},
 		},
-		UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithClassMemberSnippets: core.TSTrue},
+		UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithClassMemberSnippets: core.TSTrue}},
 	})
 	f.VerifyCompletions(t, "b", &fourslash.CompletionsExpectedList{
 		IsIncomplete: false,
@@ -74,10 +74,10 @@ abstract class B1 extends A {
 				},
 			},
 		},
-		UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithClassMemberSnippets: core.TSTrue},
+		UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithClassMemberSnippets: core.TSTrue}},
 	})
 	f.VerifyApplyCodeActionFromCompletion(t, new("b"), &fourslash.ApplyCodeActionFromCompletionOptions{
-		UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithClassMemberSnippets: core.TSTrue},
+		UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithClassMemberSnippets: core.TSTrue}},
 		Name:            "P",
 		Source:          "ClassMemberSnippet/",
 		Description:     "Update modifiers of 'P'",

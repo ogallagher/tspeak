@@ -130,7 +130,9 @@ func TestContentMapperModuleResolverProjectContext(t *testing.T) {
 	session := NewStandaloneSession(init, nil)
 	defer session.Close()
 	snapshot, err := session.handleCreateSnapshot(t.Context(), &CreateSnapshotParams{
-		OpenProjects: []DocumentIdentifier{{FileName: "/a/tsconfig.json"}, {FileName: "/b/tsconfig.json"}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenProjects: []DocumentIdentifier{{FileName: "/a/tsconfig.json"}, {FileName: "/b/tsconfig.json"}},
+		},
 	})
 	assert.NilError(t, err)
 	for _, test := range []struct {
@@ -252,7 +254,7 @@ func TestCreateProgramUsesStaticModuleResolutions(t *testing.T) {
 	assert.NilError(t, err)
 
 	response, err := session.handleCreateSnapshot(context.Background(), &CreateSnapshotParams{
-		SnapshotRequestChangesParams: SnapshotRequestChangesParams{ //nolint:modernize
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
 			CreatePrograms: []*CreateSnapshotProgramParams{{
 				RootFiles: []DocumentIdentifier{{FileName: root}},
 				CompilerOptions: core.CompilerOptions{
@@ -315,7 +317,7 @@ func TestCustomModuleResolutionsSkipUnsafeRewriteDiagnostic(t *testing.T) {
 	assert.NilError(t, err)
 
 	response, err := session.handleCreateSnapshot(t.Context(), &CreateSnapshotParams{
-		SnapshotRequestChangesParams: SnapshotRequestChangesParams{ //nolint:modernize
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
 			CreatePrograms: []*CreateSnapshotProgramParams{{
 				RootFiles:       []DocumentIdentifier{{FileName: root}, {FileName: staticTarget}, {FileName: callbackTarget}},
 				CompilerOptions: compilerOptions(),

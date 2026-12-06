@@ -26,10 +26,12 @@ func TestCreateSnapshotUsesIndependentRoots(t *testing.T) {
 	defer session.Close()
 
 	firstResponse, err := session.handleCreateSnapshot(context.Background(), &CreateSnapshotParams{
-		CreatePrograms: []*CreateSnapshotProgramParams{{
-			RootFiles:       []DocumentIdentifier{{FileName: "/home/projects/p/src/index.ts"}},
-			CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
-		}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			CreatePrograms: []*CreateSnapshotProgramParams{{
+				RootFiles:       []DocumentIdentifier{{FileName: "/home/projects/p/src/index.ts"}},
+				CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
+			}},
+		},
 	})
 	assert.NilError(t, err)
 	assert.Equal(t, firstResponse.Snapshot, SnapshotID(1))
@@ -59,14 +61,16 @@ func TestCreateSnapshotCreatesPrograms(t *testing.T) {
 	defer session.Close()
 
 	response, err := session.handleCreateSnapshot(context.Background(), &CreateSnapshotParams{
-		CreatePrograms: []*CreateSnapshotProgramParams{
-			{
-				RootFiles:       []DocumentIdentifier{{FileName: fileA}, {FileName: fileB}},
-				CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue, Strict: core.TSTrue},
-			},
-			{
-				RootFiles:       []DocumentIdentifier{{FileName: fileB}},
-				CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			CreatePrograms: []*CreateSnapshotProgramParams{
+				{
+					RootFiles:       []DocumentIdentifier{{FileName: fileA}, {FileName: fileB}},
+					CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue, Strict: core.TSTrue},
+				},
+				{
+					RootFiles:       []DocumentIdentifier{{FileName: fileB}},
+					CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
+				},
 			},
 		},
 	})
@@ -99,10 +103,12 @@ func TestCreateSnapshotPreservesWindowsRootDriveLetterCase(t *testing.T) {
 	defer session.Close()
 
 	response, err := session.handleCreateSnapshot(context.Background(), &CreateSnapshotParams{
-		CreatePrograms: []*CreateSnapshotProgramParams{{
-			RootFiles:       []DocumentIdentifier{{URI: "file:///D%3A/repo/index.ts"}},
-			CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
-		}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			CreatePrograms: []*CreateSnapshotProgramParams{{
+				RootFiles:       []DocumentIdentifier{{URI: "file:///D%3A/repo/index.ts"}},
+				CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
+			}},
+		},
 	})
 	assert.NilError(t, err)
 
@@ -128,9 +134,11 @@ func TestSnapshotOperationResponseOmitsUnrequestedFields(t *testing.T) {
 	assert.Equal(t, string(encoded), `{}`)
 
 	response, err = session.handleCreateSnapshot(context.Background(), &CreateSnapshotParams{
-		CreatePrograms:      []*CreateSnapshotProgramParams{},
-		ReconfigurePrograms: []*ReconfigureSnapshotProgramParams{},
-		OpenFiles:           []DocumentIdentifier{},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			CreatePrograms:      []*CreateSnapshotProgramParams{},
+			ReconfigurePrograms: []*ReconfigureSnapshotProgramParams{},
+			OpenFiles:           []DocumentIdentifier{},
+		},
 	})
 	assert.NilError(t, err)
 	encoded, err = json.Marshal(response.Operation)
@@ -150,10 +158,12 @@ func TestUpdateSnapshotReconfiguresSyntheticProgram(t *testing.T) {
 	defer session.Close()
 
 	created, err := session.handleCreateSnapshot(context.Background(), &CreateSnapshotParams{
-		CreatePrograms: []*CreateSnapshotProgramParams{{
-			RootFiles:       []DocumentIdentifier{{FileName: "/home/projects/p/a.ts"}},
-			CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
-		}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			CreatePrograms: []*CreateSnapshotProgramParams{{
+				RootFiles:       []DocumentIdentifier{{FileName: "/home/projects/p/a.ts"}},
+				CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
+			}},
+		},
 	})
 	assert.NilError(t, err)
 	programID := (*created.Operation.CreatedPrograms)[0]
@@ -161,11 +171,13 @@ func TestUpdateSnapshotReconfiguresSyntheticProgram(t *testing.T) {
 	reconfigured, err := session.handleUpdateSnapshot(context.Background(), &UpdateSnapshotParams{
 		Snapshot: created.Snapshot,
 		Changes: &CreateSnapshotParams{
-			ReconfigurePrograms: []*ReconfigureSnapshotProgramParams{{
-				Id:              programID,
-				RootFiles:       []DocumentIdentifier{{FileName: "/home/projects/p/b.ts"}},
-				CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue, Strict: core.TSTrue},
-			}},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				ReconfigurePrograms: []*ReconfigureSnapshotProgramParams{{
+					Id:              programID,
+					RootFiles:       []DocumentIdentifier{{FileName: "/home/projects/p/b.ts"}},
+					CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue, Strict: core.TSTrue},
+				}},
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -205,8 +217,10 @@ func TestReconfigureSyntheticProgramValidation(t *testing.T) {
 	assert.ErrorContains(t, err, "cannot be reconfigured and removed")
 
 	_, err = session.handleCreateSnapshot(context.Background(), &CreateSnapshotParams{
-		CreatePrograms:      []*CreateSnapshotProgramParams{{}},
-		ReconfigurePrograms: []*ReconfigureSnapshotProgramParams{program},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			CreatePrograms:      []*CreateSnapshotProgramParams{{}},
+			ReconfigurePrograms: []*ReconfigureSnapshotProgramParams{program},
+		},
 	})
 	assert.ErrorContains(t, err, "not found for reconfiguration")
 }
@@ -236,7 +250,9 @@ func TestCreateSnapshotRejectsRemovingProgramFromIndependentRoot(t *testing.T) {
 	defer session.Close()
 
 	_, err := session.handleCreateSnapshot(context.Background(), &CreateSnapshotParams{
-		RemovePrograms: []project.SyntheticProjectID{syntheticProjectID(1)},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			RemovePrograms: []project.SyntheticProjectID{syntheticProjectID(1)},
+		},
 	})
 	assert.ErrorContains(t, err, "synthetic program not found for removal: /dev/null/synthetic/1")
 }
@@ -251,10 +267,12 @@ func TestUpdateSnapshotEnsuresSyntheticProgram(t *testing.T) {
 	defer session.Close()
 
 	created, err := session.handleCreateSnapshot(context.Background(), &CreateSnapshotParams{
-		CreatePrograms: []*CreateSnapshotProgramParams{{
-			RootFiles:       []DocumentIdentifier{{FileName: fileName}},
-			CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
-		}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			CreatePrograms: []*CreateSnapshotProgramParams{{
+				RootFiles:       []DocumentIdentifier{{FileName: fileName}},
+				CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
+			}},
+		},
 	})
 	assert.NilError(t, err)
 	assert.Equal(t, created.Projects[0].Dirty, false)
@@ -273,7 +291,9 @@ func TestUpdateSnapshotEnsuresSyntheticProgram(t *testing.T) {
 	ensured, err := session.handleUpdateSnapshot(context.Background(), &UpdateSnapshotParams{
 		Snapshot: dirty.Snapshot,
 		Changes: &CreateSnapshotParams{
-			EnsurePrograms: &EnsurePrograms{Projects: []project.ID{projectID}},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				EnsurePrograms: &EnsurePrograms{Projects: []project.ID{projectID}},
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -295,13 +315,15 @@ func TestCreateProgramReportsNonCompositeProjectReference(t *testing.T) {
 	defer session.Close()
 
 	response, err := session.handleCreateSnapshot(context.Background(), &CreateSnapshotParams{
-		CreatePrograms: []*CreateSnapshotProgramParams{{
-			RootFiles:       []DocumentIdentifier{{FileName: root}},
-			CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
-			Options: &CreateProgramOptions{
-				ProjectReferences: []*core.ProjectReference{{Path: referenced, OriginalPath: "../lib"}},
-			},
-		}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			CreatePrograms: []*CreateSnapshotProgramParams{{
+				RootFiles:       []DocumentIdentifier{{FileName: root}},
+				CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
+				Options: &CreateProgramOptions{
+					ProjectReferences: []*core.ProjectReference{{Path: referenced, OriginalPath: "../lib"}},
+				},
+			}},
+		},
 	})
 	assert.NilError(t, err)
 	projectID := session.snapshots[response.Snapshot].snapshot.ProjectCollection.GetProject((*response.Operation.CreatedPrograms)[0].AsID()).Handle()

@@ -1234,7 +1234,8 @@ func (r *resolutionState) loadModuleFromNearestNodeModulesDirectory(typesScopeOn
 }
 
 func (r *resolutionState) loadModuleFromNearestNodeModulesDirectoryWorker(ext extensions, mode core.ResolutionMode, typesScopeOnly bool) *resolved {
-	result, _ := r.containingDirectory.ForEachAncestorDirectory(
+	result, _ := tspath.ForEachAncestorDirectoryPath(
+		r.containingDirectory,
 		func(directory tspath.RootedDirectoryPath) (result *resolved, stop bool) {
 			// !!! stop at global cache
 			if directory.AsPath().BaseName() != "node_modules" {

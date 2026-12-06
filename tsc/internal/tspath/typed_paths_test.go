@@ -680,7 +680,7 @@ func TestForEachAncestorDirectoryPath(t *testing.T) {
 	t.Parallel()
 
 	var ancestors []RootedDirectoryPath
-	RootedDirectoryPathFromNormalized("/project/src/lib").ForEachAncestorDirectory(func(directory RootedDirectoryPath) (struct{}, bool) {
+	ForEachAncestorDirectoryPath(RootedDirectoryPathFromNormalized("/project/src/lib"), func(directory RootedDirectoryPath) (struct{}, bool) {
 		ancestors = append(ancestors, directory)
 		return struct{}{}, false
 	})

@@ -90,11 +90,17 @@ func (prefixedSupplementalHandler) HandleRequest(ctx context.Context, method str
 			}}).Tuples()
 			mappings := spanmap.New(segments).Tuples()
 			return contentmapper.TransformResult{
-				Text: p.Content[:thirdStart], Extension: ".ts", Mappings: canonicalMappings,
-				Supplemental: []contentmapper.SupplementalOutput{{
-					Text:      supplementalText,
+				MappedOutput: contentmapper.MappedOutput{
+					Text:      p.Content[:thirdStart],
 					Extension: ".ts",
-					Mappings:  mappings,
+					Mappings:  canonicalMappings,
+				},
+				Supplemental: []contentmapper.SupplementalOutput{{
+					MappedOutput: contentmapper.MappedOutput{
+						Text:      supplementalText,
+						Extension: ".ts",
+						Mappings:  mappings,
+					},
 				}},
 			}, nil
 		}
@@ -114,9 +120,11 @@ func (prefixedSupplementalHandler) HandleRequest(ctx context.Context, method str
 		return contentmapper.TransformResult{
 			MappedOutput: canonical,
 			Supplemental: []contentmapper.SupplementalOutput{{
-				Text:      supplementalText,
-				Extension: ".ts",
-				Mappings:  mappings,
+				MappedOutput: contentmapper.MappedOutput{
+					Text:      supplementalText,
+					Extension: ".ts",
+					Mappings:  mappings,
+				},
 			}},
 		}, nil
 	default:
@@ -133,14 +141,16 @@ func (unmappedFoldingHandler) HandleRequest(ctx context.Context, method string, 
 	case contentmapper.MethodTransform:
 		mappings := spanmap.New(nil).Tuples()
 		return contentmapper.TransformResult{
-			Text: `import "a";
+			MappedOutput: contentmapper.MappedOutput{
+				Text: `import "a";
 import "b";
 /*
  * generated
  */
 export {};`,
-			Extension: ".ts",
-			Mappings:  mappings,
+				Extension: ".ts",
+				Mappings:  mappings,
+			},
 		}, nil
 	default:
 		return nil, fmt.Errorf("contentmappertest: unexpected method %q", method)

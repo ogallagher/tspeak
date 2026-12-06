@@ -45,10 +45,10 @@ class BFoo extends AFoo {
 				},
 			},
 		},
-		UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithClassMemberSnippets: core.TSTrue},
+		UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithClassMemberSnippets: core.TSTrue}},
 	})
 	f.VerifyApplyCodeActionFromCompletion(t, new("b"), &fourslash.ApplyCodeActionFromCompletionOptions{
-		UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithClassMemberSnippets: core.TSTrue},
+		UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithClassMemberSnippets: core.TSTrue}},
 		Name:            "bar",
 		Source:          "ClassMemberSnippet/",
 		Description:     "Update modifiers of 'bar'",

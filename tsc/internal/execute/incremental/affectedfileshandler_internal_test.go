@@ -21,7 +21,7 @@ func buildTestProgram(t *testing.T, fs vfs.FS) *Program {
 	config, diagnostics := tsoptions.GetParsedCommandLineOfConfigFile("/tsconfig.json", &core.CompilerOptions{}, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
 	assert.Equal(t, len(diagnostics), 0)
 	old := ReadBuildInfoProgram(config, NewBuildInfoReader(host), host)
-	program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{Config: config, Host: host})
+	program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{ProgramConfig: compiler.ProgramConfig{Config: config}, ProgramHosts: compiler.ProgramHosts{Host: host}})
 	assert.NilError(t, err)
 	return NewProgram(program, old, CreateHost(host), nil, false)
 }

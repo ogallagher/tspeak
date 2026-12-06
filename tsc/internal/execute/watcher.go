@@ -535,8 +535,12 @@ func (w *Watcher) doBuild(ctx context.Context) error {
 	}
 
 	program, err := compiler.NewProgram(ctx, compiler.ProgramOptions{
-		Config: w.config,
-		Host:   host,
+		ProgramConfig: compiler.ProgramConfig{
+			Config: w.config,
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host: host,
+		},
 	})
 	if err != nil {
 		cached.DisableAndClearCache()

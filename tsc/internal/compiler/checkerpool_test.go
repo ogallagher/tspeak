@@ -23,9 +23,13 @@ func TestCheckerGroupStopsOnCancellation(t *testing.T) {
 	}, tspath.CaseSensitive)
 	config := tsoptions.NewParsedCommandLine(&core.CompilerOptions{NoLib: core.TSTrue}, []tspath.RootedFilePath{"/src/a.ts", "/src/b.ts"}, nil, "/src", tspath.CaseSensitive)
 	program, err := NewProgram(t.Context(), ProgramOptions{
-		Config:         config,
-		SingleThreaded: core.TSTrue,
-		Host:           NewCompilerHost(fs, "/", nil, nil, nil),
+		ProgramConfig: ProgramConfig{
+			Config:         config,
+			SingleThreaded: core.TSTrue,
+		},
+		ProgramHosts: ProgramHosts{
+			Host: NewCompilerHost(fs, "/", nil, nil, nil),
+		},
 	})
 	assert.NilError(t, err)
 	ctx, cancel := context.WithCancel(t.Context())
@@ -50,9 +54,13 @@ func TestSemanticDiagnosticsWithCancelledContext(t *testing.T) {
 			}, tspath.CaseSensitive)
 			config := tsoptions.NewParsedCommandLine(&core.CompilerOptions{NoLib: core.TSTrue}, []tspath.RootedFilePath{"/src/a.ts", "/src/b.ts"}, nil, "/src", tspath.CaseSensitive)
 			program, err := NewProgram(t.Context(), ProgramOptions{
-				Config:         config,
-				SingleThreaded: singleThreaded,
-				Host:           NewCompilerHost(fs, "/", nil, nil, nil),
+				ProgramConfig: ProgramConfig{
+					Config:         config,
+					SingleThreaded: singleThreaded,
+				},
+				ProgramHosts: ProgramHosts{
+					Host: NewCompilerHost(fs, "/", nil, nil, nil),
+				},
 			})
 			assert.NilError(t, err)
 			ctx, cancel := context.WithCancel(t.Context())
@@ -68,8 +76,10 @@ func TestGetSourceFileForResolvedModuleUsesResolvedPath(t *testing.T) {
 	path := tspath.PathKey("/resolved.ts")
 	file := &ast.SourceFile{}
 	program := &Program{
-		filesByPath: map[tspath.PathKey]*ast.SourceFile{
-			path: file,
+		processedFiles: processedFiles{
+			filesByPath: map[tspath.PathKey]*ast.SourceFile{
+				path: file,
+			},
 		},
 	}
 

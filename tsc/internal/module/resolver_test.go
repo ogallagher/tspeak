@@ -138,7 +138,10 @@ func TestExtraExtensionIncludeModuleSuffixes(t *testing.T) {
 				},
 				ExtraExtensions: []string{".toml"},
 				ContentMapperFileMatcher: contentmapper.NewFileMatcher([]*contentmapper.Mapper{{
-					Extensions: []string{".toml"}, Include: test.include,
+					Definition: contentmapper.Definition{
+						Extensions: []string{".toml"},
+						Include:    test.include,
+					},
 				}}, "/project", fs.CaseSensitivity()),
 			})
 			for _, rebound := range []*DefaultResolver{resolver, resolver.GetResolutionData().Clone().NewResolver(host)} {

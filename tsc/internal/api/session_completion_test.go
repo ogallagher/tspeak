@@ -46,7 +46,9 @@ func TestCompletionSymbolTypeIsResolvable(t *testing.T) {
 	defer session.Close()
 
 	snapshotResp, err := session.handleCreateSnapshot(t.Context(), &CreateSnapshotParams{
-		OpenFiles: []DocumentIdentifier{{FileName: fileName}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenFiles: []DocumentIdentifier{{FileName: fileName}},
+		},
 	})
 	assert.NilError(t, err)
 
@@ -118,7 +120,9 @@ func TestCompletionOnInferredProject(t *testing.T) {
 	defer session.Close()
 
 	snapshotResp, err := session.handleCreateSnapshot(t.Context(), &CreateSnapshotParams{
-		OpenFiles: []DocumentIdentifier{{FileName: fileName}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenFiles: []DocumentIdentifier{{FileName: fileName}},
+		},
 	})
 	assert.NilError(t, err)
 
@@ -156,15 +160,19 @@ func TestCompletionRetriesWithAutoImports(t *testing.T) {
 	})
 	defer projectSession.Close()
 	projectSession.Configure(lsutil.UserPreferences{
-		IncludeCompletionsForModuleExports:    core.TSTrue,
-		IncludeCompletionsForImportStatements: core.TSTrue,
+		CompletionPreferences: lsutil.CompletionPreferences{
+			IncludeCompletionsForModuleExports:    core.TSTrue,
+			IncludeCompletionsForImportStatements: core.TSTrue,
+		},
 	})
 
 	session := NewLSPSession(projectSession, nil)
 	defer session.Close()
 
 	snapshotResp, err := session.handleCreateSnapshot(t.Context(), &CreateSnapshotParams{
-		OpenFiles: []DocumentIdentifier{{FileName: fileName}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenFiles: []DocumentIdentifier{{FileName: fileName}},
+		},
 	})
 	assert.NilError(t, err)
 	proj, err := session.handleGetDefaultProjectForFile(t.Context(), &GetDefaultProjectForFileParams{
@@ -209,9 +217,13 @@ func TestCompletionWithSymbolsRequiresPreparedAutoImports(t *testing.T) {
 	defer session.Close()
 
 	snapshotResp, err := session.handleCreateSnapshot(t.Context(), &CreateSnapshotParams{
-		OpenFiles: []DocumentIdentifier{{FileName: fileName}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenFiles: []DocumentIdentifier{{FileName: fileName}},
+		},
 		UserPreferences: &lsutil.UserPreferences{
-			IncludeCompletionsForModuleExports: core.TSTrue,
+			CompletionPreferences: lsutil.CompletionPreferences{
+				IncludeCompletionsForModuleExports: core.TSTrue,
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -250,10 +262,14 @@ func TestCompletionWithSymbolsUsesPreparedSnapshot(t *testing.T) {
 	defer session.Close()
 
 	snapshotResp, err := session.handleCreateSnapshot(t.Context(), &CreateSnapshotParams{
-		OpenFiles:          []DocumentIdentifier{{FileName: fileName}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenFiles: []DocumentIdentifier{{FileName: fileName}},
+		},
 		PrepareAutoImports: &DocumentIdentifier{FileName: fileName},
 		UserPreferences: &lsutil.UserPreferences{
-			IncludeCompletionsForModuleExports: core.TSTrue,
+			CompletionPreferences: lsutil.CompletionPreferences{
+				IncludeCompletionsForModuleExports: core.TSTrue,
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -299,9 +315,13 @@ func TestCompletionUsesSnapshotPreferences(t *testing.T) {
 	defer session.Close()
 
 	snapshotResp, err := session.handleCreateSnapshot(t.Context(), &CreateSnapshotParams{
-		OpenFiles: []DocumentIdentifier{{FileName: fileName}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenFiles: []DocumentIdentifier{{FileName: fileName}},
+		},
 		UserPreferences: &lsutil.UserPreferences{
-			IncludeCompletionsForModuleExports: core.TSFalse,
+			CompletionPreferences: lsutil.CompletionPreferences{
+				IncludeCompletionsForModuleExports: core.TSFalse,
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -342,12 +362,14 @@ func TestSnapshotCreatesProgramsAndPreparesAutoImportsInOneClone(t *testing.T) {
 			session := NewLSPSession(projectSession, nil)
 			defer session.Close()
 			params := &CreateSnapshotParams{
-				OpenProjects:       []DocumentIdentifier{{FileName: "/home/projects/p/tsconfig.json"}},
+				SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+					OpenProjects: []DocumentIdentifier{{FileName: "/home/projects/p/tsconfig.json"}},
+					CreatePrograms: []*CreateSnapshotProgramParams{{
+						RootFiles:       []DocumentIdentifier{{FileName: "/home/projects/synthetic.ts"}},
+						CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
+					}},
+				},
 				PrepareAutoImports: &DocumentIdentifier{FileName: fileName},
-				CreatePrograms: []*CreateSnapshotProgramParams{{
-					RootFiles:       []DocumentIdentifier{{FileName: "/home/projects/synthetic.ts"}},
-					CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
-				}},
 			}
 			var response *CreateSnapshotResponse
 			var err error
@@ -401,9 +423,9 @@ func TestPreparedIndependentSnapshotPreservesLSPOverlays(t *testing.T) {
 	t.Parallel()
 	const fileName = "/home/projects/p/index.ts"
 	projectSession, _ := projecttestutil.Setup(map[string]any{
-		"/home/projects/p/tsconfig.json":                    "{}",
-		fileName:                                            "diskOnly",
-		"/home/projects/p/package.json":                     `{"dependencies":{"my-pkg":"1.0.0"}}`,
+		"/home/projects/p/tsconfig.json": "{}",
+		fileName:                         "diskOnly",
+		"/home/projects/p/package.json":  `{"dependencies":{"my-pkg":"1.0.0"}}`,
 		"/home/projects/p/node_modules/my-pkg/package.json": `{"name":"my-pkg","version":"1.0.0","types":"index.d.ts"}`,
 		"/home/projects/p/node_modules/my-pkg/index.d.ts":   "export declare const packageValue: number;",
 	})
@@ -449,9 +471,9 @@ func TestFreshSnapshotIncludesDependencyAutoImports(t *testing.T) {
 			t.Parallel()
 			const fileName = "/home/projects/MixedCase/index.ts"
 			projectSession, _ := projecttestutil.Setup(map[string]any{
-				"/home/projects/MixedCase/tsconfig.json":                    "{}",
-				fileName:                                                    "packageV",
-				"/home/projects/MixedCase/package.json":                     `{"dependencies":{"my-pkg":"1.0.0"}}`,
+				"/home/projects/MixedCase/tsconfig.json": "{}",
+				fileName:                                 "packageV",
+				"/home/projects/MixedCase/package.json":  `{"dependencies":{"my-pkg":"1.0.0"}}`,
 				"/home/projects/MixedCase/node_modules/my-pkg/package.json": `{"name":"my-pkg","version":"1.0.0","types":"index.d.ts"}`,
 				"/home/projects/MixedCase/node_modules/my-pkg/index.d.ts":   "export declare const packageValue: number;",
 			})
@@ -460,7 +482,9 @@ func TestFreshSnapshotIncludesDependencyAutoImports(t *testing.T) {
 			session := NewLSPSession(projectSession, nil)
 			defer session.Close()
 			params := &CreateSnapshotParams{
-				OpenProjects: []DocumentIdentifier{{FileName: "/home/projects/MixedCase/tsconfig.json"}},
+				SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+					OpenProjects: []DocumentIdentifier{{FileName: "/home/projects/MixedCase/tsconfig.json"}},
+				},
 			}
 			if prepare {
 				params.PrepareAutoImports = &DocumentIdentifier{FileName: fileName}
@@ -508,15 +532,19 @@ func TestCompletionWithSymbolsAndExistingImportDoesNotDeadlock(t *testing.T) {
 		})
 		defer projectSession.Close()
 		projectSession.Configure(lsutil.UserPreferences{
-			IncludeCompletionsForModuleExports:    core.TSTrue,
-			IncludeCompletionsForImportStatements: core.TSTrue,
+			CompletionPreferences: lsutil.CompletionPreferences{
+				IncludeCompletionsForModuleExports:    core.TSTrue,
+				IncludeCompletionsForImportStatements: core.TSTrue,
+			},
 		})
 
 		session := NewLSPSession(projectSession, nil)
 		defer session.Close()
 
 		snapshotResp, err := session.handleCreateSnapshot(t.Context(), &CreateSnapshotParams{
-			OpenFiles:          []DocumentIdentifier{{FileName: fileName}},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				OpenFiles: []DocumentIdentifier{{FileName: fileName}},
+			},
 			PrepareAutoImports: &DocumentIdentifier{FileName: fileName},
 		})
 		assert.NilError(t, err)

@@ -30,8 +30,11 @@ func (supplementalDiagnosticsHandler) HandleRequest(ctx context.Context, method 
 			Features:     spanmap.FeatureAll,
 		}}).Tuples()
 		return contentmapper.TransformResult{
-			Text: "export {};", Extension: ".ts",
-			Supplemental: []contentmapper.SupplementalOutput{{Text: prefix + p.Content, Extension: ".ts", Mappings: mappings}},
+			MappedOutput: contentmapper.MappedOutput{
+				Text:      "export {};",
+				Extension: ".ts",
+			},
+			Supplemental: []contentmapper.SupplementalOutput{{MappedOutput: contentmapper.MappedOutput{Text: prefix + p.Content, Extension: ".ts", Mappings: mappings}}},
 		}, nil
 	default:
 		return nil, fmt.Errorf("contentmappertest: unexpected method %q", method)

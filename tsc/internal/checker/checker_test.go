@@ -44,8 +44,12 @@ foo.bar;`
 	assert.Equal(t, len(errors), 0, "Expected no errors in parsed command line")
 
 	p, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
-		Config: parsed,
-		Host:   host,
+		ProgramConfig: compiler.ProgramConfig{
+			Config: parsed,
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host: host,
+		},
 	})
 	assert.NilError(t, err)
 	p.BindSourceFiles()
@@ -93,8 +97,12 @@ export type E = D;`,
 	assert.Equal(t, len(errors), 0, "Expected no errors in parsed command line")
 
 	p, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
-		Config: parsed,
-		Host:   host,
+		ProgramConfig: compiler.ProgramConfig{
+			Config: parsed,
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host: host,
+		},
 	})
 	assert.NilError(t, err)
 	p.BindSourceFiles()
@@ -143,8 +151,12 @@ export declare class C implements NS.Bar { b: string }`,
 	assert.Equal(t, len(errors), 0, "Expected no errors in parsed command line")
 
 	p, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
-		Config: parsed,
-		Host:   host,
+		ProgramConfig: compiler.ProgramConfig{
+			Config: parsed,
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host: host,
+		},
 	})
 	assert.NilError(t, err)
 	p.BindSourceFiles()
@@ -188,8 +200,12 @@ func BenchmarkNewChecker(b *testing.B) {
 	parsed, errors := tsoptions.GetParsedCommandLineOfConfigFile(rootPath.ResolveFile("tsconfig.json"), &core.CompilerOptions{}, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
 	assert.Equal(b, len(errors), 0, "Expected no errors in parsed command line")
 	program, err := compiler.NewProgram(b.Context(), compiler.ProgramOptions{
-		Config: parsed,
-		Host:   host,
+		ProgramConfig: compiler.ProgramConfig{
+			Config: parsed,
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host: host,
+		},
 	})
 	assert.NilError(b, err)
 
@@ -206,8 +222,12 @@ func BenchmarkCheck(b *testing.B) {
 	parsed, errors := tsoptions.GetParsedCommandLineOfConfigFile(rootPath.ResolveFile("tsconfig.json"), &core.CompilerOptions{}, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
 	assert.Equal(b, len(errors), 0, "Expected no errors in parsed command line")
 	program, err := compiler.NewProgram(b.Context(), compiler.ProgramOptions{
-		Config: parsed,
-		Host:   host,
+		ProgramConfig: compiler.ProgramConfig{
+			Config: parsed,
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host: host,
+		},
 	})
 	assert.NilError(b, err)
 	program.BindSourceFiles()
@@ -233,7 +253,7 @@ func BenchmarkCheckFreshProgram(b *testing.B) {
 
 	b.ReportAllocs()
 	for b.Loop() {
-		program, err := compiler.NewProgram(ctx, compiler.ProgramOptions{Config: parsed, Host: host})
+		program, err := compiler.NewProgram(ctx, compiler.ProgramOptions{ProgramConfig: compiler.ProgramConfig{Config: parsed}, ProgramHosts: compiler.ProgramHosts{Host: host}})
 		assert.NilError(b, err)
 		program.BindSourceFiles()
 		c, _ := checker.NewChecker(program, nil)
@@ -258,8 +278,12 @@ export type Initial = Box<"first">;
 	}, tspath.CaseSensitive))
 	opts := &core.CompilerOptions{NoLib: core.TSTrue}
 	program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
-		Config: tsoptions.NewParsedCommandLine(opts, []tspath.RootedFilePath{"/foo.ts"}, nil, "/", fs.CaseSensitivity()),
-		Host:   compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil),
+		ProgramConfig: compiler.ProgramConfig{
+			Config: tsoptions.NewParsedCommandLine(opts, []tspath.RootedFilePath{"/foo.ts"}, nil, "/", fs.CaseSensitivity()),
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host: compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil),
+		},
 	})
 	assert.NilError(t, err)
 	program.BindSourceFiles()

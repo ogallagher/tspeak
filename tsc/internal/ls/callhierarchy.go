@@ -689,7 +689,8 @@ func (l *LanguageService) getIncomingCalls(ctx context.Context, program *compile
 		node: location,
 	}
 
-	result, err := l.handleCrossProject(
+	result, err := handleCrossProject(
+		l,
 		ctx,
 		incomingEntry,
 		orchestrator,

@@ -24,7 +24,10 @@ func (supplementalHandler) HandleRequest(ctx context.Context, method string, par
 			return nil, err
 		}
 		return contentmapper.TransformResult{
-			Text: "export {};", Extension: ".ts",
+			MappedOutput: contentmapper.MappedOutput{
+				Text:      "export {};",
+				Extension: ".ts",
+			},
 			Supplemental: []contentmapper.SupplementalOutput{{MappedOutput: mappedOutput}},
 		}, nil
 	default:

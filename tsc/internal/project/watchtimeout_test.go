@@ -69,7 +69,8 @@ func TestUpdateWatchTimeoutAndRollback(t *testing.T) {
 			// Let the background goroutine block on WatchFiles, then advance
 			// fake time past the 1s watchRequestTimeout.
 			synctest.Wait()
-			synctest.Sleep(2 * time.Second)
+			time.Sleep(2 * time.Second)
+			synctest.Wait()
 
 			mu.Lock()
 			firstAttemptIDs := append([]project.WatcherID(nil), attemptedIDs...)
@@ -107,7 +108,8 @@ func TestUpdateWatchTimeoutAndRollback(t *testing.T) {
 
 			// Let the background task run updateWatches.
 			synctest.Wait()
-			synctest.Sleep(2 * time.Second)
+			time.Sleep(2 * time.Second)
+			synctest.Wait()
 
 			// Verify: WatchFiles was called again with the same watcher IDs,
 			// and this time the calls succeeded.

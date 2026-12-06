@@ -78,7 +78,7 @@ const op: Op = {
 				},
 			},
 		},
-		UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue},
+		UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue}},
 	})
 	{
 		f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
@@ -97,7 +97,7 @@ const op: Op = {
 					},
 				},
 			},
-			UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue},
+			UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue}},
 		})
 	}
 	{
@@ -117,7 +117,7 @@ const op: Op = {
 					},
 				},
 			},
-			UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue},
+			UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue}},
 		})
 	}
 	f.VerifyCompletions(t, "d", &fourslash.CompletionsExpectedList{
@@ -179,6 +179,6 @@ const op: Op = {
 				},
 			},
 		},
-		UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue},
+		UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue}},
 	})
 }

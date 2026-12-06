@@ -18,6 +18,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
 	"github.com/microsoft/TypeScript/tsc/internal/execute/incremental"
 	"github.com/microsoft/TypeScript/tsc/internal/execute/tsc"
+	"github.com/microsoft/TypeScript/tsc/internal/stringutil"
 	"github.com/microsoft/TypeScript/tsc/internal/tsoptions"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 )
@@ -271,8 +272,12 @@ func (t *BuildTask) compileAndEmit(ctx context.Context, orchestrator *Orchestrat
 	compileTimes.BuildInfoReadTime = orchestrator.opts.Sys.Now().Sub(buildInfoReadStart)
 	parseStart := orchestrator.opts.Sys.Now()
 	program, programErr := compiler.NewProgram(ctx, compiler.ProgramOptions{
-		Config: t.resolved,
-		Host:   compilerHost,
+		ProgramConfig: compiler.ProgramConfig{
+			Config: t.resolved,
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host: compilerHost,
+		},
 	})
 	if programErr != nil {
 		t.result.exitStatus = tsc.ExitStatusCancelled
@@ -729,7 +734,7 @@ func isContentMapperVirtualFilePath(inputPath tspath.PathKey, roots *incremental
 	}
 
 	pathWithoutExtension := tspath.RemoveExtension(inputPath.AsString(), extension)
-	rootName, index, ok := strings.CutLast(pathWithoutExtension, ".")
+	rootName, index, ok := stringutil.CutLast(pathWithoutExtension, ".")
 	if !ok {
 		return false
 	}

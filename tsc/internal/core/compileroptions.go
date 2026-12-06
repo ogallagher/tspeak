@@ -143,7 +143,7 @@ func (options *CompilerOptions) GetEffectiveTypeRoots(currentDirectory tspath.Ro
 	}
 
 	typeRoots := make([]tspath.RootedDirectoryPath, 0, strings.Count(baseDir.AsString(), "/"))
-	baseDir.ForEachAncestorDirectory(func(dir tspath.RootedDirectoryPath) (any, bool) {
+	tspath.ForEachAncestorDirectoryPath(baseDir, func(dir tspath.RootedDirectoryPath) (any, bool) {
 		typeRoots = append(typeRoots, dir.ResolveDirectory("node_modules/@types"))
 		return nil, false
 	})

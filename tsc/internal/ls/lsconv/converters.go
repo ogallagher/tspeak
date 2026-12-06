@@ -124,8 +124,8 @@ func (c *Converters) ToLSPLocationForFeature(script Script, rng core.TextRange, 
 // FromLSPRange converts an lsproto.Range to offsets in one Script. For a content-mapped script, results
 // include each virtual projection covered by segments that participate in feature; it returns no
 // results when no projection qualifies. Normal scripts return one exact span.
-func (c *Converters) FromLSPRange[T Script](script T, textRange lsproto.Range, feature spanmap.Feature) []MappedSpan[T] {
-	return c.lspRangeToVirtualForScripts([]T{script}, textRange, feature)
+func FromLSPRange[T Script](c *Converters, script T, textRange lsproto.Range, feature spanmap.Feature) []MappedSpan[T] {
+	return lspRangeToVirtualForScripts(c, []T{script}, textRange, feature)
 }
 
 // FromLSPRangeForSourceFile converts an lsproto.Range to offsets in a SourceFile. When the file has
@@ -133,7 +133,7 @@ func (c *Converters) FromLSPRange[T Script](script T, textRange lsproto.Range, f
 // canonical and supplemental files. Projections not participating in feature are omitted.
 func (c *Converters) FromLSPRangeForSourceFile(file *ast.SourceFile, textRange lsproto.Range, feature spanmap.Feature) []MappedSpan[*ast.SourceFile] {
 	files := sourceFileProjections(file)
-	return c.lspRangeToVirtualForScripts(files, textRange, feature)
+	return lspRangeToVirtualForScripts(c, files, textRange, feature)
 }
 
 // FromLSPRangeIntersectingForSourceFile projects every feature-enabled intersection with textRange
@@ -154,11 +154,13 @@ func (c *Converters) FromLSPRangeIntersectingForSourceFile(file *ast.SourceFile,
 		if spans == nil {
 			result = append(result, MappedSpan[*ast.SourceFile]{
 				Script: script,
-				Span: core.NewTextRange(
-					int(c.lineAndCharacterToPosition(script, textRange.Start)),
-					int(c.lineAndCharacterToPosition(script, textRange.End)),
-				),
-				Fidelity: spanmap.FidelityExact,
+				MappedSpan: spanmap.MappedSpan{
+					Span: core.NewTextRange(
+						int(c.lineAndCharacterToPosition(script, textRange.Start)),
+						int(c.lineAndCharacterToPosition(script, textRange.End)),
+					),
+					Fidelity: spanmap.FidelityExact,
+				},
 			})
 			continue
 		}
@@ -174,7 +176,7 @@ func (c *Converters) FromLSPRangeIntersectingForSourceFile(file *ast.SourceFile,
 	return result
 }
 
-func (c *Converters) lspRangeToVirtualForScripts[T Script](scripts []T, textRange lsproto.Range, feature spanmap.Feature) []MappedSpan[T] {
+func lspRangeToVirtualForScripts[T Script](c *Converters, scripts []T, textRange lsproto.Range, feature spanmap.Feature) []MappedSpan[T] {
 	result := make([]MappedSpan[T], 0, len(scripts))
 	for _, script := range scripts {
 		for _, mapped := range c.lspRangeToVirtual(script, textRange, feature) {
@@ -208,8 +210,8 @@ func (c *Converters) lspRangeToVirtual(script Script, textRange lsproto.Range, f
 // FromLSPPosition converts an lsproto.Position to offsets in one Script. For a content-mapped script,
 // results include each virtual projection whose segment participates in feature; it returns no results
 // when no projection qualifies. Normal scripts return one exact position.
-func (c *Converters) FromLSPPosition[T Script](script T, position lsproto.Position, feature spanmap.Feature) []MappedPosition[T] {
-	return c.lspPositionToVirtualForScripts([]T{script}, position, feature)
+func FromLSPPosition[T Script](c *Converters, script T, position lsproto.Position, feature spanmap.Feature) []MappedPosition[T] {
+	return lspPositionToVirtualForScripts(c, []T{script}, position, feature)
 }
 
 // FromLSPPositionForSourceFile converts an lsproto.Position to offsets in a SourceFile. When the file has
@@ -217,7 +219,7 @@ func (c *Converters) FromLSPPosition[T Script](script T, position lsproto.Positi
 // canonical and supplemental files. Projections not participating in feature are omitted.
 func (c *Converters) FromLSPPositionForSourceFile(file *ast.SourceFile, position lsproto.Position, feature spanmap.Feature) []MappedPosition[*ast.SourceFile] {
 	files := sourceFileProjections(file)
-	return c.lspPositionToVirtualForScripts(files, position, feature)
+	return lspPositionToVirtualForScripts(c, files, position, feature)
 }
 
 // FromLSPRangeToOriginal converts an LSP range in a content-mapped document directly to original-text offsets.
@@ -236,7 +238,7 @@ func sourceFileProjections(file *ast.SourceFile) []*ast.SourceFile {
 	return append(files, supplemental...)
 }
 
-func (c *Converters) lspPositionToVirtualForScripts[T Script](scripts []T, position lsproto.Position, feature spanmap.Feature) []MappedPosition[T] {
+func lspPositionToVirtualForScripts[T Script](c *Converters, scripts []T, position lsproto.Position, feature spanmap.Feature) []MappedPosition[T] {
 	result := make([]MappedPosition[T], 0, len(scripts))
 	for _, script := range scripts {
 		for _, mapped := range c.lspPositionToVirtual(script, position, feature) {

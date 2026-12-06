@@ -598,12 +598,18 @@ func (p *Project) CreateProgram(ctx context.Context) CreateProgramResult {
 		newProgram, err = compiler.NewProgram(
 			programCtx,
 			compiler.ProgramOptions{
-				Host:                        p.host,
-				Config:                      commandLine,
-				UseSourceOfProjectReference: true,
-				TypingsLocation:             typingsLocation,
-				CreateCheckerPool:           createCheckerPool,
-				CreateModuleResolver:        createModuleResolver,
+				ProgramHosts: compiler.ProgramHosts{
+					Host: p.host,
+				},
+				ProgramConfig: compiler.ProgramConfig{
+					Config:                      commandLine,
+					UseSourceOfProjectReference: true,
+					TypingsLocation:             typingsLocation,
+				},
+				ProgramFactories: compiler.ProgramFactories{
+					CreateCheckerPool:    createCheckerPool,
+					CreateModuleResolver: createModuleResolver,
+				},
 			},
 		)
 	}

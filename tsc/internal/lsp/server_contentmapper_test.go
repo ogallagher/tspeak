@@ -48,14 +48,14 @@ export const title = "Profile";
 		case lsproto.MethodWorkspaceConfiguration:
 			return &lsproto.ResponseMessage{ID: req.ID, JSONRPC: req.JSONRPC, Result: []any{nil, nil, nil, nil}}
 		case lsproto.MethodClientRegisterCapability:
-			params, err := req.UnmarshalParams[*lsproto.RegistrationParams]()
+			params, err := lsproto.UnmarshalParams[*lsproto.RegistrationParams](req)
 			assert.NilError(t, err)
 			mu.Lock()
 			registrations = append(registrations, params.Registrations...)
 			mu.Unlock()
 			return &lsproto.ResponseMessage{ID: req.ID, JSONRPC: req.JSONRPC, Result: lsproto.Null{}}
 		case lsproto.MethodClientUnregisterCapability:
-			params, err := req.UnmarshalParams[*lsproto.UnregistrationParams]()
+			params, err := lsproto.UnmarshalParams[*lsproto.UnregistrationParams](req)
 			assert.NilError(t, err)
 			mu.Lock()
 			unregistrations = append(unregistrations, params.Unregisterations...)
@@ -109,7 +109,7 @@ export const title = "Profile";
 			},
 		},
 	}
-	initMsg, _, ok := client.SendRequest(t, lsproto.InitializeInfo, &lsproto.InitializeParams{
+	initMsg, _, ok := lsptestutil.SendRequest(t, client, lsproto.InitializeInfo, &lsproto.InitializeParams{
 		Capabilities: caps,
 		RootUri:      lsproto.DocumentUriOrNull{DocumentUri: new(lsproto.DocumentUri("file:///home/project"))},
 		InitializationOptions: &lsproto.InitializationOptionsOrNull{InitializationOptions: &lsproto.InitializationOptions{
@@ -117,11 +117,11 @@ export const title = "Profile";
 		}},
 	})
 	assert.Assert(t, ok && initMsg.AsResponse().Error == nil, "initialize failed")
-	client.SendNotification(t, lsproto.InitializedInfo, &lsproto.InitializedParams{})
+	lsptestutil.SendNotification(t, client, lsproto.InitializedInfo, &lsproto.InitializedParams{})
 	<-client.Server.InitComplete()
 
 	uri := lsproto.DocumentUri("file:///home/project/ProfileCard.vue")
-	msg, _, ok := client.SendRequest(t, lsproto.CustomSetContentMapperContributionsInfo, &lsproto.SetContentMapperContributionsParams{
+	msg, _, ok := lsptestutil.SendRequest(t, client, lsproto.CustomSetContentMapperContributionsInfo, &lsproto.SetContentMapperContributionsParams{
 		OpenDocuments: []lsproto.TextDocumentIdentifier{{Uri: uri}},
 		Contributions: []*lsproto.ContentMapperContribution{{
 			ContributorId: "test",
@@ -191,10 +191,10 @@ export const title = "Profile";
 		assert.Assert(t, found, "expected %s registration for .vue", id)
 	}
 
-	client.SendNotification(t, lsproto.TextDocumentDidOpenInfo, &lsproto.DidOpenTextDocumentParams{
+	lsptestutil.SendNotification(t, client, lsproto.TextDocumentDidOpenInfo, &lsproto.DidOpenTextDocumentParams{
 		TextDocument: &lsproto.TextDocumentItem{Uri: uri, LanguageId: "vue", Version: 1, Text: component},
 	})
-	hoverMsg, hover, ok := client.SendRequest(t, lsproto.TextDocumentHoverInfo, &lsproto.HoverParams{
+	hoverMsg, hover, ok := lsptestutil.SendRequest(t, client, lsproto.TextDocumentHoverInfo, &lsproto.HoverParams{
 		TextDocument: lsproto.TextDocumentIdentifier{Uri: uri},
 		Position:     lsproto.Position{Line: 3, Character: 15},
 	})
@@ -204,35 +204,35 @@ export const title = "Profile";
 	assert.NilError(t, fs.WriteFile("/home/project/tsconfig.json", `{
 		"compilerOptions": { "target": "es2020", "module": "esnext", "moduleResolution": "bundler", "strict": true }
 	}`))
-	client.SendNotification(t, lsproto.WorkspaceDidChangeWatchedFilesInfo, &lsproto.DidChangeWatchedFilesParams{
+	lsptestutil.SendNotification(t, client, lsproto.WorkspaceDidChangeWatchedFilesInfo, &lsproto.DidChangeWatchedFilesParams{
 		Changes: []*lsproto.FileEvent{{Uri: "file:///home/project/tsconfig.json", Type: lsproto.FileChangeTypeChanged}},
 	})
-	hoverMsg, hover, _ = client.SendRequest(t, lsproto.TextDocumentHoverInfo, &lsproto.HoverParams{
+	hoverMsg, hover, _ = lsptestutil.SendRequest(t, client, lsproto.TextDocumentHoverInfo, &lsproto.HoverParams{
 		TextDocument: lsproto.TextDocumentIdentifier{Uri: uri},
 		Position:     lsproto.Position{Line: 3, Character: 15},
 	})
 	assert.Assert(t, hoverMsg != nil && hoverMsg.AsResponse().Error == nil, "request before didClose should return a null result")
 	assert.Assert(t, hover.Hover == nil)
-	diagnosticMsg, diagnostics, ok := client.SendRequest(t, lsproto.TextDocumentDiagnosticInfo, &lsproto.DocumentDiagnosticParams{
+	diagnosticMsg, diagnostics, ok := lsptestutil.SendRequest(t, client, lsproto.TextDocumentDiagnosticInfo, &lsproto.DocumentDiagnosticParams{
 		TextDocument: lsproto.TextDocumentIdentifier{Uri: uri},
 	})
 	assert.Assert(t, ok && diagnosticMsg.AsResponse().Error == nil, "diagnostics before didClose should return an empty report")
 	assert.Assert(t, diagnostics.FullDocumentDiagnosticReport != nil)
 	assert.Equal(t, len(diagnostics.FullDocumentDiagnosticReport.Items), 0)
-	completionMsg, completion, ok := client.SendRequest(t, lsproto.TextDocumentCompletionInfo, &lsproto.CompletionParams{
+	completionMsg, completion, ok := lsptestutil.SendRequest(t, client, lsproto.TextDocumentCompletionInfo, &lsproto.CompletionParams{
 		TextDocument: lsproto.TextDocumentIdentifier{Uri: uri},
 		Position:     lsproto.Position{Line: 3, Character: 15},
 	})
 	assert.Assert(t, ok && completionMsg.AsResponse().Error == nil)
 	assert.Assert(t, completion.Items == nil && completion.List == nil)
-	referencesMsg, references, ok := client.SendRequest(t, lsproto.TextDocumentReferencesInfo, &lsproto.ReferenceParams{
+	referencesMsg, references, ok := lsptestutil.SendRequest(t, client, lsproto.TextDocumentReferencesInfo, &lsproto.ReferenceParams{
 		TextDocument: lsproto.TextDocumentIdentifier{Uri: uri},
 		Position:     lsproto.Position{Line: 3, Character: 15},
 		Context:      &lsproto.ReferenceContext{IncludeDeclaration: true},
 	})
 	assert.Assert(t, ok && referencesMsg.AsResponse().Error == nil)
 	assert.Assert(t, references.Locations == nil)
-	renameMsg, rename, ok := client.SendRequest(t, lsproto.TextDocumentRenameInfo, &lsproto.RenameParams{
+	renameMsg, rename, ok := lsptestutil.SendRequest(t, client, lsproto.TextDocumentRenameInfo, &lsproto.RenameParams{
 		TextDocument: lsproto.TextDocumentIdentifier{Uri: uri},
 		Position:     lsproto.Position{Line: 3, Character: 15},
 		NewName:      "renamed",
@@ -277,7 +277,7 @@ export const title = "Profile";
 			Files: []*lsproto.FileRename{{OldUri: uri, NewUri: "file:///home/project/Renamed.vue"}},
 		}},
 	} {
-		response, result, ok := client.SendRequest(t, lsproto.RequestInfo[any, any]{Method: request.method}, request.params)
+		response, result, ok := lsptestutil.SendRequest(t, client, lsproto.RequestInfo[any, any]{Method: request.method}, request.params)
 		assert.Assert(t, response != nil)
 		assert.Assert(t, response.AsResponse().Error == nil, "%s: expected null fallback, got %v", request.method, response.AsResponse().Error)
 		assert.Assert(t, ok)
@@ -286,11 +286,11 @@ export const title = "Profile";
 	staleCompletionItem := &lsproto.CompletionItem{
 		Label: "stale", Data: &lsproto.CompletionItemData{FileName: "/home/project/ProfileCard.vue", Position: 0, Name: "stale"},
 	}
-	completionResolveMsg, completionItem, resolveOK := client.SendRequest(t, lsproto.CompletionItemResolveInfo, staleCompletionItem)
+	completionResolveMsg, completionItem, resolveOK := lsptestutil.SendRequest(t, client, lsproto.CompletionItemResolveInfo, staleCompletionItem)
 	assert.Assert(t, completionResolveMsg != nil && completionResolveMsg.AsResponse().Error == nil)
 	assert.Assert(t, resolveOK)
 	assert.DeepEqual(t, completionItem, staleCompletionItem)
-	codeLensMsg, _, _ := client.SendRequest(t, lsproto.CodeLensResolveInfo, &lsproto.CodeLens{
+	codeLensMsg, _, _ := lsptestutil.SendRequest(t, client, lsproto.CodeLensResolveInfo, &lsproto.CodeLens{
 		Range: range_, Data: &lsproto.CodeLensData{Uri: uri, Kind: "references", Position: 0},
 	})
 	assert.Assert(t, codeLensMsg != nil && codeLensMsg.AsResponse().Error != nil)
@@ -315,7 +315,7 @@ export const title = "Profile";
 		assert.Assert(t, found, "expected %s unregistration", id)
 	}
 
-	client.SendNotification(t, lsproto.TextDocumentDidCloseInfo, &lsproto.DidCloseTextDocumentParams{
+	lsptestutil.SendNotification(t, client, lsproto.TextDocumentDidCloseInfo, &lsproto.DidCloseTextDocumentParams{
 		TextDocument: lsproto.TextDocumentIdentifier{Uri: uri},
 	})
 }

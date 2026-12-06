@@ -55,7 +55,7 @@ var (
 )
 
 func getSourceFileSymbolIndex(sourceFile *ast.SourceFile) map[SymbolID]*ast.Symbol {
-	return sourceFile.GetOrComputeData(sourceFileSymbolIndexKey, func(file *ast.SourceFile) map[SymbolID]*ast.Symbol {
+	return ast.GetOrComputeSourceFileData(sourceFile, sourceFileSymbolIndexKey, func(file *ast.SourceFile) map[SymbolID]*ast.Symbol {
 		index := make(map[SymbolID]*ast.Symbol, file.SymbolCount)
 		var addSymbol func(*ast.Symbol)
 		addSymbol = func(symbol *ast.Symbol) {
@@ -227,10 +227,12 @@ func (sd *snapshotData) newSymbolResponse(symbol *ast.Symbol, canonicalProject p
 	}
 	id, project := sd.registerSymbol(symbol, canonicalProject)
 	reference := SymbolReference{
-		Id:       id,
-		Kind:     SymbolOwnerKindSnapshot,
-		Snapshot: sd.handle,
-		Project:  project,
+		Id: id,
+		SymbolOwner: SymbolOwner{
+			Kind:     SymbolOwnerKindSnapshot,
+			Snapshot: sd.handle,
+			Project:  project,
+		},
 	}
 	return buildSymbolResponse(symbol, reference, nil)
 }
@@ -240,9 +242,11 @@ func newFileSymbolResponse(symbol *ast.Symbol) *SymbolResponse {
 	compilerdebug.Assert(file != nil, "Expected a file-owned symbol")
 	descriptor := newSourceFileDescriptor(file)
 	reference := SymbolReference{
-		Id:   SymbolHandle(symbol),
-		Kind: SymbolOwnerKindFile,
-		File: &descriptor,
+		Id: SymbolHandle(symbol),
+		SymbolOwner: SymbolOwner{
+			Kind: SymbolOwnerKindFile,
+			File: &descriptor,
+		},
 	}
 	return buildSymbolResponse(symbol, reference, file)
 }
@@ -1726,9 +1730,11 @@ func (s *Session) toAPISnapshotRequest(ctx context.Context, changes *SnapshotReq
 			rootFileNames[j] = s.toFileName(rootFile)
 		}
 		request := &project.APIReconfigureProgramRequest{
-			ProgramID:       programID,
-			RootFileNames:   rootFileNames,
-			CompilerOptions: compilerOptions,
+			ProgramID: programID,
+			APICreateProgramRequest: project.APICreateProgramRequest{
+				RootFileNames:   rootFileNames,
+				CompilerOptions: compilerOptions,
+			},
 		}
 		if programParams.Options != nil {
 			request.ProjectReferences = programParams.Options.ProjectReferences

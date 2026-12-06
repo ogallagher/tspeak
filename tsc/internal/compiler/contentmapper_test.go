@@ -64,12 +64,16 @@ func newContentMapperProgramWithOutputExtensions(t *testing.T, contentMapperProj
 	}
 
 	config := tsoptions.NewParsedCommandLine(options, testFileNames(rootFiles...), nil, "/", fs.CaseSensitivity())
-	config.ParsedConfig.ContentMappers = []*contentmapper.Mapper{{Package: "vue", Extensions: []string{".vue"}, OutputExtensions: outputExtensions, Name: "vue-mapper", Version: "1.0.0"}}
+	config.ParsedConfig.ContentMappers = []*contentmapper.Mapper{{Definition: contentmapper.Definition{Package: "vue", Extensions: []string{".vue"}, OutputExtensions: outputExtensions}, Manifest: contentmapper.Manifest{Name: "vue-mapper", Version: "1.0.0"}}}
 	program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
-		Config: config,
-		Host:   compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, contentMapperProject),
-		// Load files on the calling goroutine for deterministic diagnostics ordering.
-		SingleThreaded: core.TSTrue,
+		ProgramConfig: compiler.ProgramConfig{
+			Config: config,
+			// Load files on the calling goroutine for deterministic diagnostics ordering.
+			SingleThreaded: core.TSTrue,
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host: compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, contentMapperProject),
+		},
 	})
 	assert.NilError(t, err)
 	return program
@@ -113,26 +117,30 @@ func TestContentMapperSymlinkedPackage(t *testing.T) {
 				NoLib: core.TSTrue, Module: core.ModuleKindPreserve, ModuleResolution: core.ModuleResolutionKindBundler,
 				PreserveSymlinks: core.BoolToTristate(test.preserveSymlinks),
 			}, []tspath.RootedFilePath{"/project/main.ts", dataPath}, nil, "/project", fs.CaseSensitivity())
-			fallback := &contentmapper.Mapper{Package: "fallback", Extensions: []string{".vue"}, Name: "fallback"}
+			fallback := &contentmapper.Mapper{Definition: contentmapper.Definition{Package: "fallback", Extensions: []string{".vue"}}, Manifest: contentmapper.Manifest{Name: "fallback"}}
 			if !test.noFallback {
 				config.ParsedConfig.ContentMappers = []*contentmapper.Mapper{fallback}
 			}
 			expectedMapper := fallback
 			if test.include != nil {
-				filtered := &contentmapper.Mapper{Package: "filtered", Extensions: []string{".vue"}, Include: test.include, Name: "filtered"}
+				filtered := &contentmapper.Mapper{Definition: contentmapper.Definition{Package: "filtered", Extensions: []string{".vue"}, Include: test.include}, Manifest: contentmapper.Manifest{Name: "filtered"}}
 				config.ParsedConfig.ContentMappers = append(config.ParsedConfig.ContentMappers, filtered)
 				if test.wantFiltered {
 					expectedMapper = filtered
 				}
 			}
 			program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
-				Config: config,
-				Host: compiler.NewCompilerHost(fs, "/", nil, nil, fakeContentMapperHost{
-					transform: func(fileName, content string) (contentmapper.Result, error) {
-						return contentmapper.Result{Text: "export const value = 1;", VirtualExtension: ".ts", Mappings: spanmap.New(nil)}, nil
-					},
-				}),
-				SingleThreaded: core.TSTrue,
+				ProgramConfig: compiler.ProgramConfig{
+					Config:         config,
+					SingleThreaded: core.TSTrue,
+				},
+				ProgramHosts: compiler.ProgramHosts{
+					Host: compiler.NewCompilerHost(fs, "/", nil, nil, fakeContentMapperHost{
+						transform: func(fileName, content string) (contentmapper.Result, error) {
+							return contentmapper.Result{Text: "export const value = 1;", VirtualExtension: ".ts", Mappings: spanmap.New(nil)}, nil
+						},
+					}),
+				},
 			})
 			assert.NilError(t, err)
 			assert.Equal(t, len(program.SourceFiles()), 2)
@@ -162,15 +170,19 @@ func TestContentMapperSymlinkedPackageDeclarationFallback(t *testing.T) {
 		NoLib: core.TSTrue, Module: core.ModuleKindPreserve, ModuleResolution: core.ModuleResolutionKindBundler,
 		AllowArbitraryExtensions: core.TSTrue,
 	}, []tspath.RootedFilePath{"/project/main.ts"}, nil, "/project", fs.CaseSensitivity())
-	config.ParsedConfig.ContentMappers = []*contentmapper.Mapper{{Package: "filtered", Extensions: []string{".vue"}, Include: []string{"node_modules/@scope/lib"}, Name: "filtered"}}
+	config.ParsedConfig.ContentMappers = []*contentmapper.Mapper{{Definition: contentmapper.Definition{Package: "filtered", Extensions: []string{".vue"}, Include: []string{"node_modules/@scope/lib"}}, Manifest: contentmapper.Manifest{Name: "filtered"}}}
 	program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
-		Config: config,
-		Host: compiler.NewCompilerHost(fs, "/", nil, nil, fakeContentMapperHost{
-			transform: func(fileName, content string) (contentmapper.Result, error) {
-				return contentmapper.Result{}, errors.New("unexpected transform of " + fileName)
-			},
-		}),
-		SingleThreaded: core.TSTrue,
+		ProgramConfig: compiler.ProgramConfig{
+			Config:         config,
+			SingleThreaded: core.TSTrue,
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host: compiler.NewCompilerHost(fs, "/", nil, nil, fakeContentMapperHost{
+				transform: func(fileName, content string) (contentmapper.Result, error) {
+					return contentmapper.Result{}, errors.New("unexpected transform of " + fileName)
+				},
+			}),
+		},
 	})
 	assert.NilError(t, err)
 	assert.Assert(t, program.GetSourceFile("/project/packages/lib/data.d.vue.ts") != nil)
@@ -205,13 +217,17 @@ func TestContentMapperRelativeSymlinkedDirectory(t *testing.T) {
 			assert.Equal(t, len(config.Errors), 0)
 			assert.Assert(t, slices.Contains(config.FileNames(), "/project/src/linked/data.vue"))
 			program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
-				Config: config,
-				Host: compiler.NewCompilerHost(fs, "/", nil, nil, fakeContentMapperHost{
-					transform: func(fileName, content string) (contentmapper.Result, error) {
-						return contentmapper.Result{Text: "export const value = 1;", VirtualExtension: ".ts", Mappings: spanmap.New(nil)}, nil
-					},
-				}),
-				SingleThreaded: core.TSTrue,
+				ProgramConfig: compiler.ProgramConfig{
+					Config:         config,
+					SingleThreaded: core.TSTrue,
+				},
+				ProgramHosts: compiler.ProgramHosts{
+					Host: compiler.NewCompilerHost(fs, "/", nil, nil, fakeContentMapperHost{
+						transform: func(fileName, content string) (contentmapper.Result, error) {
+							return contentmapper.Result{Text: "export const value = 1;", VirtualExtension: ".ts", Mappings: spanmap.New(nil)}, nil
+						},
+					}),
+				},
 			})
 			assert.NilError(t, err)
 			assert.Equal(t, len(program.SourceFiles()), 2)
@@ -258,16 +274,27 @@ func TestContentMapperDynamicRewriteValidation(t *testing.T) {
 				DisableDynamicImportExtensionRewriting: core.BoolToTristate(test.disabled),
 			}, []tspath.RootedFilePath{"/project/main.ts", "/project/require.js", "/project/globals.d.ts"}, nil, "/project", fs.CaseSensitivity())
 			mapper := &contentmapper.Mapper{
-				Package: "mapper", Name: "mapper", Extensions: []string{".toml"}, Include: test.include,
+				Definition: contentmapper.Definition{
+					Package:    "mapper",
+					Extensions: []string{".toml"},
+					Include:    test.include,
+				},
+				Manifest: contentmapper.Manifest{
+					Name: "mapper",
+				},
 			}
 			if test.output != "" {
 				mapper.OutputExtensions = map[string]string{".toml": test.output}
 			}
 			config.ParsedConfig.ContentMappers = []*contentmapper.Mapper{mapper}
 			program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
-				Config:         config,
-				Host:           compiler.NewCompilerHost(fs, "/", nil, nil, nil),
-				SingleThreaded: core.TSTrue,
+				ProgramConfig: compiler.ProgramConfig{
+					Config:         config,
+					SingleThreaded: core.TSTrue,
+				},
+				ProgramHosts: compiler.ProgramHosts{
+					Host: compiler.NewCompilerHost(fs, "/", nil, nil, nil),
+				},
 			})
 			assert.NilError(t, err)
 			var diags []*ast.Diagnostic
@@ -305,23 +332,40 @@ func TestContentMapperRuntimeRewrites(t *testing.T) {
 					AllowArbitraryExtensions: core.TSTrue,
 				}, []tspath.RootedFilePath{"/project/main.ts"}, nil, "/project", fs.CaseSensitivity())
 				config.ParsedConfig.ContentMappers = []*contentmapper.Mapper{{
-					Package: "filtered", Name: "filtered", Extensions: []string{".toml"},
-					Include: []string{"claimed.toml"}, OutputExtensions: map[string]string{".toml": ".js"},
+					Definition: contentmapper.Definition{
+						Package:          "filtered",
+						Extensions:       []string{".toml"},
+						Include:          []string{"claimed.toml"},
+						OutputExtensions: map[string]string{".toml": ".js"},
+					},
+					Manifest: contentmapper.Manifest{
+						Name: "filtered",
+					},
 				}}
 				if fallback {
 					config.ParsedConfig.ContentMappers = append(config.ParsedConfig.ContentMappers, &contentmapper.Mapper{
-						Package: "fallback", Name: "fallback", Extensions: []string{".toml"},
-						OutputExtensions: map[string]string{".toml": ".js"},
+						Definition: contentmapper.Definition{
+							Package:          "fallback",
+							Extensions:       []string{".toml"},
+							OutputExtensions: map[string]string{".toml": ".js"},
+						},
+						Manifest: contentmapper.Manifest{
+							Name: "fallback",
+						},
 					})
 				}
 				program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
-					Config: config,
-					Host: compiler.NewCompilerHost(fs, "/", nil, nil, fakeContentMapperHost{
-						transform: func(fileName, content string) (contentmapper.Result, error) {
-							return contentmapper.Result{Text: content, VirtualExtension: ".ts", Mappings: spanmap.New(nil)}, nil
-						},
-					}),
-					SingleThreaded: core.TSTrue,
+					ProgramConfig: compiler.ProgramConfig{
+						Config:         config,
+						SingleThreaded: core.TSTrue,
+					},
+					ProgramHosts: compiler.ProgramHosts{
+						Host: compiler.NewCompilerHost(fs, "/", nil, nil, fakeContentMapperHost{
+							transform: func(fileName, content string) (contentmapper.Result, error) {
+								return contentmapper.Result{Text: content, VirtualExtension: ".ts", Mappings: spanmap.New(nil)}, nil
+							},
+						}),
+					},
 				})
 				assert.NilError(t, err)
 				program.Emit(context.Background(), compiler.EmitOptions{})
@@ -347,8 +391,8 @@ func TestContentMapperOverlappingExtensionDeclarationRoundTrip(t *testing.T) {
 		"/project/other/widget.part.toml":   "export const other = 2;",
 	}, tspath.CaseSensitive)
 	mappers := []*contentmapper.Mapper{
-		{Package: "compound", Name: "compound", Extensions: []string{".part.toml"}, Include: []string{"special"}},
-		{Package: "fallback", Name: "fallback", Extensions: []string{".toml"}},
+		{Definition: contentmapper.Definition{Package: "compound", Extensions: []string{".part.toml"}, Include: []string{"special"}}, Manifest: contentmapper.Manifest{Name: "compound"}},
+		{Definition: contentmapper.Definition{Package: "fallback", Extensions: []string{".toml"}}, Manifest: contentmapper.Manifest{Name: "fallback"}},
 	}
 	config := tsoptions.NewParsedCommandLine(&core.CompilerOptions{
 		NoLib: core.TSTrue, Declaration: core.TSTrue, EmitDeclarationOnly: core.TSTrue,
@@ -361,7 +405,7 @@ func TestContentMapperOverlappingExtensionDeclarationRoundTrip(t *testing.T) {
 			return contentmapper.Result{Text: content, VirtualExtension: ".ts", Mappings: spanmap.New(nil)}, nil
 		},
 	})
-	program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{Config: config, Host: host, SingleThreaded: core.TSTrue})
+	program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{ProgramConfig: compiler.ProgramConfig{Config: config, SingleThreaded: core.TSTrue}, ProgramHosts: compiler.ProgramHosts{Host: host}})
 	assert.NilError(t, err)
 	program.Emit(t.Context(), compiler.EmitOptions{})
 	assert.Assert(t, fs.FileExists("/dist/special/widget.d.part.toml.ts"))
@@ -377,7 +421,7 @@ func TestContentMapperOverlappingExtensionDeclarationRoundTrip(t *testing.T) {
 		Module: core.ModuleKindPreserve, ModuleResolution: core.ModuleResolutionKindBundler,
 	}, []tspath.RootedFilePath{"/dist/main.ts"}, nil, "/dist", fs.CaseSensitivity())
 	consumerConfig.ParsedConfig.ContentMappers = mappers
-	consumer, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{Config: consumerConfig, Host: host, SingleThreaded: core.TSTrue})
+	consumer, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{ProgramConfig: compiler.ProgramConfig{Config: consumerConfig, SingleThreaded: core.TSTrue}, ProgramHosts: compiler.ProgramHosts{Host: host}})
 	assert.NilError(t, err)
 	main := consumer.GetSourceFile("/dist/main.ts")
 	for i, path := range []tspath.RootedFilePath{"/dist/special/widget.d.part.toml.ts", "/dist/other/widget.part.d.toml.ts"} {
@@ -420,18 +464,26 @@ func TestContentMapperExcludedResolution(t *testing.T) {
 				RootDirs: test.rootDirs, ModuleSuffixes: test.suffixes, OutDir: "/dist", AllowArbitraryExtensions: core.TSTrue,
 			}, []tspath.RootedFilePath{"/project/src/main.ts"}, nil, "/project", fs.CaseSensitivity())
 			config.ParsedConfig.ContentMappers = []*contentmapper.Mapper{{
-				Package: "mapper", Extensions: []string{".vue"}, Include: test.include,
+				Definition: contentmapper.Definition{
+					Package:    "mapper",
+					Extensions: []string{".vue"},
+					Include:    test.include,
+				},
 			}}
 			program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
-				Config: config,
-				Host: compiler.NewCompilerHost(fs, "/", nil, nil, fakeContentMapperHost{
-					transform: func(fileName, content string) (contentmapper.Result, error) {
-						assert.Assert(t, test.mapped)
-						assert.Equal(t, fileName, test.target)
-						return contentmapper.Result{Text: "export {};", VirtualExtension: ".ts", Mappings: spanmap.New(nil)}, nil
-					},
-				}),
-				SingleThreaded: core.TSTrue,
+				ProgramConfig: compiler.ProgramConfig{
+					Config:         config,
+					SingleThreaded: core.TSTrue,
+				},
+				ProgramHosts: compiler.ProgramHosts{
+					Host: compiler.NewCompilerHost(fs, "/", nil, nil, fakeContentMapperHost{
+						transform: func(fileName, content string) (contentmapper.Result, error) {
+							assert.Assert(t, test.mapped)
+							assert.Equal(t, fileName, test.target)
+							return contentmapper.Result{Text: "export {};", VirtualExtension: ".ts", Mappings: spanmap.New(nil)}, nil
+						},
+					}),
+				},
 			})
 			assert.NilError(t, err)
 			main := program.GetSourceFile("/project/src/main.ts")
@@ -492,17 +544,28 @@ func TestContentMapperLiteralRewriteValidation(t *testing.T) {
 						RootDirs: test.rootDirs, ModuleSuffixes: test.moduleSuffixes,
 					}, []tspath.RootedFilePath{"/project/src/main.ts"}, nil, "/project", fs.CaseSensitivity())
 					config.ParsedConfig.ContentMappers = []*contentmapper.Mapper{{
-						Package: "mapper", Name: "mapper", Extensions: []string{".toml"}, Include: test.include,
-						OutputExtensions: map[string]string{".toml": test.output},
+						Definition: contentmapper.Definition{
+							Package:          "mapper",
+							Extensions:       []string{".toml"},
+							Include:          test.include,
+							OutputExtensions: map[string]string{".toml": test.output},
+						},
+						Manifest: contentmapper.Manifest{
+							Name: "mapper",
+						},
 					}}
 					program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
-						Config: config,
-						Host: compiler.NewCompilerHost(fs, "/", nil, nil, fakeContentMapperHost{
-							transform: func(fileName, content string) (contentmapper.Result, error) {
-								return contentmapper.Result{Text: content, VirtualExtension: ".ts", Mappings: spanmap.New(nil)}, nil
-							},
-						}),
-						SingleThreaded: core.TSTrue,
+						ProgramConfig: compiler.ProgramConfig{
+							Config:         config,
+							SingleThreaded: core.TSTrue,
+						},
+						ProgramHosts: compiler.ProgramHosts{
+							Host: compiler.NewCompilerHost(fs, "/", nil, nil, fakeContentMapperHost{
+								transform: func(fileName, content string) (contentmapper.Result, error) {
+									return contentmapper.Result{Text: content, VirtualExtension: ".ts", Mappings: spanmap.New(nil)}, nil
+								},
+							}),
+						},
 					})
 					assert.NilError(t, err)
 					diags := program.GetSemanticDiagnostics(t.Context(), program.GetSourceFile("/project/src/main.ts"))
@@ -799,10 +862,14 @@ func TestContentMapperMissingSourceFile(t *testing.T) {
 	t.Parallel()
 	fs := vfstest.FromMap(map[string]any{"/src/Component.vue": "export {};"}, tspath.CaseSensitive)
 	config := tsoptions.NewParsedCommandLine(&core.CompilerOptions{NoLib: core.TSTrue}, testFileNames("/src/Component.vue"), nil, "/", fs.CaseSensitivity())
-	config.ParsedConfig.ContentMappers = []*contentmapper.Mapper{{Package: "vue", Extensions: []string{".vue"}, Name: "vue-mapper", Version: "1.0.0"}}
+	config.ParsedConfig.ContentMappers = []*contentmapper.Mapper{{Definition: contentmapper.Definition{Package: "vue", Extensions: []string{".vue"}}, Manifest: contentmapper.Manifest{Name: "vue-mapper", Version: "1.0.0"}}}
 	program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
-		Config: config,
-		Host:   missingContentMappedCompilerHost{CompilerHost: compiler.NewCompilerHost(fs, "/", nil, nil, nil)},
+		ProgramConfig: compiler.ProgramConfig{
+			Config: config,
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host: missingContentMappedCompilerHost{CompilerHost: compiler.NewCompilerHost(fs, "/", nil, nil, nil)},
+		},
 	})
 	assert.NilError(t, err)
 	assert.Assert(t, program.GetSourceFile("/src/Component.vue") == nil)

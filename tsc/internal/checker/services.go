@@ -334,12 +334,12 @@ func (c *Checker) shouldTreatPropertiesOfExternalModuleAsExports(resolvedExterna
 
 func (c *Checker) GetContextualType(node *ast.Expression, contextFlags ContextFlags) *Type {
 	if contextFlags&ContextFlagsIgnoreNodeInferences != 0 {
-		return c.runWithInferenceBlockedFromSourceNode(node, func() *Type { return c.getContextualType(node, contextFlags) })
+		return runWithInferenceBlockedFromSourceNode(c, node, func() *Type { return c.getContextualType(node, contextFlags) })
 	}
 	return c.getContextualType(node, contextFlags)
 }
 
-func (c *Checker) runWithInferenceBlockedFromSourceNode[T any](node *ast.Node, fn func() T) T {
+func runWithInferenceBlockedFromSourceNode[T any](c *Checker, node *ast.Node, fn func() T) T {
 	containingCall := ast.FindAncestor(node, ast.IsCallLikeExpression)
 	if containingCall != nil {
 		toMarkSkip := node
@@ -353,7 +353,7 @@ func (c *Checker) runWithInferenceBlockedFromSourceNode[T any](node *ast.Node, f
 	}
 
 	c.isInferencePartiallyBlocked = true
-	result := c.runWithoutResolvedSignatureCaching(node, fn)
+	result := runWithoutResolvedSignatureCaching(c, node, fn)
 	c.isInferencePartiallyBlocked = false
 
 	c.skipDirectInferenceNodes.Clear()
@@ -365,14 +365,14 @@ func GetResolvedSignatureForSignatureHelp(node *ast.Node, argumentCount int, c *
 		signature  *Signature
 		candidates []*Signature
 	}
-	res := c.runWithoutResolvedSignatureCaching(node, func() result {
+	res := runWithoutResolvedSignatureCaching(c, node, func() result {
 		signature, candidates := c.getResolvedSignatureWorker(node, CheckModeIsForSignatureHelp, argumentCount)
 		return result{signature, candidates}
 	})
 	return res.signature, res.candidates
 }
 
-func (c *Checker) runWithoutResolvedSignatureCaching[T any](node *ast.Node, fn func() T) T {
+func runWithoutResolvedSignatureCaching[T any](c *Checker, node *ast.Node, fn func() T) T {
 	ancestorNode := ast.FindAncestor(node, ast.IsCallLikeOrFunctionLikeExpression)
 	if ancestorNode != nil {
 		cachedResolvedSignatures := make(map[*SignatureLinks]*Signature)
@@ -863,14 +863,14 @@ func (c *Checker) getResolvedSignatureWorker(node *ast.Node, checkMode CheckMode
 
 func (c *Checker) GetCandidateSignaturesForStringLiteralCompletions(call *ast.CallLikeExpression, editingArgument *ast.Node) []*Signature {
 	// first, get candidates when inference is blocked from the source node.
-	candidates := c.runWithInferenceBlockedFromSourceNode(editingArgument, func() []*Signature {
+	candidates := runWithInferenceBlockedFromSourceNode(c, editingArgument, func() []*Signature {
 		_, blockedInferenceCandidates := c.getResolvedSignatureWorker(call, CheckModeNormal, 0)
 		return blockedInferenceCandidates
 	})
 	candidatesSet := collections.NewSetFromItems(candidates...)
 
 	// next, get candidates where the source node is considered for inference.
-	otherCandidates := c.runWithoutResolvedSignatureCaching(editingArgument, func() []*Signature {
+	otherCandidates := runWithoutResolvedSignatureCaching(c, editingArgument, func() []*Signature {
 		_, inferenceCandidates := c.getResolvedSignatureWorker(call, CheckModeNormal, 0)
 		return inferenceCandidates
 	})

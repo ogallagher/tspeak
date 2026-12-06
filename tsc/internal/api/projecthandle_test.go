@@ -34,10 +34,12 @@ func TestProjectHandlesAreScopedToSnapshots(t *testing.T) {
 	defer session.Close()
 
 	params := &CreateSnapshotParams{
-		CreatePrograms: []*CreateSnapshotProgramParams{{
-			RootFiles:       []DocumentIdentifier{{FileName: "/index.ts"}},
-			CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
-		}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			CreatePrograms: []*CreateSnapshotProgramParams{{
+				RootFiles:       []DocumentIdentifier{{FileName: "/index.ts"}},
+				CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
+			}},
+		},
 	}
 	first, err := session.handleCreateSnapshot(context.Background(), params)
 	assert.NilError(t, err)

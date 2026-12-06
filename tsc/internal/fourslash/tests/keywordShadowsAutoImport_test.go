@@ -32,8 +32,10 @@ function/**/
 	// Includes consumes the keyword match; Excludes then verifies no auto-import `function` remains.
 	f.VerifyCompletions(t, "", &fourslash.CompletionsExpectedList{
 		UserPreferences: &lsutil.UserPreferences{
-			IncludeCompletionsForModuleExports:    core.TSTrue,
-			IncludeCompletionsForImportStatements: core.TSTrue,
+			CompletionPreferences: lsutil.CompletionPreferences{
+				IncludeCompletionsForModuleExports:    core.TSTrue,
+				IncludeCompletionsForImportStatements: core.TSTrue,
+			},
 		},
 		IsIncomplete: false,
 		ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{

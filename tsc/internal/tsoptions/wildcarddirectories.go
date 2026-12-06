@@ -3,6 +3,7 @@ package tsoptions
 import (
 	"strings"
 
+	"github.com/microsoft/TypeScript/tsc/internal/stringutil"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 	"github.com/microsoft/TypeScript/tsc/internal/vfs/vfsmatch"
 )
@@ -115,7 +116,7 @@ func getWildcardDirectoryFromSpec(spec string) *wildcardDirectoryMatch {
 		}
 	}
 
-	if _, lastSegment, found := strings.CutLast(spec, string(tspath.DirectorySeparator)); found {
+	if _, lastSegment, found := stringutil.CutLast(spec, string(tspath.DirectorySeparator)); found {
 		if vfsmatch.IsImplicitGlob(lastSegment) {
 			path := tspath.RootedDirectoryPathFromAbsolute(tspath.RemoveTrailingDirectorySeparator(spec))
 			return &wildcardDirectoryMatch{

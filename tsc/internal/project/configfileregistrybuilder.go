@@ -676,7 +676,7 @@ func (c *configFileRegistryBuilder) computeConfigFileName(fileName tspath.Rooted
 	// Prefer custom config file if provided; search ancestors with correct skip behavior.
 	if c.customConfigFileName != "" {
 		skip := skipSearchInDirectoryOfFile
-		if result, _ := searchDirectory.ForEachAncestorDirectory(func(directory tspath.RootedDirectoryPath) (result tspath.RootedFilePath, stop bool) {
+		if result, _ := tspath.ForEachAncestorDirectoryPath(searchDirectory, func(directory tspath.RootedDirectoryPath) (result tspath.RootedFilePath, stop bool) {
 			if !skip {
 				customPath := directory.ResolveFile(c.customConfigFileName)
 				if c.fs.FileExists(customPath) {
@@ -700,7 +700,7 @@ func (c *configFileRegistryBuilder) computeConfigFileName(fileName tspath.Rooted
 	// - For ancestor of jsconfig.json: skip both tsconfig.json and jsconfig.json
 	skipTsconfig := skipSearchInDirectoryOfFile
 	skipJsconfig := skipSearchInDirectoryOfFile && fileName.BaseName() != "tsconfig.json"
-	result, _ := searchDirectory.ForEachAncestorDirectory(func(directory tspath.RootedDirectoryPath) (result tspath.RootedFilePath, stop bool) {
+	result, _ := tspath.ForEachAncestorDirectoryPath(searchDirectory, func(directory tspath.RootedDirectoryPath) (result tspath.RootedFilePath, stop bool) {
 		if !skipTsconfig {
 			tsconfigPath := directory.ResolveFile("tsconfig.json")
 			if c.fs.FileExists(tsconfigPath) {

@@ -458,8 +458,10 @@ func TestTryGetModuleNameFromExportsOrImports(t *testing.T) {
 		t.Parallel()
 
 		exports := packagejson.ExportsOrImports{
-			Type:  packagejson.JSONValueTypeString,
-			Value: "./dist/internal/",
+			JSONValue: packagejson.JSONValue{
+				Type:  packagejson.JSONValueTypeString,
+				Value: "./dist/internal/",
+			},
 		}
 		host := &mockModuleSpecifierGenerationHost{caseSensitivity: tspath.CaseSensitive}
 		if result := tryGetModuleNameFromExportsOrImports(
@@ -522,8 +524,10 @@ func TestTryGetModuleNameFromExportsOrImports(t *testing.T) {
 					"/pkg",
 					"./src/things/*",
 					packagejson.ExportsOrImports{
-						Type:  packagejson.JSONValueTypeString,
-						Value: "./src/things/*/index.js",
+						JSONValue: packagejson.JSONValue{
+							Type:  packagejson.JSONValueTypeString,
+							Value: "./src/things/*/index.js",
+						},
 					},
 					[]string{},
 					MatchingModePattern,

@@ -31,8 +31,10 @@ export function SomeScreen() {
 	defer done()
 	f.VerifyCompletions(t, "1", &fourslash.CompletionsExpectedList{
 		UserPreferences: &lsutil.UserPreferences{
-			IncludeCompletionsForModuleExports:    core.TSTrue,
-			IncludeCompletionsForImportStatements: core.TSTrue,
+			CompletionPreferences: lsutil.CompletionPreferences{
+				IncludeCompletionsForModuleExports:    core.TSTrue,
+				IncludeCompletionsForImportStatements: core.TSTrue,
+			},
 		},
 		IsIncomplete: false,
 		ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{
@@ -67,8 +69,10 @@ export function SomeScreen() {
 	defer done()
 	f.VerifyCompletions(t, "1", &fourslash.CompletionsExpectedList{
 		UserPreferences: &lsutil.UserPreferences{
-			IncludeCompletionsForModuleExports:    core.TSTrue,
-			IncludeCompletionsForImportStatements: core.TSTrue,
+			CompletionPreferences: lsutil.CompletionPreferences{
+				IncludeCompletionsForModuleExports:    core.TSTrue,
+				IncludeCompletionsForImportStatements: core.TSTrue,
+			},
 		},
 		IsIncomplete: false,
 		ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{
@@ -104,8 +108,10 @@ export function SomeScreen() {
 	defer done()
 	f.VerifyCompletions(t, "1", &fourslash.CompletionsExpectedList{
 		UserPreferences: &lsutil.UserPreferences{
-			IncludeCompletionsForModuleExports:    core.TSTrue,
-			IncludeCompletionsForImportStatements: core.TSTrue,
+			CompletionPreferences: lsutil.CompletionPreferences{
+				IncludeCompletionsForModuleExports:    core.TSTrue,
+				IncludeCompletionsForImportStatements: core.TSTrue,
+			},
 		},
 		IsIncomplete: false,
 		ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{
@@ -141,8 +147,10 @@ export function SomeScreen() {
 	defer done()
 	f.VerifyCompletions(t, "1", &fourslash.CompletionsExpectedList{
 		UserPreferences: &lsutil.UserPreferences{
-			IncludeCompletionsForModuleExports:    core.TSTrue,
-			IncludeCompletionsForImportStatements: core.TSTrue,
+			CompletionPreferences: lsutil.CompletionPreferences{
+				IncludeCompletionsForModuleExports:    core.TSTrue,
+				IncludeCompletionsForImportStatements: core.TSTrue,
+			},
 		},
 		IsIncomplete: false,
 		ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{
@@ -181,8 +189,10 @@ export function SomeScreen() {
 	defer done()
 	f.VerifyCompletions(t, "1", &fourslash.CompletionsExpectedList{
 		UserPreferences: &lsutil.UserPreferences{
-			IncludeCompletionsForModuleExports:    core.TSTrue,
-			IncludeCompletionsForImportStatements: core.TSTrue,
+			CompletionPreferences: lsutil.CompletionPreferences{
+				IncludeCompletionsForModuleExports:    core.TSTrue,
+				IncludeCompletionsForImportStatements: core.TSTrue,
+			},
 		},
 		IsIncomplete: false,
 		ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{
@@ -219,8 +229,10 @@ export function SomeScreen() {
 	defer done()
 	f.VerifyCompletions(t, "1", &fourslash.CompletionsExpectedList{
 		UserPreferences: &lsutil.UserPreferences{
-			IncludeCompletionsForModuleExports:    core.TSTrue,
-			IncludeCompletionsForImportStatements: core.TSTrue,
+			CompletionPreferences: lsutil.CompletionPreferences{
+				IncludeCompletionsForModuleExports:    core.TSTrue,
+				IncludeCompletionsForImportStatements: core.TSTrue,
+			},
 		},
 		IsIncomplete: false,
 		ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{

@@ -17,8 +17,8 @@ import (
 
 func TestGetContentMapperForFileNameUsesLongestExtension(t *testing.T) {
 	t.Parallel()
-	zMapper := &contentmapper.Mapper{Package: "z", Extensions: []string{".z"}}
-	yzMapper := &contentmapper.Mapper{Package: "yz", Extensions: []string{".y.z"}}
+	zMapper := &contentmapper.Mapper{Definition: contentmapper.Definition{Package: "z", Extensions: []string{".z"}}}
+	yzMapper := &contentmapper.Mapper{Definition: contentmapper.Definition{Package: "yz", Extensions: []string{".y.z"}}}
 	commandLine := &ParsedCommandLine{ParsedConfig: &ParsedOptions{ContentMappers: []*contentmapper.Mapper{zMapper, yzMapper}}}
 
 	assert.Equal(t, commandLine.GetContentMapperForFileName("/src/Component.y.z"), yzMapper)
@@ -27,7 +27,7 @@ func TestGetContentMapperForFileNameUsesLongestExtension(t *testing.T) {
 
 func TestGetContentMapperForFileNameUsesHostCaseSensitivity(t *testing.T) {
 	t.Parallel()
-	mapper := &contentmapper.Mapper{Extensions: []string{".vue"}}
+	mapper := &contentmapper.Mapper{Definition: contentmapper.Definition{Extensions: []string{".vue"}}}
 	insensitive := &ParsedCommandLine{
 		ParsedConfig:    &ParsedOptions{ContentMappers: []*contentmapper.Mapper{mapper}},
 		caseSensitivity: tspath.CaseInsensitive,
@@ -360,9 +360,9 @@ func TestContentMapperIncludeAndManifestExtensions(t *testing.T) {
 
 func TestContentMapperIncludePrecedence(t *testing.T) {
 	t.Parallel()
-	fallback := &contentmapper.Mapper{Extensions: []string{".toml"}}
-	first := &contentmapper.Mapper{Extensions: []string{".config.toml"}, Include: []string{"src"}}
-	second := &contentmapper.Mapper{Extensions: []string{".toml"}, Include: []string{"**/blob.config.toml"}}
+	fallback := &contentmapper.Mapper{Definition: contentmapper.Definition{Extensions: []string{".toml"}}}
+	first := &contentmapper.Mapper{Definition: contentmapper.Definition{Extensions: []string{".config.toml"}, Include: []string{"src"}}}
+	second := &contentmapper.Mapper{Definition: contentmapper.Definition{Extensions: []string{".toml"}, Include: []string{"**/blob.config.toml"}}}
 	commandLine := NewParsedCommandLine(&core.CompilerOptions{}, nil, nil, "/project", tspath.CaseSensitive)
 	commandLine.ParsedConfig.ContentMappers = []*contentmapper.Mapper{fallback, first, second}
 	assert.Equal(t, commandLine.GetContentMapperForFileName("/project/src/blob.config.toml"), first)
@@ -400,7 +400,7 @@ func TestContentMapperIncludeReloadAndEmptyFilter(t *testing.T) {
 
 func TestGetOutputFileNamesExcludesMapperOwnedOutputs(t *testing.T) {
 	t.Parallel()
-	mapper := &contentmapper.Mapper{Extensions: []string{".vue"}}
+	mapper := &contentmapper.Mapper{Definition: contentmapper.Definition{Extensions: []string{".vue"}}}
 	currentDirectory := tspath.RootedDirectoryPath("/")
 	commandLine := NewParsedCommandLine(
 		&core.CompilerOptions{
@@ -427,8 +427,8 @@ func TestContentMapperOutputPathsUseWinningMapper(t *testing.T) {
 		nil, "/project", tspath.CaseSensitive,
 	)
 	config.ParsedConfig.ContentMappers = []*contentmapper.Mapper{
-		{Extensions: []string{".toml"}, OutputExtensions: map[string]string{".toml": ".js"}},
-		{Extensions: []string{".config.toml"}, Include: []string{"src"}},
+		{Definition: contentmapper.Definition{Extensions: []string{".toml"}, OutputExtensions: map[string]string{".toml": ".js"}}},
+		{Definition: contentmapper.Definition{Extensions: []string{".config.toml"}, Include: []string{"src"}}},
 	}
 	assert.Equal(t, config.ContentMapperExtensionForFileName("/project/src/a.config.toml"), ".config.toml")
 	assert.Equal(t, config.ContentMapperExtensionForFileName("/project/other/b.config.toml"), ".toml")
@@ -440,9 +440,11 @@ func TestContentMapperOutputPathsUseWinningMapper(t *testing.T) {
 func TestContentMapperExtensionRewritesPreserveLongestExtension(t *testing.T) {
 	t.Parallel()
 	mapper := &contentmapper.Mapper{
-		Extensions: []string{".z", ".y.z", ".identity.y.z", ".unmapped.y.z"},
-		OutputExtensions: map[string]string{
-			".z": ".js", ".y.z": ".mjs", ".identity.y.z": ".identity.y.z",
+		Definition: contentmapper.Definition{
+			Extensions: []string{".z", ".y.z", ".identity.y.z", ".unmapped.y.z"},
+			OutputExtensions: map[string]string{
+				".z": ".js", ".y.z": ".mjs", ".identity.y.z": ".identity.y.z",
+			},
 		},
 	}
 	commandLine := NewParsedCommandLine(
@@ -486,11 +488,18 @@ func TestContentMapperExtensionRewriteRuntimeFlags(t *testing.T) {
 			t.Parallel()
 			commandLine := NewParsedCommandLine(&core.CompilerOptions{}, nil, nil, "/", tspath.CaseSensitive)
 			commandLine.ParsedConfig.ContentMappers = []*contentmapper.Mapper{{
-				Extensions: []string{".toml"}, Include: test.include, OutputExtensions: map[string]string{".toml": ".js"},
+				Definition: contentmapper.Definition{
+					Extensions:       []string{".toml"},
+					Include:          test.include,
+					OutputExtensions: map[string]string{".toml": ".js"},
+				},
 			}}
 			if test.fallback {
 				commandLine.ParsedConfig.ContentMappers = append(commandLine.ParsedConfig.ContentMappers, &contentmapper.Mapper{
-					Extensions: []string{".toml"}, OutputExtensions: map[string]string{".toml": ".js"},
+					Definition: contentmapper.Definition{
+						Extensions:       []string{".toml"},
+						OutputExtensions: map[string]string{".toml": ".js"},
+					},
 				})
 			}
 			rewrites := commandLine.ContentMapperExtensionRewrites()
@@ -506,8 +515,10 @@ func TestContentMapperExtensionRewriteRuntimeFlags(t *testing.T) {
 
 func TestContentMapperExtensionRewritesAreCached(t *testing.T) { //nolint:paralleltest,tparallel // AllocsPerRun cannot run in parallel tests.
 	mapper := &contentmapper.Mapper{
-		Extensions:       []string{".astro", ".y.z"},
-		OutputExtensions: map[string]string{".astro": ".js", ".y.z": ".mjs"},
+		Definition: contentmapper.Definition{
+			Extensions:       []string{".astro", ".y.z"},
+			OutputExtensions: map[string]string{".astro": ".js", ".y.z": ".mjs"},
+		},
 	}
 	commandLine := NewParsedCommandLine(
 		&core.CompilerOptions{}, nil, nil,

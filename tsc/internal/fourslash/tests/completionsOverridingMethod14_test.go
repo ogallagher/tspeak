@@ -42,6 +42,6 @@ class Foo implements IFoo {
 				},
 			},
 		},
-		UserPreferences: &lsutil.UserPreferences{IncludeCompletionsWithClassMemberSnippets: core.TSTrue},
+		UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{IncludeCompletionsWithClassMemberSnippets: core.TSTrue}},
 	})
 }

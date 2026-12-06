@@ -32,6 +32,8 @@ foo6(/*k*/1, /*l*/2);`
 	end := f.MarkerByName(t, "h")
 	span := &lsproto.Range{Start: start.LSPosition, End: end.LSPosition}
 	f.VerifyBaselineInlayHints(t, span, &lsutil.UserPreferences{
-		IncludeInlayParameterNameHints: "literals",
+		InlayHintsPreferences: lsutil.InlayHintsPreferences{
+			IncludeInlayParameterNameHints: "literals",
+		},
 	})
 }

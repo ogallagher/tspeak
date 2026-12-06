@@ -44,6 +44,6 @@ const value = "test";
 				},
 			},
 		},
-		UserPreferences: &lsutil.UserPreferences{JsxAttributeCompletionStyle: lsutil.JsxAttributeCompletionStyleAuto},
+		UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{JsxAttributeCompletionStyle: lsutil.JsxAttributeCompletionStyleAuto}},
 	})
 }

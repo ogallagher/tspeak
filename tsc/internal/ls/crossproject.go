@@ -43,7 +43,8 @@ type CrossProjectOrchestrator interface {
 	GetProjectsLoadingProjectTree(ctx context.Context, requestedProjectTrees *collections.Set[tspath.PathKey]) iter.Seq[Project]
 }
 
-func (defaultLs *LanguageService) handleCrossProject[Req lsproto.HasTextDocumentPosition, Resp any](
+func handleCrossProject[Req lsproto.HasTextDocumentPosition, Resp any](
+	defaultLs *LanguageService,
 	ctx context.Context,
 	params Req,
 	orchestrator CrossProjectOrchestrator,

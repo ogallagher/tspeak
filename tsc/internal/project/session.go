@@ -337,7 +337,9 @@ func (s *Session) DidOpenFile(ctx context.Context, uri lsproto.DocumentUri, vers
 	s.UpdateSnapshot(ctx, overlays, SnapshotChange{
 		reason:      UpdateReasonDidOpenFile,
 		fileChanges: changes,
-		Documents:   []lsproto.DocumentUri{uri},
+		ResourceRequest: ResourceRequest{
+			Documents: []lsproto.DocumentUri{uri},
+		},
 	})
 }
 
@@ -357,7 +359,9 @@ func (s *Session) SetContentMapperContributions(ctx context.Context, contributio
 		reason:                     UpdateReasonDidChangeContentMapperContributions,
 		fileChanges:                changes,
 		contentMapperContributions: &contributions,
-		ConfiguredProjectDocuments: documentURIs,
+		ResourceRequest: ResourceRequest{
+			ConfiguredProjectDocuments: documentURIs,
+		},
 	})
 	_ = s.updateContentMapperRegistrations(ctx, s.Snapshot())
 }
@@ -1508,7 +1512,7 @@ func (s *Session) WaitForBackgroundTasks() {
 	s.backgroundQueue.Wait()
 }
 
-func (s *Session) updateWatch[T any](ctx context.Context, oldWatcher, newWatcher *WatchedFiles[T]) []error {
+func updateWatch[T any](ctx context.Context, s *Session, oldWatcher, newWatcher *WatchedFiles[T]) []error {
 	var errors []error
 	if newWatcher != nil {
 		w := newWatcher.Watchers()
@@ -1636,13 +1640,13 @@ func (s *Session) updateWatches(oldSnapshot *Snapshot, newSnapshot *Snapshot) er
 			return a.rootFilesWatch.ID() == b.rootFilesWatch.ID()
 		},
 		func(_ tspath.PathKey, addedEntry *configFileEntry) {
-			errors = append(errors, s.updateWatch(ctx, nil, addedEntry.rootFilesWatch)...)
+			errors = append(errors, updateWatch(ctx, s, nil, addedEntry.rootFilesWatch)...)
 		},
 		func(_ tspath.PathKey, removedEntry *configFileEntry) {
-			errors = append(errors, s.updateWatch(ctx, removedEntry.rootFilesWatch, nil)...)
+			errors = append(errors, updateWatch(ctx, s, removedEntry.rootFilesWatch, nil)...)
 		},
 		func(_ tspath.PathKey, oldEntry, newEntry *configFileEntry) {
-			errors = append(errors, s.updateWatch(ctx, oldEntry.rootFilesWatch, newEntry.rootFilesWatch)...)
+			errors = append(errors, updateWatch(ctx, s, oldEntry.rootFilesWatch, newEntry.rootFilesWatch)...)
 		},
 	)
 	// Retry config watchers whose IDs didn't change but whose previous registration failed.
@@ -1650,7 +1654,7 @@ func (s *Session) updateWatches(oldSnapshot *Snapshot, newSnapshot *Snapshot) er
 		if oldEntry, ok := oldSnapshot.ConfigFileRegistry.configs[path]; ok {
 			if oldEntry.rootFilesWatch.ID() == newEntry.rootFilesWatch.ID() {
 				if s.watches.IsPending(newEntry.rootFilesWatch.ID()) {
-					errors = append(errors, s.updateWatch(ctx, nil, newEntry.rootFilesWatch)...)
+					errors = append(errors, updateWatch(ctx, s, nil, newEntry.rootFilesWatch)...)
 				}
 			}
 		}
@@ -1660,43 +1664,43 @@ func (s *Session) updateWatches(oldSnapshot *Snapshot, newSnapshot *Snapshot) er
 		oldSnapshot.ProjectCollection.ProjectsByID(),
 		newSnapshot.ProjectCollection.ProjectsByID(),
 		func(_ ID, addedProject *Project) {
-			errors = append(errors, s.updateWatch(ctx, nil, addedProject.programFilesWatch)...)
-			errors = append(errors, s.updateWatch(ctx, nil, addedProject.typingsWatch)...)
-			errors = append(errors, s.updateWatch(ctx, nil, addedProject.contentMapperWatch)...)
+			errors = append(errors, updateWatch(ctx, s, nil, addedProject.programFilesWatch)...)
+			errors = append(errors, updateWatch(ctx, s, nil, addedProject.typingsWatch)...)
+			errors = append(errors, updateWatch(ctx, s, nil, addedProject.contentMapperWatch)...)
 		},
 		func(_ ID, removedProject *Project) {
-			errors = append(errors, s.updateWatch(ctx, removedProject.programFilesWatch, nil)...)
-			errors = append(errors, s.updateWatch(ctx, removedProject.typingsWatch, nil)...)
-			errors = append(errors, s.updateWatch(ctx, removedProject.contentMapperWatch, nil)...)
+			errors = append(errors, updateWatch(ctx, s, removedProject.programFilesWatch, nil)...)
+			errors = append(errors, updateWatch(ctx, s, removedProject.typingsWatch, nil)...)
+			errors = append(errors, updateWatch(ctx, s, removedProject.contentMapperWatch, nil)...)
 		},
 		func(_ ID, oldProject, newProject *Project) {
 			if oldProject.programFilesWatch.ID() != newProject.programFilesWatch.ID() {
-				errors = append(errors, s.updateWatch(ctx, oldProject.programFilesWatch, newProject.programFilesWatch)...)
+				errors = append(errors, updateWatch(ctx, s, oldProject.programFilesWatch, newProject.programFilesWatch)...)
 			} else {
 				if s.watches.IsPending(newProject.programFilesWatch.ID()) {
-					errors = append(errors, s.updateWatch(ctx, nil, newProject.programFilesWatch)...)
+					errors = append(errors, updateWatch(ctx, s, nil, newProject.programFilesWatch)...)
 				}
 			}
 			if oldProject.typingsWatch.ID() != newProject.typingsWatch.ID() {
-				errors = append(errors, s.updateWatch(ctx, oldProject.typingsWatch, newProject.typingsWatch)...)
+				errors = append(errors, updateWatch(ctx, s, oldProject.typingsWatch, newProject.typingsWatch)...)
 			} else {
 				if s.watches.IsPending(newProject.typingsWatch.ID()) {
-					errors = append(errors, s.updateWatch(ctx, nil, newProject.typingsWatch)...)
+					errors = append(errors, updateWatch(ctx, s, nil, newProject.typingsWatch)...)
 				}
 			}
 			if oldProject.contentMapperWatch.ID() != newProject.contentMapperWatch.ID() {
-				errors = append(errors, s.updateWatch(ctx, oldProject.contentMapperWatch, newProject.contentMapperWatch)...)
+				errors = append(errors, updateWatch(ctx, s, oldProject.contentMapperWatch, newProject.contentMapperWatch)...)
 			} else if s.watches.IsPending(newProject.contentMapperWatch.ID()) {
-				errors = append(errors, s.updateWatch(ctx, nil, newProject.contentMapperWatch)...)
+				errors = append(errors, updateWatch(ctx, s, nil, newProject.contentMapperWatch)...)
 			}
 		},
 	)
 
 	if oldSnapshot.autoImportsWatch.ID() != newSnapshot.autoImportsWatch.ID() {
-		errors = append(errors, s.updateWatch(ctx, oldSnapshot.autoImportsWatch, newSnapshot.autoImportsWatch)...)
+		errors = append(errors, updateWatch(ctx, s, oldSnapshot.autoImportsWatch, newSnapshot.autoImportsWatch)...)
 	} else {
 		if s.watches.IsPending(newSnapshot.autoImportsWatch.ID()) {
-			errors = append(errors, s.updateWatch(ctx, nil, newSnapshot.autoImportsWatch)...)
+			errors = append(errors, updateWatch(ctx, s, nil, newSnapshot.autoImportsWatch)...)
 		}
 	}
 
@@ -2133,9 +2137,11 @@ func (s *Session) warmAutoImportCache(ctx context.Context, change SnapshotChange
 		defer newSnapshot.Deref()
 
 		warmChange := SnapshotChange{
-			reason:      UpdateReasonRequestedLanguageServiceWithAutoImports,
-			Documents:   []lsproto.DocumentUri{changedFile},
-			AutoImports: changedFile,
+			reason: UpdateReasonRequestedLanguageServiceWithAutoImports,
+			ResourceRequest: ResourceRequest{
+				Documents:   []lsproto.DocumentUri{changedFile},
+				AutoImports: changedFile,
+			},
 		}
 		clonedSnapshot := newSnapshot.Clone(warmCtx, warmChange, newSnapshot.overlays(), s.logger, s.client)
 

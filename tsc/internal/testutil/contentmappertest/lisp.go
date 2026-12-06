@@ -31,9 +31,11 @@ func (lispHandler) HandleRequest(ctx context.Context, method string, params json
 			{VirtualStart: 10, VirtualEnd: 16, OriginalStart: 7, OriginalEnd: 13, Kind: spanmap.KindVerbatim, Features: spanmap.FeatureAll},
 		}).Tuples()
 		return contentmapper.TransformResult{
-			Text:      `add(1, 2, "oops");`,
-			Extension: ".ts",
-			Mappings:  mappings,
+			MappedOutput: contentmapper.MappedOutput{
+				Text:      `add(1, 2, "oops");`,
+				Extension: ".ts",
+				Mappings:  mappings,
+			},
 		}, nil
 	default:
 		return nil, fmt.Errorf("contentmappertest: unexpected method %q", method)

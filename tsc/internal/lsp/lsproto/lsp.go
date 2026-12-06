@@ -380,7 +380,7 @@ func (info NotificationInfo[Params]) NewNotificationMessage(params Params) *Requ
 //
 // A [NoParams] method must be given no params; every other method must be given
 // params as an object or array. A violation returns [ErrorCodeInvalidParams].
-func (r *RequestMessage) UnmarshalParams[T any]() (T, error) {
+func UnmarshalParams[T any](r *RequestMessage) (T, error) {
 	var params T
 	var raw json.Value
 	if r.Params != nil {

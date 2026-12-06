@@ -33,12 +33,14 @@ func TestFormatNoTrailingSpace(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			ctx := format.WithFormatCodeSettings(t.Context(), lsutil.FormatCodeSettings{
-				TabSize:                4,
-				IndentSize:             4,
-				NewLineCharacter:       "\n",
-				ConvertTabsToSpaces:    core.TSTrue,
-				IndentStyle:            lsutil.IndentStyleSmart,
-				TrimTrailingWhitespace: core.TSTrue,
+				EditorSettings: lsutil.EditorSettings{
+					TabSize:                4,
+					IndentSize:             4,
+					NewLineCharacter:       "\n",
+					ConvertTabsToSpaces:    core.TSTrue,
+					IndentStyle:            lsutil.IndentStyleSmart,
+					TrimTrailingWhitespace: core.TSTrue,
+				},
 			}, "\n")
 			sourceFile := parser.ParseSourceFile(ast.SourceFileParseOptions{
 				FileName: "/test.ts",

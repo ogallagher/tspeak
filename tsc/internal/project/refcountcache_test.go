@@ -22,7 +22,7 @@ import (
 func TestContentMappedParseCacheBundleLifetime(t *testing.T) {
 	t.Parallel()
 	cache := NewContentMappedParseCache(RefCountCacheOptions{})
-	key := ContentMappedParseCacheKey{FileName: "/component.vue", PathKey: "/component.vue"}
+	key := ContentMappedParseCacheKey{SourceFileParseOptions: ast.SourceFileParseOptions{FileName: "/component.vue", PathKey: "/component.vue"}}
 	canonical := &ast.SourceFile{}
 	supplemental := &ast.SourceFile{}
 	produced := contentmapper.SourceFiles{Canonical: canonical, Supplemental: []*ast.SourceFile{supplemental}}
@@ -597,8 +597,10 @@ func TestRefCountingCaches(t *testing.T) {
 			ctx, cancel := context.WithCancel(t.Context())
 			cancel()
 			clone := baseSnapshot.Clone(ctx, SnapshotChange{
-				reason:    UpdateReasonRequestedLanguageServiceProjectNotLoaded,
-				Documents: []lsproto.DocumentUri{uri},
+				reason: UpdateReasonRequestedLanguageServiceProjectNotLoaded,
+				ResourceRequest: ResourceRequest{
+					Documents: []lsproto.DocumentUri{uri},
+				},
 			}, baseSnapshot.overlays(), nil, nil)
 
 			project := clone.GetDefaultProject(uri)

@@ -51,17 +51,25 @@ func TestProgramLoadingStopsOnCancellation(t *testing.T) {
 	defer cancel()
 	host := &cancellingCompilerHost{CompilerHost: NewCompilerHost(fs, "/", nil, nil, nil), cancel: cancel}
 	program, err := NewProgram(ctx, ProgramOptions{
-		Config:         config,
-		SingleThreaded: core.TSTrue,
-		Host:           host,
+		ProgramConfig: ProgramConfig{
+			Config:         config,
+			SingleThreaded: core.TSTrue,
+		},
+		ProgramHosts: ProgramHosts{
+			Host: host,
+		},
 	})
 	assert.ErrorIs(t, err, context.Canceled)
 	assert.Assert(t, program == nil)
 	assert.Equal(t, host.reads, 1)
 
 	program, err = NewProgram(ctx, ProgramOptions{
-		Config: config,
-		Host:   host,
+		ProgramConfig: ProgramConfig{
+			Config: config,
+		},
+		ProgramHosts: ProgramHosts{
+			Host: host,
+		},
 	})
 	assert.ErrorIs(t, err, context.Canceled)
 	assert.Assert(t, program == nil)
@@ -150,23 +158,29 @@ import { value } from "./dep.js"; export const result = value;`,
 	var pools, resolvers int
 	tr := new(tracing.Tracing)
 	p, err := NewProgram(t.Context(), ProgramOptions{
-		Config:  config,
-		Host:    host,
-		Tracing: tr,
-		CreateCheckerPool: func(p *Program) CheckerPool {
-			pools++
-			assert.Equal(t, p.Tracing(), tr)
-			return newCheckerPoolWithTracing(p, p.Tracing())
+		ProgramConfig: ProgramConfig{
+			Config: config,
 		},
-		CreateModuleResolver: func(options module.ResolverOptions) module.Resolver {
-			resolvers++
-			resolverFiles := maps.Clone(files)
-			resolverFiles["/factory-only/package.json"] = `{"name":"factory-host"}`
-			options.Host = &compilerResolutionHost{
-				host:          NewCompilerHost(vfstest.FromMap(resolverFiles, tspath.CaseSensitive), "/", nil, nil, nil),
-				baseDirectory: "/",
-			}
-			return module.NewResolver(options)
+		ProgramHosts: ProgramHosts{
+			Host:    host,
+			Tracing: tr,
+		},
+		ProgramFactories: ProgramFactories{
+			CreateCheckerPool: func(p *Program) CheckerPool {
+				pools++
+				assert.Equal(t, p.Tracing(), tr)
+				return newCheckerPoolWithTracing(p, p.Tracing())
+			},
+			CreateModuleResolver: func(options module.ResolverOptions) module.Resolver {
+				resolvers++
+				resolverFiles := maps.Clone(files)
+				resolverFiles["/factory-only/package.json"] = `{"name":"factory-host"}`
+				options.Host = &compilerResolutionHost{
+					host:          NewCompilerHost(vfstest.FromMap(resolverFiles, tspath.CaseSensitive), "/", nil, nil, nil),
+					baseDirectory: "/",
+				}
+				return module.NewResolver(options)
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -224,7 +238,7 @@ import { value } from "./dep.js"; export const result = value;`,
 	assert.Assert(t, defaults.compilerCheckerPool.tracing == nil)
 	assert.Equal(t, pools, 2)
 
-	traced, err := NewProgram(t.Context(), ProgramOptions{Config: config, Host: newHost, Tracing: tr})
+	traced, err := NewProgram(t.Context(), ProgramOptions{ProgramConfig: ProgramConfig{Config: config}, ProgramHosts: ProgramHosts{Host: newHost, Tracing: tr}})
 	assert.NilError(t, err)
 	assert.Equal(t, traced.Tracing(), tr)
 	assert.Equal(t, traced.compilerCheckerPool.tracing, tr)
@@ -263,7 +277,7 @@ func TestClonedProgramProjectReferenceResolution(t *testing.T) {
 				PreserveSymlinks: core.BoolToTristate(preserveSymlinks),
 			}, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
 			assert.Equal(t, len(diagnostics), 0)
-			p, err := NewProgram(t.Context(), ProgramOptions{Config: config, Host: host, UseSourceOfProjectReference: true})
+			p, err := NewProgram(t.Context(), ProgramOptions{ProgramConfig: ProgramConfig{Config: config, UseSourceOfProjectReference: true}, ProgramHosts: ProgramHosts{Host: host}})
 			assert.NilError(t, err)
 			assert.Assert(t, p.GetSourceFile("/reference/index.ts") != nil)
 			assert.Assert(t, !host.FS().FileExists("/reference/dist/index.d.ts"))
@@ -519,8 +533,12 @@ func TestProgram(t *testing.T) {
 			opts := core.CompilerOptions{Target: testCase.target}
 
 			program, err := NewProgram(t.Context(), ProgramOptions{
-				Config: tsoptions.NewParsedCommandLine(&opts, []tspath.RootedFilePath{"c:/dev/src/index.ts"}, nil, "c:/dev/src", fs.CaseSensitivity()),
-				Host:   NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil),
+				ProgramConfig: ProgramConfig{
+					Config: tsoptions.NewParsedCommandLine(&opts, []tspath.RootedFilePath{"c:/dev/src/index.ts"}, nil, "c:/dev/src", fs.CaseSensitivity()),
+				},
+				ProgramHosts: ProgramHosts{
+					Host: NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil),
+				},
 			})
 
 			assert.NilError(t, err)
@@ -556,7 +574,7 @@ func TestImportSourceProgram(t *testing.T) {
 			host := NewCompilerHost(fs, "/", nil, nil, nil)
 			config, diagnostics := tsoptions.GetParsedCommandLineOfConfigFile("/src/tsconfig.json", nil, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
 			assert.Equal(t, len(diagnostics), 0)
-			program, err := NewProgram(t.Context(), ProgramOptions{Config: config, Host: host})
+			program, err := NewProgram(t.Context(), ProgramOptions{ProgramConfig: ProgramConfig{Config: config}, ProgramHosts: ProgramHosts{Host: host}})
 			assert.NilError(t, err)
 			file := program.GetSourceFile("/src/index.ts")
 			assert.Assert(t, program.GetSourceFile("/src/a.ts") == nil)
@@ -584,7 +602,7 @@ func TestImportSourceProgram(t *testing.T) {
 
 			files["/src/index.ts"] = test.evaluation + content
 			host = NewCompilerHost(vfstest.FromMap(files, tspath.CaseSensitive), "/", nil, nil, nil)
-			program, err = NewProgram(t.Context(), ProgramOptions{Config: config, Host: host})
+			program, err = NewProgram(t.Context(), ProgramOptions{ProgramConfig: ProgramConfig{Config: config}, ProgramHosts: ProgramHosts{Host: host}})
 			assert.NilError(t, err)
 			file = program.GetSourceFile("/src/index.ts")
 			for _, specifier := range file.Imports() {
@@ -616,8 +634,12 @@ func TestIncludeProcessorDiagnosticsWithMissingFileCasing(t *testing.T) {
 	// List both casings as root files. The first one (/src/MyFile.ts) will fail
 	// to load because it does not exist on the case-sensitive filesystem.
 	program, err := NewProgram(t.Context(), ProgramOptions{
-		Config: tsoptions.NewParsedCommandLine(&opts, []tspath.RootedFilePath{"/src/MyFile.ts", "/src/myFile.ts"}, nil, "/", fs.CaseSensitivity()),
-		Host:   NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil),
+		ProgramConfig: ProgramConfig{
+			Config: tsoptions.NewParsedCommandLine(&opts, []tspath.RootedFilePath{"/src/MyFile.ts", "/src/myFile.ts"}, nil, "/", fs.CaseSensitivity()),
+		},
+		ProgramHosts: ProgramHosts{
+			Host: NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil),
+		},
 	})
 
 	assert.NilError(t, err)
@@ -655,8 +677,12 @@ func BenchmarkNewProgram(b *testing.B) {
 
 			opts := core.CompilerOptions{Target: testCase.target}
 			programOpts := ProgramOptions{
-				Config: tsoptions.NewParsedCommandLine(&opts, []tspath.RootedFilePath{"c:/dev/src/index.ts"}, nil, "c:/dev/src", fs.CaseSensitivity()),
-				Host:   NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil),
+				ProgramConfig: ProgramConfig{
+					Config: tsoptions.NewParsedCommandLine(&opts, []tspath.RootedFilePath{"c:/dev/src/index.ts"}, nil, "c:/dev/src", fs.CaseSensitivity()),
+				},
+				ProgramHosts: ProgramHosts{
+					Host: NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil),
+				},
 			}
 
 			for b.Loop() {
@@ -674,8 +700,12 @@ func BenchmarkNewProgram(b *testing.B) {
 		parsed, errors := tsoptions.GetParsedCommandLineOfConfigFile(rootPath.ResolveFile("tsconfig.json"), nil, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
 		assert.Equal(b, len(errors), 0, "Expected no errors in parsed command line")
 		opts := ProgramOptions{
-			Config: parsed,
-			Host:   host,
+			ProgramConfig: ProgramConfig{
+				Config: parsed,
+			},
+			ProgramHosts: ProgramHosts{
+				Host: host,
+			},
 		}
 
 		for b.Loop() {
@@ -695,7 +725,7 @@ func TestUpdateProgramCommonJSFile(t *testing.T) {
 	fs := vfstest.FromMap(files, tspath.CaseSensitive)
 	config, diagnostics := tsoptions.GetParsedCommandLineOfConfigFile("/src/tsconfig.json", nil, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
 	assert.Equal(t, len(diagnostics), 0)
-	program, err := NewProgram(t.Context(), ProgramOptions{Config: config, Host: NewCompilerHost(fs, "/", nil, nil, nil)})
+	program, err := NewProgram(t.Context(), ProgramOptions{ProgramConfig: ProgramConfig{Config: config}, ProgramHosts: ProgramHosts{Host: NewCompilerHost(fs, "/", nil, nil, nil)}})
 	assert.NilError(t, err)
 	program.BindSourceFiles()
 

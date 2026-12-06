@@ -72,7 +72,12 @@ func (h *Handler) HandleRequest(ctx context.Context, method string, params json.
 			return nil, err
 		}
 		return contentmapper.TransformResult{
-			Text: text, Extension: mappedExtension(p.Content), Mappings: mappings, DiagnosticDirectives: diagnosticDirectives,
+			MappedOutput: contentmapper.MappedOutput{
+				Text:                 text,
+				Extension:            mappedExtension(p.Content),
+				Mappings:             mappings,
+				DiagnosticDirectives: diagnosticDirectives,
+			},
 			Diagnostics: diagnostics,
 		}, nil
 	default:

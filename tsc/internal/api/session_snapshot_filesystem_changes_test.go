@@ -29,7 +29,9 @@ func TestSnapshotFileSystemRemovesExplicitTombstoneDescendants(t *testing.T) {
 			})
 			assert.NilError(t, err)
 			target, err := session.handleCreateSnapshot(t.Context(), &CreateSnapshotParams{
-				OpenProjects: []DocumentIdentifier{{FileName: "/tsconfig.json"}},
+				SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+					OpenProjects: []DocumentIdentifier{{FileName: "/tsconfig.json"}},
+				},
 				FileSystem: &requestfilesystem.RequestFileSystem{
 					Kind: kind,
 					Files: map[string]string{
@@ -48,8 +50,10 @@ func TestSnapshotFileSystemRemovesExplicitTombstoneDescendants(t *testing.T) {
 			self, err := session.handleUpdateSnapshot(t.Context(), &UpdateSnapshotParams{
 				Snapshot: target.Snapshot,
 				Changes: &CreateSnapshotParams{
-					FileSystem:     &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindSnapshot, Snapshot: uint64(target.Snapshot)},
-					EnsurePrograms: &EnsurePrograms{All: true},
+					FileSystem: &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindSnapshot, Snapshot: uint64(target.Snapshot)},
+					SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+						EnsurePrograms: &EnsurePrograms{All: true},
+					},
 				},
 			})
 			assert.NilError(t, err)
@@ -58,8 +62,10 @@ func TestSnapshotFileSystemRemovesExplicitTombstoneDescendants(t *testing.T) {
 			rebased, err := session.handleUpdateSnapshot(t.Context(), &UpdateSnapshotParams{
 				Snapshot: target.Snapshot,
 				Changes: &CreateSnapshotParams{
-					FileSystem:     &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindSnapshot, Snapshot: uint64(source.Snapshot)},
-					EnsurePrograms: &EnsurePrograms{All: true},
+					FileSystem: &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindSnapshot, Snapshot: uint64(source.Snapshot)},
+					SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+						EnsurePrograms: &EnsurePrograms{All: true},
+					},
 				},
 			})
 			assert.NilError(t, err)
@@ -90,7 +96,9 @@ func TestSnapshotFullFileSystemRemovesUnlistedFiles(t *testing.T) {
 	})
 	assert.NilError(t, err)
 	target, err := session.handleCreateSnapshot(t.Context(), &CreateSnapshotParams{
-		OpenProjects: []DocumentIdentifier{{FileName: "/tsconfig.json"}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenProjects: []DocumentIdentifier{{FileName: "/tsconfig.json"}},
+		},
 		FileSystem: &requestfilesystem.RequestFileSystem{
 			Kind: requestfilesystem.KindFull,
 			Files: map[string]string{
@@ -108,8 +116,10 @@ func TestSnapshotFullFileSystemRemovesUnlistedFiles(t *testing.T) {
 	rebased, err := session.handleUpdateSnapshot(t.Context(), &UpdateSnapshotParams{
 		Snapshot: target.Snapshot,
 		Changes: &CreateSnapshotParams{
-			FileSystem:     &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindSnapshot, Snapshot: uint64(source.Snapshot)},
-			EnsurePrograms: &EnsurePrograms{All: true},
+			FileSystem: &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindSnapshot, Snapshot: uint64(source.Snapshot)},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				EnsurePrograms: &EnsurePrograms{All: true},
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -140,15 +150,17 @@ func TestSnapshotFileSystemComparesTargetSnapshotContents(t *testing.T) {
 					projectSession.DidOpenFile(t.Context(), "file:///index.ts", 1, newText, lsproto.LanguageKindTypeScript)
 				}
 				target, err := session.handleGetCurrentLanguageServerSnapshot(t.Context(), &GetCurrentLanguageServerSnapshotParams{
-					Changes: &LanguageServerSnapshotChanges{OpenProjects: []DocumentIdentifier{{FileName: "/tsconfig.json"}}},
+					Changes: &LanguageServerSnapshotChanges{SnapshotRequestChangesParams: SnapshotRequestChangesParams{OpenProjects: []DocumentIdentifier{{FileName: "/tsconfig.json"}}}},
 				})
 				assert.NilError(t, err)
 				if layeredTarget {
 					target, err = session.handleUpdateSnapshot(t.Context(), &UpdateSnapshotParams{
 						Snapshot: target.Snapshot,
 						Changes: &CreateSnapshotParams{
-							FileSystem:     &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindLayer},
-							EnsurePrograms: &EnsurePrograms{All: true},
+							FileSystem: &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindLayer},
+							SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+								EnsurePrograms: &EnsurePrograms{All: true},
+							},
 						},
 					})
 					assert.NilError(t, err)
@@ -165,8 +177,10 @@ func TestSnapshotFileSystemComparesTargetSnapshotContents(t *testing.T) {
 				rebased, err := session.handleUpdateSnapshot(t.Context(), &UpdateSnapshotParams{
 					Snapshot: target.Snapshot,
 					Changes: &CreateSnapshotParams{
-						FileSystem:     &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindSnapshot, Snapshot: uint64(source.Snapshot)},
-						EnsurePrograms: &EnsurePrograms{All: true},
+						FileSystem: &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindSnapshot, Snapshot: uint64(source.Snapshot)},
+						SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+							EnsurePrograms: &EnsurePrograms{All: true},
+						},
 					},
 				})
 				assert.NilError(t, err)
@@ -192,7 +206,9 @@ func TestSnapshotFileSystemUnchangedListingPreservesIncrementalState(t *testing.
 		"/": {Files: []string{"index.ts", "tsconfig.json"}},
 	}
 	target, err := session.handleCreateSnapshot(t.Context(), &CreateSnapshotParams{
-		OpenProjects: []DocumentIdentifier{{FileName: "/tsconfig.json"}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenProjects: []DocumentIdentifier{{FileName: "/tsconfig.json"}},
+		},
 		FileSystem: &requestfilesystem.RequestFileSystem{
 			Kind: requestfilesystem.KindFull,
 			Files: map[string]string{
@@ -216,8 +232,10 @@ func TestSnapshotFileSystemUnchangedListingPreservesIncrementalState(t *testing.
 	rebased, err := session.handleUpdateSnapshot(t.Context(), &UpdateSnapshotParams{
 		Snapshot: target.Snapshot,
 		Changes: &CreateSnapshotParams{
-			FileSystem:     &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindSnapshot, Snapshot: uint64(source.Snapshot)},
-			EnsurePrograms: &EnsurePrograms{All: true},
+			FileSystem: &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindSnapshot, Snapshot: uint64(source.Snapshot)},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				EnsurePrograms: &EnsurePrograms{All: true},
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -244,7 +262,7 @@ func TestSnapshotFileSystemGeneratedFilesAreRelativeToTarget(t *testing.T) {
 			session := NewLSPSession(projectSession, nil)
 			defer session.Close()
 			base, err := session.handleGetCurrentLanguageServerSnapshot(t.Context(), &GetCurrentLanguageServerSnapshotParams{
-				Changes: &LanguageServerSnapshotChanges{OpenProjects: []DocumentIdentifier{{FileName: "/tsconfig.json"}, {FileName: "/other/tsconfig.json"}}},
+				Changes: &LanguageServerSnapshotChanges{SnapshotRequestChangesParams: SnapshotRequestChangesParams{OpenProjects: []DocumentIdentifier{{FileName: "/tsconfig.json"}, {FileName: "/other/tsconfig.json"}}}},
 			})
 			assert.NilError(t, err)
 			const count = 200
@@ -255,7 +273,7 @@ func TestSnapshotFileSystemGeneratedFilesAreRelativeToTarget(t *testing.T) {
 			layer := &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindLayer, Files: files}
 			source, err := session.handleUpdateSnapshot(t.Context(), &UpdateSnapshotParams{
 				Snapshot: base.Snapshot,
-				Changes:  &CreateSnapshotParams{FileSystem: layer, EnsurePrograms: &EnsurePrograms{All: true}},
+				Changes:  &CreateSnapshotParams{FileSystem: layer, SnapshotRequestChangesParams: SnapshotRequestChangesParams{EnsurePrograms: &EnsurePrograms{All: true}}},
 			})
 			assert.NilError(t, err)
 			projectSession.DidChangeFile(t.Context(), "file:///index.ts", 2, []lsproto.TextDocumentContentChangePartialOrWholeDocument{{
@@ -266,7 +284,7 @@ func TestSnapshotFileSystemGeneratedFilesAreRelativeToTarget(t *testing.T) {
 			if targetHasGeneratedFiles {
 				target, err = session.handleUpdateSnapshot(t.Context(), &UpdateSnapshotParams{
 					Snapshot: target.Snapshot,
-					Changes:  &CreateSnapshotParams{FileSystem: layer, EnsurePrograms: &EnsurePrograms{All: true}},
+					Changes:  &CreateSnapshotParams{FileSystem: layer, SnapshotRequestChangesParams: SnapshotRequestChangesParams{EnsurePrograms: &EnsurePrograms{All: true}}},
 				})
 				assert.NilError(t, err)
 			}
@@ -281,7 +299,9 @@ func TestSnapshotFileSystemGeneratedFilesAreRelativeToTarget(t *testing.T) {
 							Kind: requestfilesystem.KindLayer, Files: map[string]string{"/index.ts": "export const value = 3;"},
 						},
 					},
-					EnsurePrograms: &EnsurePrograms{All: true},
+					SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+						EnsurePrograms: &EnsurePrograms{All: true},
+					},
 				},
 			})
 			assert.NilError(t, err)
@@ -311,16 +331,18 @@ func TestSnapshotFileSystemPreservesFullInvalidation(t *testing.T) {
 	session := NewLSPSession(projectSession, nil)
 	defer session.Close()
 	base, err := session.handleCreateSnapshot(t.Context(), &CreateSnapshotParams{
-		CreatePrograms: []*CreateSnapshotProgramParams{{
-			RootFiles:       []DocumentIdentifier{{FileName: "/index.ts"}},
-			CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
-		}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			CreatePrograms: []*CreateSnapshotProgramParams{{
+				RootFiles:       []DocumentIdentifier{{FileName: "/index.ts"}},
+				CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
+			}},
+		},
 	})
 	assert.NilError(t, err)
 	target, err := session.handleUpdateSnapshot(t.Context(), &UpdateSnapshotParams{Snapshot: base.Snapshot})
 	assert.NilError(t, err)
 	assert.NilError(t, session.FS().WriteFile("/index.ts", "export const value = 2;"))
-	changes := &CreateSnapshotParams{FileNotifications: &FileNotifications{InvalidateAll: true}, EnsurePrograms: &EnsurePrograms{All: true}}
+	changes := &CreateSnapshotParams{FileNotifications: &FileNotifications{InvalidateAll: true}, SnapshotRequestChangesParams: SnapshotRequestChangesParams{EnsurePrograms: &EnsurePrograms{All: true}}}
 	updated, err := session.handleUpdateSnapshot(t.Context(), &UpdateSnapshotParams{Snapshot: base.Snapshot, Changes: changes})
 	assert.NilError(t, err)
 	updatedProgram, err := session.snapshots[updated.Snapshot].getProgram(updated.Projects[0].Handle)
@@ -352,7 +374,9 @@ func TestSnapshotFileSystemRefreshesDependencyAutoImports(t *testing.T) {
 	session := NewLSPSession(projectSession, nil)
 	defer session.Close()
 	target, err := session.handleCreateSnapshot(t.Context(), &CreateSnapshotParams{
-		OpenProjects:       []DocumentIdentifier{{FileName: "/home/project/tsconfig.json"}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenProjects: []DocumentIdentifier{{FileName: "/home/project/tsconfig.json"}},
+		},
 		PrepareAutoImports: &DocumentIdentifier{FileName: fileName},
 	})
 	assert.NilError(t, err)
@@ -407,9 +431,13 @@ func TestSelfSnapshotFileSystemMatchesUpdateProgramState(t *testing.T) {
 			defer projectSession.Close()
 			session := NewLSPSession(projectSession, nil)
 			defer session.Close()
-			params := &CreateSnapshotParams{CreatePrograms: []*CreateSnapshotProgramParams{{
-				RootFiles: []DocumentIdentifier{{FileName: "/index.ts"}}, CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
-			}}}
+			params := &CreateSnapshotParams{
+				SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+					CreatePrograms: []*CreateSnapshotProgramParams{{
+						RootFiles: []DocumentIdentifier{{FileName: "/index.ts"}}, CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
+					}},
+				},
+			}
 			if baseKind != "host" {
 				params.FileSystem = &requestfilesystem.RequestFileSystem{
 					Kind: baseKind,
@@ -432,12 +460,16 @@ func TestSelfSnapshotFileSystemMatchesUpdateProgramState(t *testing.T) {
 					FileSystem: &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindLayer, Files: map[string]string{"/index.ts": "export const value = 2;"}},
 				},
 				"ensured program": {
-					FileSystem:     &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindLayer, Files: map[string]string{"/index.ts": "export const value = 2;"}},
-					EnsurePrograms: &EnsurePrograms{All: true},
+					FileSystem: &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindLayer, Files: map[string]string{"/index.ts": "export const value = 2;"}},
+					SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+						EnsurePrograms: &EnsurePrograms{All: true},
+					},
 				},
 				"total replacement": {
-					FileSystem:     &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindFull, Files: map[string]string{"/index.ts": "export const value = 3;"}},
-					EnsurePrograms: &EnsurePrograms{All: true},
+					FileSystem: &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindFull, Files: map[string]string{"/index.ts": "export const value = 3;"}},
+					SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+						EnsurePrograms: &EnsurePrograms{All: true},
+					},
 				},
 				"listing and symlink": {
 					FileSystem: &requestfilesystem.RequestFileSystem{
@@ -447,13 +479,17 @@ func TestSelfSnapshotFileSystemMatchesUpdateProgramState(t *testing.T) {
 					},
 				},
 				"create and open": {
-					CreatePrograms: []*CreateSnapshotProgramParams{{RootFiles: []DocumentIdentifier{{FileName: "/other.ts"}}, CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue}}},
-					OpenFiles:      []DocumentIdentifier{{FileName: "/index.ts"}},
+					SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+						CreatePrograms: []*CreateSnapshotProgramParams{{RootFiles: []DocumentIdentifier{{FileName: "/other.ts"}}, CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue}}},
+						OpenFiles:      []DocumentIdentifier{{FileName: "/index.ts"}},
+					},
 				},
 				"reconfigure": {
-					ReconfigurePrograms: []*ReconfigureSnapshotProgramParams{{Id: programID, RootFiles: []DocumentIdentifier{{FileName: "/other.ts"}}, CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue, Strict: core.TSTrue}}},
+					SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+						ReconfigurePrograms: []*ReconfigureSnapshotProgramParams{{Id: programID, RootFiles: []DocumentIdentifier{{FileName: "/other.ts"}}, CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue, Strict: core.TSTrue}}},
+					},
 				},
-				"remove": {RemovePrograms: []project.SyntheticProjectID{programID}},
+				"remove": {SnapshotRequestChangesParams: SnapshotRequestChangesParams{RemovePrograms: []project.SyntheticProjectID{programID}}},
 			} {
 				t.Log(name)
 				updated, err := session.handleUpdateSnapshot(t.Context(), &UpdateSnapshotParams{Snapshot: base.Snapshot, Changes: changes})

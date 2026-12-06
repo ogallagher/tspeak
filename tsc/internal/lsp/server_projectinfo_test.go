@@ -50,11 +50,11 @@ func initProjectInfoClient(t *testing.T, files map[string]string) *lsptestutil.L
 	}, onServerRequest)
 	t.Cleanup(func() { _ = closeClient() })
 
-	initMsg, _, ok := client.SendRequest(t, lsproto.InitializeInfo, &lsproto.InitializeParams{
+	initMsg, _, ok := lsptestutil.SendRequest(t, client, lsproto.InitializeInfo, &lsproto.InitializeParams{
 		Capabilities: &lsproto.ClientCapabilities{},
 	})
 	assert.Assert(t, ok && initMsg.AsResponse().Error == nil, "Initialize failed")
-	client.SendNotification(t, lsproto.InitializedInfo, &lsproto.InitializedParams{})
+	lsptestutil.SendNotification(t, client, lsproto.InitializedInfo, &lsproto.InitializedParams{})
 	<-client.Server.InitComplete()
 
 	return client
@@ -71,7 +71,7 @@ func TestInitializeCodeActionKinds(t *testing.T) {
 	}, nil)
 	t.Cleanup(func() { _ = closeClient() })
 
-	message, result, ok := client.SendRequest(t, lsproto.InitializeInfo, &lsproto.InitializeParams{
+	message, result, ok := lsptestutil.SendRequest(t, client, lsproto.InitializeInfo, &lsproto.InitializeParams{
 		Capabilities: &lsproto.ClientCapabilities{},
 	})
 	assert.Assert(t, ok && message.AsResponse().Error == nil, "Initialize failed")
@@ -90,11 +90,11 @@ func TestProjectInfoInferredProject(t *testing.T) {
 	})
 
 	uri := lsproto.DocumentUri("file:///home/projects/index.ts")
-	client.SendNotification(t, lsproto.TextDocumentDidOpenInfo, &lsproto.DidOpenTextDocumentParams{
+	lsptestutil.SendNotification(t, client, lsproto.TextDocumentDidOpenInfo, &lsproto.DidOpenTextDocumentParams{
 		TextDocument: &lsproto.TextDocumentItem{Uri: uri, LanguageId: "typescript", Text: "export const x = 1;"},
 	})
 
-	msg, resp, ok := client.SendRequest(t, lsproto.CustomProjectInfoInfo, &lsproto.ProjectInfoParams{
+	msg, resp, ok := lsptestutil.SendRequest(t, client, lsproto.CustomProjectInfoInfo, &lsproto.ProjectInfoParams{
 		TextDocument: lsproto.TextDocumentIdentifier{Uri: uri},
 	})
 	assert.Assert(t, ok, "expected a response")
@@ -113,7 +113,7 @@ func TestEmptyFileURIDoesNotStopServer(t *testing.T) {
 		"/home/projects/index.ts": "export const x = 1;",
 	})
 
-	client.SendNotification(t, lsproto.TextDocumentDidOpenInfo, &lsproto.DidOpenTextDocumentParams{
+	lsptestutil.SendNotification(t, client, lsproto.TextDocumentDidOpenInfo, &lsproto.DidOpenTextDocumentParams{
 		TextDocument: &lsproto.TextDocumentItem{
 			Uri:        "file://",
 			LanguageId: "typescript",
@@ -123,7 +123,7 @@ func TestEmptyFileURIDoesNotStopServer(t *testing.T) {
 	})
 
 	uri := lsproto.DocumentUri("file:///home/projects/index.ts")
-	client.SendNotification(t, lsproto.TextDocumentDidOpenInfo, &lsproto.DidOpenTextDocumentParams{
+	lsptestutil.SendNotification(t, client, lsproto.TextDocumentDidOpenInfo, &lsproto.DidOpenTextDocumentParams{
 		TextDocument: &lsproto.TextDocumentItem{
 			Uri:        uri,
 			LanguageId: "typescript",
@@ -132,7 +132,7 @@ func TestEmptyFileURIDoesNotStopServer(t *testing.T) {
 		},
 	})
 
-	msg, _, ok := client.SendRequest(t, lsproto.CustomProjectInfoInfo, &lsproto.ProjectInfoParams{
+	msg, _, ok := lsptestutil.SendRequest(t, client, lsproto.CustomProjectInfoInfo, &lsproto.ProjectInfoParams{
 		TextDocument: lsproto.TextDocumentIdentifier{Uri: uri},
 	})
 	assert.Assert(t, ok, "expected a response")

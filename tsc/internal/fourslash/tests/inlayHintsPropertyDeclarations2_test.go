@@ -29,5 +29,5 @@ class C {
 }`
 	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
 	defer done()
-	f.VerifyBaselineInlayHints(t, nil /*span*/, &lsutil.UserPreferences{IncludeInlayPropertyDeclarationTypeHints: core.TSTrue})
+	f.VerifyBaselineInlayHints(t, nil /*span*/, &lsutil.UserPreferences{InlayHintsPreferences: lsutil.InlayHintsPreferences{IncludeInlayPropertyDeclarationTypeHints: core.TSTrue}})
 }

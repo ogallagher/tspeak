@@ -822,7 +822,8 @@ func rootedFilePathFromResolved(path string) RootedFilePath {
 	return RootedFilePath(path)
 }
 
-func (directory RootedDirectoryPath) ForEachAncestorDirectory[T any](
+func ForEachAncestorDirectoryPath[T any](
+	directory RootedDirectoryPath,
 	callback func(directory RootedDirectoryPath) (result T, stop bool),
 ) (result T, ok bool) {
 	for {
@@ -846,7 +847,7 @@ func ForEachAncestorDirectoryPathStoppingAtGlobalCache[T any](
 	directory RootedDirectoryPath,
 	callback func(directory RootedDirectoryPath) (result T, stop bool),
 ) T {
-	result, _ := directory.ForEachAncestorDirectory(func(ancestor RootedDirectoryPath) (T, bool) {
+	result, _ := ForEachAncestorDirectoryPath(directory, func(ancestor RootedDirectoryPath) (T, bool) {
 		result, stop := callback(ancestor)
 		return result, stop || ancestor == globalCache
 	})

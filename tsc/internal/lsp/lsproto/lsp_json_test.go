@@ -162,7 +162,7 @@ func TestUnmarshalURI(t *testing.T) {
 	request := &RequestMessage{
 		Params: json.Value(`{"textDocument":{"uri":"file:////server/share","languageId":"typescript","version":1,"text":""}}`),
 	}
-	_, err := request.UnmarshalParams[*DidOpenTextDocumentParams]()
+	_, err := UnmarshalParams[*DidOpenTextDocumentParams](request)
 	assert.ErrorIs(t, err, ErrorCodeInvalidParams)
 	assert.ErrorContains(t, err, "invalid URI")
 }
@@ -1139,7 +1139,7 @@ func TestUnmarshalParamsRequiresParams(t *testing.T) {
 	for _, tt := range noParamsTests {
 		t.Run("NoParams/"+tt.name, func(t *testing.T) {
 			t.Parallel()
-			_, err := (&RequestMessage{Params: tt.params}).UnmarshalParams[NoParams]()
+			_, err := UnmarshalParams[NoParams]((&RequestMessage{Params: tt.params}))
 			if tt.wantErr {
 				assert.ErrorIs(t, err, ErrorCodeInvalidParams)
 			} else {
@@ -1165,7 +1165,7 @@ func TestUnmarshalParamsRequiresParams(t *testing.T) {
 	for _, tt := range typedTests {
 		t.Run("typed/"+tt.name, func(t *testing.T) {
 			t.Parallel()
-			got, err := (&RequestMessage{Params: tt.params}).UnmarshalParams[*DidChangeConfigurationParams]()
+			got, err := UnmarshalParams[*DidChangeConfigurationParams]((&RequestMessage{Params: tt.params}))
 			if tt.wantErr {
 				assert.ErrorIs(t, err, ErrorCodeInvalidParams)
 			} else {

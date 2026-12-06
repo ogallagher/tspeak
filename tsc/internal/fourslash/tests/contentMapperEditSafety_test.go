@@ -32,8 +32,10 @@ const value = help/**/;
 
 	f.VerifyCompletions(t, "", &fourslash.CompletionsExpectedList{
 		UserPreferences: &lsutil.UserPreferences{
-			IncludeCompletionsForModuleExports:    core.TSTrue,
-			IncludeCompletionsForImportStatements: core.TSTrue,
+			CompletionPreferences: lsutil.CompletionPreferences{
+				IncludeCompletionsForModuleExports:    core.TSTrue,
+				IncludeCompletionsForImportStatements: core.TSTrue,
+			},
 		},
 		ItemDefaults: &fourslash.CompletionsExpectedItemDefaults{
 			CommitCharacters: &DefaultCommitCharacters,
@@ -181,8 +183,10 @@ outer();
 	defer done()
 
 	f.VerifyBaselineCodeLens(t, &lsutil.UserPreferences{
-		ReferencesCodeLensEnabled:            core.TSTrue,
-		ReferencesCodeLensShowOnAllFunctions: core.TSTrue,
+		CodeLensUserPreferences: lsutil.CodeLensUserPreferences{
+			ReferencesCodeLensEnabled:            core.TSTrue,
+			ReferencesCodeLensShowOnAllFunctions: core.TSTrue,
+		},
 	})
 }
 
@@ -205,8 +209,10 @@ outer();
 	defer done()
 
 	f.VerifyBaselineCodeLens(t, &lsutil.UserPreferences{
-		ReferencesCodeLensEnabled:            core.TSTrue,
-		ReferencesCodeLensShowOnAllFunctions: core.TSTrue,
+		CodeLensUserPreferences: lsutil.CodeLensUserPreferences{
+			ReferencesCodeLensEnabled:            core.TSTrue,
+			ReferencesCodeLensShowOnAllFunctions: core.TSTrue,
+		},
 	})
 }
 
@@ -229,8 +235,10 @@ outer();
 	defer done()
 
 	f.VerifyBaselineCodeLens(t, &lsutil.UserPreferences{
-		ReferencesCodeLensEnabled:            core.TSTrue,
-		ReferencesCodeLensShowOnAllFunctions: core.TSTrue,
+		CodeLensUserPreferences: lsutil.CodeLensUserPreferences{
+			ReferencesCodeLensEnabled:            core.TSTrue,
+			ReferencesCodeLensShowOnAllFunctions: core.TSTrue,
+		},
 	})
 }
 
@@ -256,7 +264,9 @@ class Impl implements Service { run() {} }
 	defer done()
 
 	f.VerifyBaselineCodeLens(t, &lsutil.UserPreferences{
-		ImplementationsCodeLensEnabled: core.TSTrue,
+		CodeLensUserPreferences: lsutil.CodeLensUserPreferences{
+			ImplementationsCodeLensEnabled: core.TSTrue,
+		},
 	})
 }
 

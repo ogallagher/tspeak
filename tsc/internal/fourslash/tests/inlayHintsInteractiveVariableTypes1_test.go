@@ -34,5 +34,5 @@ const l = ((({ a: 1, b: 1 })));
  const q = ({ a }: { a: Foo }) => a;`
 	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
 	defer done()
-	f.VerifyBaselineInlayHints(t, nil /*span*/, &lsutil.UserPreferences{IncludeInlayVariableTypeHints: core.TSTrue})
+	f.VerifyBaselineInlayHints(t, nil /*span*/, &lsutil.UserPreferences{InlayHintsPreferences: lsutil.InlayHintsPreferences{IncludeInlayVariableTypeHints: core.TSTrue}})
 }

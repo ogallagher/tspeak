@@ -671,8 +671,9 @@ type markerAndItem[T any] struct {
 	Item   T       `json:"item"`
 }
 
-func (f *FourslashTest) annotateContentWithTooltips[T comparable](
+func annotateContentWithTooltips[T comparable](
 	t *testing.T,
+	f *FourslashTest,
 	markersAndItems []markerAndItem[T],
 	opName string,
 	getRange func(item T) *lsproto.Range,

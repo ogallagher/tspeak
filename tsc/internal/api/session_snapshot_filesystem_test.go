@@ -25,7 +25,9 @@ func TestSnapshotFileSystem(t *testing.T) {
 	defer session.Close()
 	original, err := session.handleGetCurrentLanguageServerSnapshot(ctx, &GetCurrentLanguageServerSnapshotParams{
 		Changes: &LanguageServerSnapshotChanges{
-			OpenProjects: []DocumentIdentifier{{FileName: "/tsconfig.json"}},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				OpenProjects: []DocumentIdentifier{{FileName: "/tsconfig.json"}},
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -77,8 +79,10 @@ func TestSnapshotFileSystem(t *testing.T) {
 	rebased, err := session.handleUpdateSnapshot(ctx, &UpdateSnapshotParams{
 		Snapshot: target.Snapshot,
 		Changes: &CreateSnapshotParams{
-			FileSystem:     &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindSnapshot, Snapshot: uint64(extras.Snapshot)},
-			EnsurePrograms: &EnsurePrograms{All: true},
+			FileSystem: &requestfilesystem.RequestFileSystem{Kind: requestfilesystem.KindSnapshot, Snapshot: uint64(extras.Snapshot)},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				EnsurePrograms: &EnsurePrograms{All: true},
+			},
 		},
 	})
 	assert.NilError(t, err)

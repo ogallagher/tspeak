@@ -371,3 +371,13 @@ func CombineSurrogatePairs(s string) string {
 	}
 	return b.String()
 }
+
+// CutLast slices s around the last instance of sep, returning the text before
+// and after sep. If sep does not appear in s, CutLast returns s, "", false.
+// It matches strings.CutLast from Go 1.27.
+func CutLast(s, sep string) (before, after string, found bool) {
+	if i := strings.LastIndex(s, sep); i >= 0 {
+		return s[:i], s[i+len(sep):], true
+	}
+	return s, "", false
+}

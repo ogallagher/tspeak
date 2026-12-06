@@ -215,8 +215,10 @@ func TestUserPreferencesSerialize(t *testing.T) {
 	t.Run("inlay hint inversion on serialize", func(t *testing.T) {
 		t.Parallel()
 		prefs := &UserPreferences{
-			IncludeInlayParameterNameHints:                        IncludeInlayParameterNameHintsAll,
-			IncludeInlayParameterNameHintsWhenArgumentMatchesName: core.TSTrue,
+			InlayHintsPreferences: InlayHintsPreferences{
+				IncludeInlayParameterNameHints:                        IncludeInlayParameterNameHintsAll,
+				IncludeInlayParameterNameHintsWhenArgumentMatchesName: core.TSTrue,
+			},
 		}
 		jsonBytes, err := json.Marshal(prefs)
 		assert.NilError(t, err)
@@ -299,8 +301,10 @@ func TestUserPreferencesParseUnstable(t *testing.T) {
 				}
 			}`,
 			expected: UserPreferences{
-				IncludeCompletionsForModuleExports:    core.TSFalse,
-				IncludeCompletionsForImportStatements: core.TSTrue,
+				CompletionPreferences: CompletionPreferences{
+					IncludeCompletionsForModuleExports:    core.TSFalse,
+					IncludeCompletionsForImportStatements: core.TSTrue,
+				},
 			},
 		},
 		{
@@ -363,7 +367,9 @@ func TestUserPreferencesParseUnstable(t *testing.T) {
 				}
 			}`,
 			expected: UserPreferences{
-				IncludeAutomaticOptionalChainCompletions: core.TSFalse,
+				CompletionPreferences: CompletionPreferences{
+					IncludeAutomaticOptionalChainCompletions: core.TSFalse,
+				},
 			},
 		},
 		{
@@ -376,9 +382,11 @@ func TestUserPreferencesParseUnstable(t *testing.T) {
 				}
 			}`,
 			expected: UserPreferences{
-				QuotePreference:                    QuotePreferenceDouble,
-				IncludeCompletionsForModuleExports: core.TSTrue,
-				ExcludeLibrarySymbolsInNavTo:       core.TSTrue,
+				QuotePreference: QuotePreferenceDouble,
+				CompletionPreferences: CompletionPreferences{
+					IncludeCompletionsForModuleExports: core.TSTrue,
+				},
+				ExcludeLibrarySymbolsInNavTo: core.TSTrue,
 			},
 		},
 		{
@@ -393,7 +401,9 @@ func TestUserPreferencesParseUnstable(t *testing.T) {
 				}
 			}`,
 			expected: UserPreferences{
-				IncludeCompletionsForModuleExports:  core.TSTrue,
+				CompletionPreferences: CompletionPreferences{
+					IncludeCompletionsForModuleExports: core.TSTrue,
+				},
 				QuotePreference:                     QuotePreferenceSingle,
 				ProvidePrefixAndSuffixTextForRename: core.TSTrue,
 				OrganizeImportsLocale:               "en",

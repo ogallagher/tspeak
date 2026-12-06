@@ -24,9 +24,11 @@ func (synthesizingHandler) HandleRequest(ctx context.Context, method string, par
 		}
 		mappings := spanmap.New(nil).Tuples()
 		return contentmapper.TransformResult{
-			Text:      synthesizedOutput,
-			Extension: ".ts",
-			Mappings:  mappings,
+			MappedOutput: contentmapper.MappedOutput{
+				Text:      synthesizedOutput,
+				Extension: ".ts",
+				Mappings:  mappings,
+			},
 		}, nil
 	default:
 		return nil, fmt.Errorf("contentmappertest: unexpected method %q", method)

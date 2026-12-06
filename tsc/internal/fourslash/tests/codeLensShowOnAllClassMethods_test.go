@@ -37,8 +37,10 @@ export abstract class ABC {
 			f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
 			defer done()
 			f.VerifyBaselineCodeLens(t, &lsutil.UserPreferences{
-				ImplementationsCodeLensEnabled:               core.TSTrue,
-				ImplementationsCodeLensShowOnAllClassMethods: value,
+				CodeLensUserPreferences: lsutil.CodeLensUserPreferences{
+					ImplementationsCodeLensEnabled:               core.TSTrue,
+					ImplementationsCodeLensShowOnAllClassMethods: value,
+				},
 			})
 		})
 	}

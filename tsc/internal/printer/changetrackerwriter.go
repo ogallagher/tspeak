@@ -27,7 +27,10 @@ func NewChangeTrackerWriter(newline string, indentSize int) *ChangeTrackerWriter
 		indentSize = defaultIndentSize
 	}
 	ctw := &ChangeTrackerWriter{
-		newLine: newline, indentSize: indentSize,
+		textWriter: textWriter{
+			newLine:    newline,
+			indentSize: indentSize,
+		},
 		lastNonTriviaPosition: 0,
 		pos:                   map[triviaPositionKey]int{},
 		end:                   map[triviaPositionKey]int{},

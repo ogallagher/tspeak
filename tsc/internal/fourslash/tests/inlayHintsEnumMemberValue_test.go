@@ -21,5 +21,5 @@ func TestInlayHintsEnumMemberValue(t *testing.T) {
 }`
 	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
 	defer done()
-	f.VerifyBaselineInlayHints(t, nil /*span*/, &lsutil.UserPreferences{IncludeInlayEnumMemberValueHints: core.TSTrue})
+	f.VerifyBaselineInlayHints(t, nil /*span*/, &lsutil.UserPreferences{InlayHintsPreferences: lsutil.InlayHintsPreferences{IncludeInlayEnumMemberValueHints: core.TSTrue}})
 }

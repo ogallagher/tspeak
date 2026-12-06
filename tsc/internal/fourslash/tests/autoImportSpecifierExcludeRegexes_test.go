@@ -24,9 +24,11 @@ ignoredSym/*2*/`
 	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
 	defer done()
 	f.Configure(t, lsutil.UserPreferences{
-		AutoImportSpecifierExcludeRegexes:     []string{".*ignoreme.*"},
-		IncludeCompletionsForModuleExports:    core.TSTrue,
-		IncludeCompletionsForImportStatements: core.TSTrue,
+		AutoImportSpecifierExcludeRegexes: []string{".*ignoreme.*"},
+		CompletionPreferences: lsutil.CompletionPreferences{
+			IncludeCompletionsForModuleExports:    core.TSTrue,
+			IncludeCompletionsForImportStatements: core.TSTrue,
+		},
 	})
 
 	// Verify that mySymbol is included, but ignoredSymbol is excluded from completions

@@ -30,8 +30,11 @@ func (supplementalGlobalsHandler) HandleRequest(ctx context.Context, method stri
 			return nil, fmt.Errorf("contentmappertest: unexpected supplemental global input %q", p.FileName)
 		}
 		return contentmapper.TransformResult{
-			Text: "export default shared.value;", Extension: ".ts",
-			Supplemental: []contentmapper.SupplementalOutput{{Text: supplemental, Extension: ".ts"}},
+			MappedOutput: contentmapper.MappedOutput{
+				Text:      "export default shared.value;",
+				Extension: ".ts",
+			},
+			Supplemental: []contentmapper.SupplementalOutput{{MappedOutput: contentmapper.MappedOutput{Text: supplemental, Extension: ".ts"}}},
 		}, nil
 	default:
 		return nil, fmt.Errorf("contentmappertest: unexpected method %q", method)

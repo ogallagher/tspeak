@@ -31,8 +31,10 @@ switch (s) {
   case/*s*/
 }`
 	preferences := &lsutil.UserPreferences{
-		IncludeCompletionsWithClassMemberSnippets:         core.TSTrue,
-		IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue,
+		CompletionPreferences: lsutil.CompletionPreferences{
+			IncludeCompletionsWithClassMemberSnippets:         core.TSTrue,
+			IncludeCompletionsWithObjectLiteralMethodSnippets: core.TSTrue,
+		},
 	}
 	for _, snippet := range []bool{true, false} {
 		name := "plain"

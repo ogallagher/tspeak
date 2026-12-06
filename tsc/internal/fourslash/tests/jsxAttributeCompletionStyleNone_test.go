@@ -89,6 +89,6 @@ declare namespace JSX {
 				},
 			},
 		},
-		UserPreferences: &lsutil.UserPreferences{JsxAttributeCompletionStyle: lsutil.JsxAttributeCompletionStyleNone},
+		UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{JsxAttributeCompletionStyle: lsutil.JsxAttributeCompletionStyleNone}},
 	})
 }

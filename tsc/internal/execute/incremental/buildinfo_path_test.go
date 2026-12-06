@@ -140,7 +140,7 @@ func newDeletionTestProgram(t *testing.T, files map[string]string, roots []strin
 		return tspath.ToRootedFilePath(name, "/project")
 	})
 	config := tsoptions.NewParsedCommandLine(options, paths, nil, "/project", tspath.CaseSensitive)
-	program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{Config: config, Host: host})
+	program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{ProgramConfig: compiler.ProgramConfig{Config: config}, ProgramHosts: compiler.ProgramHosts{Host: host}})
 	assert.NilError(t, err)
 	return NewProgram(program, old, CreateHost(host), nil, false)
 }

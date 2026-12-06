@@ -30,7 +30,7 @@ func TestParseResultSupplementalFileExtensions(t *testing.T) {
 	files, err := contentmapper.ParseResult(
 		ast.SourceFileParseOptions{FileName: "/component.astro", PathKey: "/component.astro"},
 		"",
-		&contentmapper.Mapper{Extensions: []string{".astro"}, Name: "mapper"},
+		&contentmapper.Mapper{Definition: contentmapper.Definition{Extensions: []string{".astro"}}, Manifest: contentmapper.Manifest{Name: "mapper"}},
 		"transform-identity",
 		result,
 	)
@@ -68,7 +68,7 @@ func TestParseResultAllowsSupplementalModules(t *testing.T) {
 	files, err := contentmapper.ParseResult(
 		ast.SourceFileParseOptions{FileName: "/component.astro", PathKey: "/component.astro"},
 		"",
-		&contentmapper.Mapper{Extensions: []string{".astro"}, Name: "mapper"},
+		&contentmapper.Mapper{Definition: contentmapper.Definition{Extensions: []string{".astro"}}, Manifest: contentmapper.Manifest{Name: "mapper"}},
 		"",
 		contentmapper.Result{
 			Text:             "export {};",
@@ -91,7 +91,7 @@ func TestParseResultDoesNotLeakCanonicalModuleForcingToSupplementals(t *testing.
 	files, err := contentmapper.ParseResult(
 		ast.SourceFileParseOptions{FileName: "/component.astro", PathKey: "/component.astro"},
 		"",
-		&contentmapper.Mapper{Name: "mapper"},
+		&contentmapper.Mapper{Manifest: contentmapper.Manifest{Name: "mapper"}},
 		"",
 		contentmapper.Result{
 			Text:             "const canonical = 1;",

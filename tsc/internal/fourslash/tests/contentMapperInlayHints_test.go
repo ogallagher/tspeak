@@ -37,6 +37,8 @@ const value = () => 1;
 
 	f.GoToFile(t, "/app.vue")
 	f.VerifyBaselineInlayHints(t, nil, &lsutil.UserPreferences{
-		IncludeInlayVariableTypeHints: core.TSTrue,
+		InlayHintsPreferences: lsutil.InlayHintsPreferences{
+			IncludeInlayVariableTypeHints: core.TSTrue,
+		},
 	})
 }

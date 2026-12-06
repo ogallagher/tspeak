@@ -65,7 +65,8 @@ func deduplicateRenameEdits(mappedEdits []mappedRenameEdit) (map[lsproto.Documen
 }
 
 func (l *LanguageService) ProvideRename(ctx context.Context, params *lsproto.RenameParams, orchestrator CrossProjectOrchestrator) (lsproto.WorkspaceEditOrNull, error) {
-	return l.handleCrossProject(
+	return handleCrossProject(
+		l,
 		ctx,
 		params,
 		orchestrator,

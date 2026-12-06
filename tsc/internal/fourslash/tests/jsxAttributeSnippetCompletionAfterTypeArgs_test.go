@@ -74,6 +74,6 @@ function fn4() {
 				},
 			},
 		},
-		UserPreferences: &lsutil.UserPreferences{JsxAttributeCompletionStyle: lsutil.JsxAttributeCompletionStyleBraces},
+		UserPreferences: &lsutil.UserPreferences{CompletionPreferences: lsutil.CompletionPreferences{JsxAttributeCompletionStyle: lsutil.JsxAttributeCompletionStyleBraces}},
 	})
 }

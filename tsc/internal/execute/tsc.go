@@ -284,7 +284,7 @@ func tscCompilation(ctx context.Context, sys tsc.System, commandLine *tsoptions.
 }
 
 func findConfigFile(searchPath tspath.RootedDirectoryPath, fileExists func(tspath.RootedFilePath) bool, configName string) tspath.RootedFilePath {
-	result, ok := searchPath.ForEachAncestorDirectory(func(ancestor tspath.RootedDirectoryPath) (tspath.RootedFilePath, bool) {
+	result, ok := tspath.ForEachAncestorDirectoryPath(searchPath, func(ancestor tspath.RootedDirectoryPath) (tspath.RootedFilePath, bool) {
 		fullConfigName := ancestor.ResolveFile(configName)
 		if fileExists(fullConfigName) {
 			return fullConfigName, true
@@ -331,9 +331,13 @@ func performIncrementalCompilation(
 
 	parseStart := sys.Now()
 	program, err := compiler.NewProgram(ctx, compiler.ProgramOptions{
-		Config:  config,
-		Host:    host,
-		Tracing: tr,
+		ProgramConfig: compiler.ProgramConfig{
+			Config: config,
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host:    host,
+			Tracing: tr,
+		},
 	})
 	if err != nil {
 		stopTracing(sys, tr)
@@ -396,9 +400,13 @@ func performCompilation(
 
 	parseStart := sys.Now()
 	program, err := compiler.NewProgram(ctx, compiler.ProgramOptions{
-		Config:  config,
-		Host:    host,
-		Tracing: tr,
+		ProgramConfig: compiler.ProgramConfig{
+			Config: config,
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host:    host,
+			Tracing: tr,
+		},
 	})
 	if err != nil {
 		stopTracing(sys, tr)

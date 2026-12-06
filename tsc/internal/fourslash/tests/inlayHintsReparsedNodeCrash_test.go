@@ -26,7 +26,9 @@ module.exports = function () {
 	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
 	defer done()
 	f.VerifyBaselineInlayHints(t, nil /*span*/, &lsutil.UserPreferences{
-		IncludeInlayFunctionLikeReturnTypeHints: core.TSTrue,
-		IncludeInlayFunctionParameterTypeHints:  core.TSTrue,
+		InlayHintsPreferences: lsutil.InlayHintsPreferences{
+			IncludeInlayFunctionLikeReturnTypeHints: core.TSTrue,
+			IncludeInlayFunctionParameterTypeHints:  core.TSTrue,
+		},
 	})
 }

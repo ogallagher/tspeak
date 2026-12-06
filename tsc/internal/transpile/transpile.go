@@ -151,9 +151,13 @@ func transpileWorker(ctx context.Context, input string, options Options, declara
 	host := compiler.NewCompilerHost(programFS, libDirectory, nil, nil, nil)
 
 	program, err := compiler.NewProgram(ctx, compiler.ProgramOptions{
-		Config:               tsoptions.NewParsedCommandLine(opts, []tspath.RootedFilePath{inputFileName}, nil, inputDirectory, programFS.CaseSensitivity()),
-		Host:                 host,
-		SkipModuleResolution: true,
+		ProgramConfig: compiler.ProgramConfig{
+			Config:               tsoptions.NewParsedCommandLine(opts, []tspath.RootedFilePath{inputFileName}, nil, inputDirectory, programFS.CaseSensitivity()),
+			SkipModuleResolution: true,
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host: host,
+		},
 	})
 	if err != nil {
 		return nil

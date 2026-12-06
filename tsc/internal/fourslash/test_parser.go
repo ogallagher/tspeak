@@ -290,10 +290,12 @@ func parseFileContentWorker(fileName tspath.RootedFilePath, content string, file
 			if previousCharacter == '[' && currentCharacter == '|' {
 				// found a range start
 				openRanges = append(openRanges, rangeLocationInformation{
-					position:       (i - 1) - difference,
-					sourcePosition: i - 1,
-					sourceLine:     line,
-					sourceColumn:   column,
+					locationInformation: locationInformation{
+						position:       (i - 1) - difference,
+						sourcePosition: i - 1,
+						sourceLine:     line,
+						sourceColumn:   column,
+					},
 				})
 				// copy all text up to marker position
 				flush(i - 1)

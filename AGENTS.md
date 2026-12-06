@@ -90,6 +90,7 @@ It is fine to implement more and more of a feature across commits, but be sure t
 
 # Other Instructions
 
+- Write Go that compiles with Go 1.26 (see "Prerequisites" in CONTRIBUTING.md). In particular, do not use generic methods (type parameters on methods) or promoted fields of embedded structs as keys in struct literals.
 - Do not add or change existing dependencies unless asked to.
 - Do not remove any debug assertions or panic calls. Existing assertions are never too strict or incorrect.
 - Do not use the `timeout` command when running tests or other commands, unless specifically debugging a hanging issue. Commands should be run directly without timeout wrappers in normal operation.

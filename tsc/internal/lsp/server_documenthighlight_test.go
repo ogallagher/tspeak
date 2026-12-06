@@ -51,17 +51,17 @@ func TestDocumentHighlightsWithEquivalentFileURIs(t *testing.T) {
 			})
 			t.Cleanup(func() { _ = closeClient() })
 
-			init, _, ok := client.SendRequest(t, lsproto.InitializeInfo, &lsproto.InitializeParams{
+			init, _, ok := lsptestutil.SendRequest(t, client, lsproto.InitializeInfo, &lsproto.InitializeParams{
 				Capabilities: &lsproto.ClientCapabilities{},
 			})
 			assert.Assert(t, ok && init.AsResponse().Error == nil, "Initialize failed")
-			client.SendNotification(t, lsproto.InitializedInfo, &lsproto.InitializedParams{})
+			lsptestutil.SendNotification(t, client, lsproto.InitializedInfo, &lsproto.InitializedParams{})
 			<-client.Server.InitComplete()
 
-			client.SendNotification(t, lsproto.TextDocumentDidOpenInfo, &lsproto.DidOpenTextDocumentParams{
+			lsptestutil.SendNotification(t, client, lsproto.TextDocumentDidOpenInfo, &lsproto.DidOpenTextDocumentParams{
 				TextDocument: &lsproto.TextDocumentItem{Uri: test.uri, LanguageId: "typescript", Text: contents},
 			})
-			message, result, ok := client.SendRequest(t, lsproto.TextDocumentDocumentHighlightInfo, &lsproto.DocumentHighlightParams{
+			message, result, ok := lsptestutil.SendRequest(t, client, lsproto.TextDocumentDocumentHighlightInfo, &lsproto.DocumentHighlightParams{
 				TextDocument: lsproto.TextDocumentIdentifier{Uri: test.uri},
 				Position:     lsproto.Position{Line: 1, Character: 2},
 			})

@@ -67,8 +67,12 @@ func TestEmitStopsOnCancellation(t *testing.T) {
 			fs := vfstest.FromMap(map[string]any{"/project/a.ts": "export const a = 1;"}, tspath.CaseSensitive)
 			config := tsoptions.NewParsedCommandLine(&core.CompilerOptions{NoLib: core.TSTrue, ExtendedDiagnostics: core.TSTrue}, []tspath.RootedFilePath{"/project/a.ts"}, nil, "/project", tspath.CaseSensitive)
 			program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
-				Config: config,
-				Host:   compiler.NewCompilerHost(fs, "/lib", nil, nil, nil),
+				ProgramConfig: compiler.ProgramConfig{
+					Config: config,
+				},
+				ProgramHosts: compiler.ProgramHosts{
+					Host: compiler.NewCompilerHost(fs, "/lib", nil, nil, nil),
+				},
 			})
 			assert.NilError(t, err)
 			ctx, cancel := context.WithCancel(t.Context())
@@ -138,8 +142,12 @@ func TestExplainFilesStopsOnCancellation(t *testing.T) {
 				ExplainFiles:  core.TSTrue,
 			}, []tspath.RootedFilePath{"/project/a.ts", "/project/b.ts"}, nil, "/project", tspath.CaseSensitive)
 			program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
-				Config: config,
-				Host:   compiler.NewCompilerHost(fs, "/lib", nil, nil, nil),
+				ProgramConfig: compiler.ProgramConfig{
+					Config: config,
+				},
+				ProgramHosts: compiler.ProgramHosts{
+					Host: compiler.NewCompilerHost(fs, "/lib", nil, nil, nil),
+				},
 			})
 			assert.NilError(t, err)
 			ctx, cancel := context.WithCancel(t.Context())
@@ -320,8 +328,12 @@ export const make = (): Box => ({ value: "ok" });
 	compile := func(oldProgram *incremental.Program) (*incremental.Program, *CompileTimes) {
 		host := compiler.NewCachedFSCompilerHost(sys.FS(), sys.DefaultLibraryPath(), nil, nil, nil)
 		program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{
-			Config: config,
-			Host:   host,
+			ProgramConfig: compiler.ProgramConfig{
+				Config: config,
+			},
+			ProgramHosts: compiler.ProgramHosts{
+				Host: host,
+			},
 		})
 		assert.NilError(t, err)
 		if program.GetSourceFile("/lib/lib.d.ts") == nil {

@@ -54,7 +54,7 @@ func TestImplementationsWorklistDoesNotBlowUp(t *testing.T) {
 		host := compiler.NewCompilerHost(fs, bundled.LibPath(), nil, nil, nil)
 		parsed, errors := tsoptions.GetParsedCommandLineOfConfigFile("/tsconfig.json", &core.CompilerOptions{}, nil, tsoptions.NewDefaultParseConfigHost(fs), nil)
 		assert.Equal(t, len(errors), 0)
-		program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{Config: parsed, Host: host})
+		program, err := compiler.NewProgram(t.Context(), compiler.ProgramOptions{ProgramConfig: compiler.ProgramConfig{Config: parsed}, ProgramHosts: compiler.ProgramHosts{Host: host}})
 		assert.NilError(t, err)
 		program.BindSourceFiles()
 		program.GetSemanticDiagnostics(context.Background(), program.GetSourceFile("/repro.ts"))

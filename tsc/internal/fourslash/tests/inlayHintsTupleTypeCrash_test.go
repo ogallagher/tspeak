@@ -19,6 +19,8 @@ func TestInlayHintsTupleTypeCrash(t *testing.T) {
 	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
 	defer done()
 	f.VerifyBaselineInlayHints(t, nil /*span*/, &lsutil.UserPreferences{
-		IncludeInlayFunctionParameterTypeHints: core.TSTrue,
+		InlayHintsPreferences: lsutil.InlayHintsPreferences{
+			IncludeInlayFunctionParameterTypeHints: core.TSTrue,
+		},
 	})
 }

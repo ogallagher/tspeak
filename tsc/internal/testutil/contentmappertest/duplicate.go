@@ -30,7 +30,7 @@ func (duplicateHandler) HandleRequest(ctx context.Context, method string, params
 				{VirtualStart: core.TextPos(first), VirtualEnd: core.TextPos(first + len(p.Content)), OriginalStart: 0, OriginalEnd: core.TextPos(len(p.Content)), Kind: spanmap.KindVerbatim, Features: spanmap.FeatureHover},
 				{VirtualStart: core.TextPos(second), VirtualEnd: core.TextPos(second + len(p.Content)), OriginalStart: 0, OriginalEnd: core.TextPos(len(p.Content)), Kind: spanmap.KindVerbatim, Features: spanmap.FeatureHover},
 			}).Tuples()
-			return contentmapper.TransformResult{Text: virtual, Extension: ".ts", Mappings: mappings}, nil
+			return contentmapper.TransformResult{MappedOutput: contentmapper.MappedOutput{Text: virtual, Extension: ".ts", Mappings: mappings}}, nil
 		}
 		if strings.Contains(p.FileName, "hover-concat") {
 			virtual := "namespace A { export const " + p.Content + " = 1; }\nnamespace B { export const " + p.Content + " = \"text\"; }\n"
@@ -40,7 +40,7 @@ func (duplicateHandler) HandleRequest(ctx context.Context, method string, params
 				{VirtualStart: core.TextPos(first), VirtualEnd: core.TextPos(first + len(p.Content)), OriginalStart: 0, OriginalEnd: core.TextPos(len(p.Content)), Kind: spanmap.KindVerbatim, Features: spanmap.FeatureHover},
 				{VirtualStart: core.TextPos(second), VirtualEnd: core.TextPos(second + len(p.Content)), OriginalStart: 0, OriginalEnd: core.TextPos(len(p.Content)), Kind: spanmap.KindVerbatim, Features: spanmap.FeatureHover},
 			}).Tuples()
-			return contentmapper.TransformResult{Text: virtual, Extension: ".ts", Mappings: mappings}, nil
+			return contentmapper.TransformResult{MappedOutput: contentmapper.MappedOutput{Text: virtual, Extension: ".ts", Mappings: mappings}}, nil
 		}
 		if strings.Contains(p.FileName, "signature-fallback") {
 			virtual := "// " + p.Content + "\nfunction use(value: number): void {}\n" + p.Content + ";\n"
@@ -50,7 +50,7 @@ func (duplicateHandler) HandleRequest(ctx context.Context, method string, params
 				{VirtualStart: core.TextPos(first), VirtualEnd: core.TextPos(first + len(p.Content)), OriginalStart: 0, OriginalEnd: core.TextPos(len(p.Content)), Kind: spanmap.KindVerbatim, Features: spanmap.FeatureSignatureHelp},
 				{VirtualStart: core.TextPos(second), VirtualEnd: core.TextPos(second + len(p.Content)), OriginalStart: 0, OriginalEnd: core.TextPos(len(p.Content)), Kind: spanmap.KindVerbatim, Features: spanmap.FeatureSignatureHelp},
 			}).Tuples()
-			return contentmapper.TransformResult{Text: virtual, Extension: ".ts", Mappings: mappings}, nil
+			return contentmapper.TransformResult{MappedOutput: contentmapper.MappedOutput{Text: virtual, Extension: ".ts", Mappings: mappings}}, nil
 		}
 		if strings.Contains(p.FileName, "rename-conflict") {
 			virtual := "export const " + p.Content + " = 1;\nconst object = { " + p.Content + " };\n" + p.Content + ";\n"
@@ -62,7 +62,7 @@ func (duplicateHandler) HandleRequest(ctx context.Context, method string, params
 				{VirtualStart: core.TextPos(second), VirtualEnd: core.TextPos(second + len(p.Content)), OriginalStart: 0, OriginalEnd: core.TextPos(len(p.Content)), Kind: spanmap.KindVerbatim, Features: spanmap.FeatureRename},
 				{VirtualStart: core.TextPos(third), VirtualEnd: core.TextPos(third + len(p.Content)), OriginalStart: 0, OriginalEnd: core.TextPos(len(p.Content)), Kind: spanmap.KindVerbatim, Features: spanmap.FeatureRename},
 			}).Tuples()
-			return contentmapper.TransformResult{Text: virtual, Extension: ".ts", Mappings: mappings}, nil
+			return contentmapper.TransformResult{MappedOutput: contentmapper.MappedOutput{Text: virtual, Extension: ".ts", Mappings: mappings}}, nil
 		}
 		virtual := "export const " + p.Content + " = 1;\n" + p.Content + ";\n"
 		first := len("export const ")
@@ -78,7 +78,7 @@ func (duplicateHandler) HandleRequest(ctx context.Context, method string, params
 			{VirtualStart: core.TextPos(first), VirtualEnd: core.TextPos(first + len(p.Content)), OriginalStart: 0, OriginalEnd: core.TextPos(len(p.Content)), Kind: spanmap.KindVerbatim, Features: semanticFeatures},
 			{VirtualStart: core.TextPos(second), VirtualEnd: core.TextPos(second + len(p.Content)), OriginalStart: 0, OriginalEnd: core.TextPos(len(p.Content)), Kind: spanmap.KindVerbatim, Features: navigationFeatures},
 		}).Tuples()
-		return contentmapper.TransformResult{Text: virtual, Extension: ".ts", Mappings: mappings}, nil
+		return contentmapper.TransformResult{MappedOutput: contentmapper.MappedOutput{Text: virtual, Extension: ".ts", Mappings: mappings}}, nil
 	default:
 		return nil, fmt.Errorf("contentmappertest: unexpected method %q", method)
 	}

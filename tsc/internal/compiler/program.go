@@ -365,10 +365,14 @@ func (p *Program) UpdateProgram(
 		return result, newFile, true, nil
 	} else {
 		program, err := NewProgram(ctx, ProgramOptions{
-			ProgramConfig:        p.opts,
-			Host:                 newHost,
-			CreateCheckerPool:    createCheckerPool,
-			CreateModuleResolver: createModuleResolver,
+			ProgramConfig: p.opts,
+			ProgramHosts: ProgramHosts{
+				Host: newHost,
+			},
+			ProgramFactories: ProgramFactories{
+				CreateCheckerPool:    createCheckerPool,
+				CreateModuleResolver: createModuleResolver,
+			},
 		})
 		return program, newFile, false, err
 	}

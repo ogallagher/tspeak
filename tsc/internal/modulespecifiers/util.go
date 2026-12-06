@@ -13,6 +13,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/module"
 	"github.com/microsoft/TypeScript/tsc/internal/packagejson"
+	"github.com/microsoft/TypeScript/tsc/internal/stringutil"
 	"github.com/microsoft/TypeScript/tsc/internal/tsoptions"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 )
@@ -379,7 +380,7 @@ func allKeysStartWithDot(obj *collections.OrderedMap[string, packagejson.Exports
 
 func GetPackageNameFromDirectory(path tspath.RootedPath) string {
 	fileOrDirectoryPath := path.AsString()
-	_, basename, found := strings.CutLast(fileOrDirectoryPath, "/node_modules/")
+	_, basename, found := stringutil.CutLast(fileOrDirectoryPath, "/node_modules/")
 	if !found {
 		return ""
 	}

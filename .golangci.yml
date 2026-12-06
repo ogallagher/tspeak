@@ -73,9 +73,7 @@ linters:
           deny:
             - pkg: 'encoding/json$'
               desc: 'Use "github.com/microsoft/TypeScript/tsc/internal/json" instead.'
-            - pkg: 'encoding/json/v2'
-              desc: 'Use "github.com/microsoft/TypeScript/tsc/internal/json" instead.'
-            - pkg: 'encoding/json/jsontext'
+            - pkg: 'github.com/go-json-experiment/json'
               desc: 'Use "github.com/microsoft/TypeScript/tsc/internal/json" instead.'
 
     forbidigo:

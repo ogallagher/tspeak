@@ -1158,10 +1158,16 @@ func createProgramWithCheckers(t *testing.T, host compiler.CompilerHost, config 
 	}
 
 	programOptions := compiler.ProgramOptions{
-		Config:         config,
-		Host:           host,
-		SingleThreaded: singleThreaded,
-		AssignCheckers: assignCheckers,
+		ProgramConfig: compiler.ProgramConfig{
+			Config:         config,
+			SingleThreaded: singleThreaded,
+		},
+		ProgramHosts: compiler.ProgramHosts{
+			Host: host,
+		},
+		ProgramFactories: compiler.ProgramFactories{
+			AssignCheckers: assignCheckers,
+		},
 	}
 	program, err := compiler.NewProgram(t.Context(), programOptions)
 	if err != nil {

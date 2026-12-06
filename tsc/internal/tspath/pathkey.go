@@ -195,8 +195,8 @@ func (p PathKey) ContainsPath(child PathKey) bool {
 			(parentRest == "" || parentRest[len(parentRest)-1] == '/' || childRest[len(parentRest)] == '/')
 }
 
-// ForEachAncestorDirectory calls callback for p and each of its ancestors.
-func (p PathKey) ForEachAncestorDirectory[T any](callback func(path PathKey) (result T, stop bool)) (result T, ok bool) {
+// ForEachAncestorDirectoryPathKey calls callback for p and each of its ancestors.
+func ForEachAncestorDirectoryPathKey[T any](p PathKey, callback func(path PathKey) (result T, stop bool)) (result T, ok bool) {
 	for {
 		result, stop := callback(p)
 		if stop {

@@ -15,12 +15,10 @@ import (
 
 func NewDefaultUserPreferences() UserPreferences {
 	return UserPreferences{
-		FormatCodeSettings: GetDefaultFormatCodeSettings(),
-
-		AutoClosingTags:             core.TSTrue,
-		CompleteJSDocs:              core.TSTrue,
-		GenerateReturnInDocTemplate: core.TSTrue,
-
+		FormatCodeSettings:                 GetDefaultFormatCodeSettings(),
+		AutoClosingTags:                    core.TSTrue,
+		CompleteJSDocs:                     core.TSTrue,
+		GenerateReturnInDocTemplate:        core.TSTrue,
 		AllowRenameOfImportPath:            core.TSTrue,
 		ProvideRefactorNotApplicableReason: core.TSTrue,
 		FormatEnabled:                      core.TSTrue,
@@ -28,12 +26,12 @@ func NewDefaultUserPreferences() UserPreferences {
 		DisplayPartsForJSDoc:               core.TSTrue,
 		DisableLineTextInReferences:        core.TSTrue,
 		ReportStyleChecksAsWarnings:        core.TSTrue,
-
-		ExcludeLibrarySymbolsInNavTo: core.TSTrue,
-		WorkspaceSymbolsScope:        WorkspaceSymbolsScopeAllOpenProjects,
-
-		IncludeCompletionsForModuleExports:    core.TSTrue,
-		IncludeCompletionsForImportStatements: core.TSTrue,
+		ExcludeLibrarySymbolsInNavTo:       core.TSTrue,
+		WorkspaceSymbolsScope:              WorkspaceSymbolsScopeAllOpenProjects,
+		CompletionPreferences: CompletionPreferences{
+			IncludeCompletionsForModuleExports:    core.TSTrue,
+			IncludeCompletionsForImportStatements: core.TSTrue,
+		},
 	}
 }
 

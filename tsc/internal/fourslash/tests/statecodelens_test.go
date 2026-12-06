@@ -119,12 +119,13 @@ class Point2 implements Pointable {
 
 	// Ref projects are loaded after as part of this command
 	f.VerifyBaselineCodeLens(t, &lsutil.UserPreferences{
-		ReferencesCodeLensEnabled:            core.TSTrue,
-		ReferencesCodeLensShowOnAllFunctions: core.TSTrue,
-
-		ImplementationsCodeLensEnabled:                core.TSTrue,
-		ImplementationsCodeLensShowOnInterfaceMethods: core.TSTrue,
-		ImplementationsCodeLensShowOnAllClassMethods:  core.TSTrue,
+		CodeLensUserPreferences: lsutil.CodeLensUserPreferences{
+			ReferencesCodeLensEnabled:                     core.TSTrue,
+			ReferencesCodeLensShowOnAllFunctions:          core.TSTrue,
+			ImplementationsCodeLensEnabled:                core.TSTrue,
+			ImplementationsCodeLensShowOnInterfaceMethods: core.TSTrue,
+			ImplementationsCodeLensShowOnAllClassMethods:  core.TSTrue,
+		},
 	})
 
 	// Open temp file and verify all projects alive
@@ -178,6 +179,8 @@ foo.aaa();
 	defer done()
 
 	f.VerifyBaselineCodeLens(t, &lsutil.UserPreferences{
-		ReferencesCodeLensEnabled: core.TSTrue,
+		CodeLensUserPreferences: lsutil.CodeLensUserPreferences{
+			ReferencesCodeLensEnabled: core.TSTrue,
+		},
 	})
 }

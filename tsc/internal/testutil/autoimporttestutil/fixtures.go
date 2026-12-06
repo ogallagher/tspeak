@@ -370,7 +370,10 @@ func (r *projectRecord) toHandles() ProjectHandle {
 	files := make([]ProjectFileHandle, len(r.sourceFiles))
 	for i, file := range r.sourceFiles {
 		files[i] = ProjectFileHandle{
-			fileName: file.FileName, content: file.Content,
+			FileHandle: FileHandle{
+				fileName: file.FileName,
+				content:  file.Content,
+			},
 			exportIdentifier: file.ExportIdentifier,
 		}
 	}

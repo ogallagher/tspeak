@@ -21,10 +21,12 @@ func TestNodeHandlesIdentifyExactSourceFiles(t *testing.T) {
 	session := NewLSPSession(projectSession, nil)
 	defer session.Close()
 	response, err := session.handleCreateSnapshot(context.Background(), &CreateSnapshotParams{
-		CreatePrograms: []*CreateSnapshotProgramParams{{
-			RootFiles:       []DocumentIdentifier{{FileName: "/index.ts"}},
-			CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
-		}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			CreatePrograms: []*CreateSnapshotProgramParams{{
+				RootFiles:       []DocumentIdentifier{{FileName: "/index.ts"}},
+				CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
+			}},
+		},
 	})
 	assert.NilError(t, err)
 	sd, err := session.getSnapshotData(response.Snapshot)

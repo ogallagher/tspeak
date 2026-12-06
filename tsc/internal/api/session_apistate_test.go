@@ -46,7 +46,9 @@ func TestGetCurrentLanguageServerSnapshotAdoptsChanges(t *testing.T) {
 	session := NewLSPSession(projectSession, nil)
 	response, err := session.handleGetCurrentLanguageServerSnapshot(context.Background(), &GetCurrentLanguageServerSnapshotParams{
 		Changes: &LanguageServerSnapshotChanges{
-			OpenProjects: []DocumentIdentifier{{FileName: configFileName}},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				OpenProjects: []DocumentIdentifier{{FileName: configFileName}},
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -67,7 +69,9 @@ func TestGetCurrentLanguageServerSnapshotAdoptsChanges(t *testing.T) {
 	unchanged, err := session.handleGetCurrentLanguageServerSnapshot(context.Background(), &GetCurrentLanguageServerSnapshotParams{
 		BaseSnapshot: dirty.Snapshot,
 		Changes: &LanguageServerSnapshotChanges{
-			OpenProjects: []DocumentIdentifier{{FileName: configFileName}},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				OpenProjects: []DocumentIdentifier{{FileName: configFileName}},
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -78,7 +82,9 @@ func TestGetCurrentLanguageServerSnapshotAdoptsChanges(t *testing.T) {
 	removed, err := session.handleGetCurrentLanguageServerSnapshot(context.Background(), &GetCurrentLanguageServerSnapshotParams{
 		BaseSnapshot: unchanged.Snapshot,
 		Changes: &LanguageServerSnapshotChanges{
-			CloseProjects: []DocumentIdentifier{{FileName: configFileName}},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				CloseProjects: []DocumentIdentifier{{FileName: configFileName}},
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -133,20 +139,26 @@ func TestGetCurrentLanguageServerSnapshotCloseAndReopenProject(t *testing.T) {
 	defer session.Close()
 	open := DocumentIdentifier{FileName: configFileName}
 	_, err := session.handleGetCurrentLanguageServerSnapshot(ctx, &GetCurrentLanguageServerSnapshotParams{Changes: &LanguageServerSnapshotChanges{
-		OpenProjects: []DocumentIdentifier{open},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenProjects: []DocumentIdentifier{open},
+		},
 	}})
 	assert.NilError(t, err)
 
 	_, err = session.handleGetCurrentLanguageServerSnapshot(ctx, &GetCurrentLanguageServerSnapshotParams{Changes: &LanguageServerSnapshotChanges{
-		CloseProjects: []DocumentIdentifier{open},
-		OpenProjects:  []DocumentIdentifier{open},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			CloseProjects: []DocumentIdentifier{open},
+			OpenProjects:  []DocumentIdentifier{open},
+		},
 	}})
 	assert.NilError(t, err)
 	assert.Equal(t, session.openProjects.Len(), 1)
 	assert.Assert(t, projectSession.Snapshot().ProjectCollection.ConfiguredProject(tspath.PathKeyFromCanonical(configFileName)) != nil)
 
 	_, err = session.handleGetCurrentLanguageServerSnapshot(ctx, &GetCurrentLanguageServerSnapshotParams{Changes: &LanguageServerSnapshotChanges{
-		CloseProjects: []DocumentIdentifier{open},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			CloseProjects: []DocumentIdentifier{open},
+		},
 	}})
 	assert.NilError(t, err)
 	assert.Equal(t, session.openProjects.Len(), 0)
@@ -166,20 +178,26 @@ func TestGetCurrentLanguageServerSnapshotCloseAndReopenFile(t *testing.T) {
 	defer session.Close()
 	open := DocumentIdentifier{FileName: fileName}
 	_, err := session.handleGetCurrentLanguageServerSnapshot(ctx, &GetCurrentLanguageServerSnapshotParams{Changes: &LanguageServerSnapshotChanges{
-		OpenFiles: []DocumentIdentifier{open},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenFiles: []DocumentIdentifier{open},
+		},
 	}})
 	assert.NilError(t, err)
 
 	_, err = session.handleGetCurrentLanguageServerSnapshot(ctx, &GetCurrentLanguageServerSnapshotParams{Changes: &LanguageServerSnapshotChanges{
-		CloseFiles: []DocumentIdentifier{open},
-		OpenFiles:  []DocumentIdentifier{open},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			CloseFiles: []DocumentIdentifier{open},
+			OpenFiles:  []DocumentIdentifier{open},
+		},
 	}})
 	assert.NilError(t, err)
 	assert.Equal(t, session.openFiles.Len(), 1)
 	assert.Assert(t, projectSession.Snapshot().GetDefaultProject(open.ToURI(projectSession.GetCurrentDirectory())) != nil)
 
 	_, err = session.handleGetCurrentLanguageServerSnapshot(ctx, &GetCurrentLanguageServerSnapshotParams{Changes: &LanguageServerSnapshotChanges{
-		CloseFiles: []DocumentIdentifier{open},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			CloseFiles: []DocumentIdentifier{open},
+		},
 	}})
 	assert.NilError(t, err)
 	assert.Equal(t, session.openFiles.Len(), 0)
@@ -228,7 +246,9 @@ func TestGetCurrentLanguageServerSnapshotReportsOpenedFilesInRequestOrder(t *tes
 	defer session.Close()
 
 	changes := &LanguageServerSnapshotChanges{
-		OpenFiles: []DocumentIdentifier{{FileName: inferredFile}, {FileName: configuredFile}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenFiles: []DocumentIdentifier{{FileName: inferredFile}, {FileName: configuredFile}},
+		},
 	}
 	first, err := session.handleGetCurrentLanguageServerSnapshot(context.Background(), &GetCurrentLanguageServerSnapshotParams{Changes: changes})
 	assert.NilError(t, err)
@@ -265,10 +285,12 @@ func TestGetCurrentLanguageServerSnapshotCreatesAndRemovesPrograms(t *testing.T)
 	defer session.Close()
 	created, err := session.handleGetCurrentLanguageServerSnapshot(context.Background(), &GetCurrentLanguageServerSnapshotParams{
 		Changes: &LanguageServerSnapshotChanges{
-			CreatePrograms: []*CreateSnapshotProgramParams{{
-				RootFiles:       []DocumentIdentifier{{FileName: fileName}},
-				CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
-			}},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				CreatePrograms: []*CreateSnapshotProgramParams{{
+					RootFiles:       []DocumentIdentifier{{FileName: fileName}},
+					CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
+				}},
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -277,7 +299,9 @@ func TestGetCurrentLanguageServerSnapshotCreatesAndRemovesPrograms(t *testing.T)
 
 	removed, err := session.handleGetCurrentLanguageServerSnapshot(context.Background(), &GetCurrentLanguageServerSnapshotParams{
 		Changes: &LanguageServerSnapshotChanges{
-			RemovePrograms: []project.SyntheticProjectID{syntheticProjectID(1), syntheticProjectID(1)},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				RemovePrograms: []project.SyntheticProjectID{syntheticProjectID(1), syntheticProjectID(1)},
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -302,7 +326,9 @@ func TestOpenFilePreservesWindowsDriveLetterCase(t *testing.T) {
 
 	response, err := session.handleGetCurrentLanguageServerSnapshot(context.Background(), &GetCurrentLanguageServerSnapshotParams{
 		Changes: &LanguageServerSnapshotChanges{
-			OpenFiles: []DocumentIdentifier{{FileName: fileName}},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				OpenFiles: []DocumentIdentifier{{FileName: fileName}},
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -325,10 +351,12 @@ func TestClosingAPISessionRemovesCreatedLanguageServerPrograms(t *testing.T) {
 	session := NewLSPSession(projectSession, nil)
 	_, err := session.handleGetCurrentLanguageServerSnapshot(context.Background(), &GetCurrentLanguageServerSnapshotParams{
 		Changes: &LanguageServerSnapshotChanges{
-			CreatePrograms: []*CreateSnapshotProgramParams{{
-				RootFiles:       []DocumentIdentifier{{FileName: fileName}},
-				CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
-			}},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				CreatePrograms: []*CreateSnapshotProgramParams{{
+					RootFiles:       []DocumentIdentifier{{FileName: fileName}},
+					CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
+				}},
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -348,10 +376,12 @@ func TestLanguageServerProgramOwnershipIsIsolatedByAPISession(t *testing.T) {
 	owner := NewLSPSession(projectSession, nil)
 	_, err := owner.handleGetCurrentLanguageServerSnapshot(context.Background(), &GetCurrentLanguageServerSnapshotParams{
 		Changes: &LanguageServerSnapshotChanges{
-			CreatePrograms: []*CreateSnapshotProgramParams{{
-				RootFiles:       []DocumentIdentifier{{FileName: fileName}},
-				CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
-			}},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				CreatePrograms: []*CreateSnapshotProgramParams{{
+					RootFiles:       []DocumentIdentifier{{FileName: fileName}},
+					CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
+				}},
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -359,7 +389,9 @@ func TestLanguageServerProgramOwnershipIsIsolatedByAPISession(t *testing.T) {
 	other := NewLSPSession(projectSession, nil)
 	_, err = other.handleGetCurrentLanguageServerSnapshot(context.Background(), &GetCurrentLanguageServerSnapshotParams{
 		Changes: &LanguageServerSnapshotChanges{
-			RemovePrograms: []project.SyntheticProjectID{syntheticProjectID(1)},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				RemovePrograms: []project.SyntheticProjectID{syntheticProjectID(1)},
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -382,10 +414,12 @@ func TestLanguageServerProgramReconfigurationIsIsolatedByAPISession(t *testing.T
 	defer owner.Close()
 	created, err := owner.handleGetCurrentLanguageServerSnapshot(context.Background(), &GetCurrentLanguageServerSnapshotParams{
 		Changes: &LanguageServerSnapshotChanges{
-			CreatePrograms: []*CreateSnapshotProgramParams{{
-				RootFiles:       []DocumentIdentifier{{FileName: fileName}},
-				CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
-			}},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				CreatePrograms: []*CreateSnapshotProgramParams{{
+					RootFiles:       []DocumentIdentifier{{FileName: fileName}},
+					CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue},
+				}},
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -395,11 +429,13 @@ func TestLanguageServerProgramReconfigurationIsIsolatedByAPISession(t *testing.T
 	defer other.Close()
 	_, err = other.handleGetCurrentLanguageServerSnapshot(context.Background(), &GetCurrentLanguageServerSnapshotParams{
 		Changes: &LanguageServerSnapshotChanges{
-			ReconfigurePrograms: []*ReconfigureSnapshotProgramParams{{
-				Id:              programID,
-				RootFiles:       []DocumentIdentifier{{FileName: fileName}},
-				CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue, Strict: core.TSTrue},
-			}},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				ReconfigurePrograms: []*ReconfigureSnapshotProgramParams{{
+					Id:              programID,
+					RootFiles:       []DocumentIdentifier{{FileName: fileName}},
+					CompilerOptions: core.CompilerOptions{NoLib: core.TSTrue, Strict: core.TSTrue},
+				}},
+			},
 		},
 	})
 	assert.ErrorContains(t, err, "not owned by this API session")
@@ -416,7 +452,9 @@ func TestOpeningProjectOwnedByAnotherAPISessionEnsuresProgram(t *testing.T) {
 	})
 	defer projectSession.Close()
 	openProject := &LanguageServerSnapshotChanges{
-		OpenProjects: []DocumentIdentifier{{FileName: configFileName}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenProjects: []DocumentIdentifier{{FileName: configFileName}},
+		},
 	}
 
 	owner := NewLSPSession(projectSession, nil)
@@ -456,7 +494,9 @@ func TestFailedLanguageServerSnapshotOpenIsNotAdopted(t *testing.T) {
 	baseSnapshot := projectSession.Snapshot()
 	response, err := session.handleGetCurrentLanguageServerSnapshot(context.Background(), &GetCurrentLanguageServerSnapshotParams{
 		Changes: &LanguageServerSnapshotChanges{
-			OpenFiles: []DocumentIdentifier{{FileName: "/notes.txt"}},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				OpenFiles: []DocumentIdentifier{{FileName: "/notes.txt"}},
+			},
 		},
 	})
 
@@ -496,7 +536,9 @@ func TestGetCurrentLanguageServerSnapshotOpeningLSPFileEnsuresConfiguredProgram(
 	ensured, err := session.handleGetCurrentLanguageServerSnapshot(context.Background(), &GetCurrentLanguageServerSnapshotParams{
 		BaseSnapshot: dirty.Snapshot,
 		Changes: &LanguageServerSnapshotChanges{
-			OpenFiles: []DocumentIdentifier{{FileName: fileName}},
+			SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+				OpenFiles: []DocumentIdentifier{{FileName: fileName}},
+			},
 		},
 	})
 	assert.NilError(t, err)
@@ -524,11 +566,15 @@ func TestOpenProjectsWithCircularExtendsReportCircularity(t *testing.T) {
 	defer session.Close()
 
 	_, err := session.handleCreateSnapshot(context.Background(), &CreateSnapshotParams{
-		OpenProjects: []DocumentIdentifier{{FileName: first}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenProjects: []DocumentIdentifier{{FileName: first}},
+		},
 	})
 	assert.NilError(t, err)
 	response, err := session.handleCreateSnapshot(context.Background(), &CreateSnapshotParams{
-		OpenProjects: []DocumentIdentifier{{FileName: second}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenProjects: []DocumentIdentifier{{FileName: second}},
+		},
 	})
 	assert.NilError(t, err)
 	secondProject := session.snapshots[response.Snapshot].snapshot.ProjectCollection.GetProject(configuredProjectID(second))
@@ -560,13 +606,17 @@ func TestGetCurrentLanguageServerSnapshotCloseProjectRetainsProjectForOpenFile(t
 	defer session.Close()
 	cfg := DocumentIdentifier{FileName: configFileName}
 	_, err := session.handleGetCurrentLanguageServerSnapshot(ctx, &GetCurrentLanguageServerSnapshotParams{Changes: &LanguageServerSnapshotChanges{
-		OpenProjects: []DocumentIdentifier{cfg},
-		OpenFiles:    []DocumentIdentifier{{FileName: fileName}},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			OpenProjects: []DocumentIdentifier{cfg},
+			OpenFiles:    []DocumentIdentifier{{FileName: fileName}},
+		},
 	}})
 	assert.NilError(t, err)
 
 	_, err = session.handleGetCurrentLanguageServerSnapshot(ctx, &GetCurrentLanguageServerSnapshotParams{Changes: &LanguageServerSnapshotChanges{
-		CloseProjects: []DocumentIdentifier{cfg},
+		SnapshotRequestChangesParams: SnapshotRequestChangesParams{
+			CloseProjects: []DocumentIdentifier{cfg},
+		},
 	}})
 	assert.NilError(t, err)
 	assert.Assert(t, projectSession.Snapshot().ProjectCollection.ConfiguredProject(tspath.PathKeyFromCanonical(configFileName)) != nil)

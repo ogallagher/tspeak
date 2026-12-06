@@ -45,11 +45,12 @@ const namedFn4 = function namedFn4() {};
 	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
 	defer done()
 	f.VerifyBaselineCodeLens(t, &lsutil.UserPreferences{
-		ReferencesCodeLensEnabled:            core.TSTrue,
-		ReferencesCodeLensShowOnAllFunctions: core.TSTrue,
-
-		ImplementationsCodeLensEnabled:                core.TSTrue,
-		ImplementationsCodeLensShowOnInterfaceMethods: core.TSTrue,
-		ImplementationsCodeLensShowOnAllClassMethods:  core.TSTrue,
+		CodeLensUserPreferences: lsutil.CodeLensUserPreferences{
+			ReferencesCodeLensEnabled:                     core.TSTrue,
+			ReferencesCodeLensShowOnAllFunctions:          core.TSTrue,
+			ImplementationsCodeLensEnabled:                core.TSTrue,
+			ImplementationsCodeLensShowOnInterfaceMethods: core.TSTrue,
+			ImplementationsCodeLensShowOnAllClassMethods:  core.TSTrue,
+		},
 	})
 }

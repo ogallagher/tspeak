@@ -853,7 +853,7 @@ func (b *registryBuilder) updateIndexes(ctx context.Context, change RegistryChan
 
 	// --- Collect node_modules tasks ---
 	var nodeModulesTasks []*nodeModulesBucketTask
-	change.RequestedFile.ForEachAncestorDirectory(func(dirPath tspath.PathKey) (any, bool) {
+	tspath.ForEachAncestorDirectoryPathKey(change.RequestedFile, func(dirPath tspath.PathKey) (any, bool) {
 		if nodeModulesBucket, ok := b.nodeModules.Get(dirPath); ok {
 			dirName := core.FirstResult(b.directories.Get(dirPath)).Value().name
 			dependencies := b.computeDependenciesForNodeModulesDirectory(change, allResolvedPackageNames, dirName, dirPath)
@@ -1195,7 +1195,7 @@ func hasSymlinkToNodeModules(filePath tspath.PathKey, projectRootPath tspath.Pat
 		return false
 	}
 	found := false
-	filePath.ForEachAncestorDirectory(func(dirPath tspath.PathKey) (any, bool) {
+	tspath.ForEachAncestorDirectoryPathKey(filePath, func(dirPath tspath.PathKey) (any, bool) {
 		symlinkPaths, ok := directoriesByRealpath.Load(dirPath)
 		if !ok {
 			return nil, false
@@ -1833,7 +1833,7 @@ func (b *registryBuilder) updateNodeModulesBucket(
 }
 
 func (b *registryBuilder) getNearestAncestorDirectoryWithPackageJson(filePath tspath.PathKey) *directory {
-	return core.FirstResult(filePath.Parent().ForEachAncestorDirectory(func(dirPath tspath.PathKey) (result *directory, stop bool) {
+	return core.FirstResult(tspath.ForEachAncestorDirectoryPathKey(filePath.Parent(), func(dirPath tspath.PathKey) (result *directory, stop bool) {
 		if dirEntry, ok := b.directories.Get(dirPath); ok && dirEntry.Value().packageJson.Exists() {
 			return dirEntry.Value(), true
 		}
@@ -1842,7 +1842,7 @@ func (b *registryBuilder) getNearestAncestorDirectoryWithPackageJson(filePath ts
 }
 
 func (b *registryBuilder) resolveAmbientModuleName(moduleName string, fromPath tspath.PathKey) []tspath.RootedFilePath {
-	return core.FirstResult(fromPath.ForEachAncestorDirectory(func(dirPath tspath.PathKey) (result []tspath.RootedFilePath, stop bool) {
+	return core.FirstResult(tspath.ForEachAncestorDirectoryPathKey(fromPath, func(dirPath tspath.PathKey) (result []tspath.RootedFilePath, stop bool) {
 		if bucket, ok := b.nodeModules.Get(dirPath); ok {
 			if fileNames, ok := bucket.Value().AmbientModuleNames[moduleName]; ok {
 				return fileNames, true

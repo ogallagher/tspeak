@@ -81,9 +81,11 @@ type cachedFile struct {
 
 func newCachedFile(fileName tspath.RootedFilePath, content string) *cachedFile {
 	return &cachedFile{
-		fileName: fileName,
-		content:  content,
-		hash:     xxh3.HashString128(content),
+		fileBase: fileBase{
+			fileName: fileName,
+			content:  content,
+			hash:     xxh3.HashString128(content),
+		},
 	}
 }
 
@@ -112,9 +114,11 @@ func (f *cachedFile) Kind() core.ScriptKind {
 func (f *cachedFile) Clone() *cachedFile {
 	return &cachedFile{
 		realpathPath: f.realpathPath,
-		fileName:     f.fileName,
-		content:      f.content,
-		hash:         f.hash,
+		fileBase: fileBase{
+			fileName: f.fileName,
+			content:  f.content,
+			hash:     f.hash,
+		},
 	}
 }
 
@@ -129,11 +133,13 @@ type Overlay struct {
 
 func newOverlay(fileName tspath.RootedFilePath, content string, version int32, kind core.ScriptKind) *Overlay {
 	return &Overlay{
-		fileName: fileName,
-		content:  content,
-		hash:     xxh3.HashString128(content),
-		version:  version,
-		kind:     kind,
+		fileBase: fileBase{
+			fileName: fileName,
+			content:  content,
+			hash:     xxh3.HashString128(content),
+		},
+		version: version,
+		kind:    kind,
 	}
 }
 
@@ -552,7 +558,7 @@ func (fs *overlayFS) processChanges(changes []FileChange) (FileChangeSummary, ma
 				})
 				for _, textChange := range change.Changes {
 					if partialChange := textChange.Partial; partialChange != nil {
-						ranges := converters.FromLSPRange(o, partialChange.Range, spanmap.FeatureAll)
+						ranges := lsconv.FromLSPRange(converters, o, partialChange.Range, spanmap.FeatureAll)
 						debug.Assert(len(ranges) == 1, "expected exactly one range for partial change")
 						textChange := core.TextChange{TextRange: ranges[0].Span, NewText: partialChange.Text}
 						newContent := textChange.ApplyTo(o.content)

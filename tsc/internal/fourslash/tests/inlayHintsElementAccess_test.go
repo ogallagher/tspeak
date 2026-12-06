@@ -26,6 +26,8 @@ let foo = {
 	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
 	defer done()
 	f.VerifyBaselineInlayHints(t, nil /*span*/, &lsutil.UserPreferences{
-		IncludeInlayVariableTypeHints: core.TSTrue,
+		InlayHintsPreferences: lsutil.InlayHintsPreferences{
+			IncludeInlayVariableTypeHints: core.TSTrue,
+		},
 	})
 }

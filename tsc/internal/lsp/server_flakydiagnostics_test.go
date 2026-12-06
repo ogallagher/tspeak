@@ -49,21 +49,21 @@ func TestFlakyDiagnosticTrackingParallelEmit(t *testing.T) {
 			})
 			t.Cleanup(func() { _ = closeClient() })
 
-			msg, _, ok := client.SendRequest(t, lsproto.InitializeInfo, &lsproto.InitializeParams{
+			msg, _, ok := lsptestutil.SendRequest(t, client, lsproto.InitializeInfo, &lsproto.InitializeParams{
 				Capabilities: &lsproto.ClientCapabilities{},
 				InitializationOptions: &lsproto.InitializationOptionsOrNull{
 					InitializationOptions: &lsproto.InitializationOptions{TrackFlakyDiagnostics: new(lsproto.DiagnosticFlakeLogLevelPanic)},
 				},
 			})
 			assert.Assert(t, ok && msg.AsResponse().Error == nil, "initialize failed")
-			client.SendNotification(t, lsproto.InitializedInfo, &lsproto.InitializedParams{})
+			lsptestutil.SendNotification(t, client, lsproto.InitializedInfo, &lsproto.InitializedParams{})
 			<-client.Server.InitComplete()
 
 			uri := lsproto.DocumentUri("file:///src/a.ts")
-			client.SendNotification(t, lsproto.TextDocumentDidOpenInfo, &lsproto.DidOpenTextDocumentParams{
+			lsptestutil.SendNotification(t, client, lsproto.TextDocumentDidOpenInfo, &lsproto.DidOpenTextDocumentParams{
 				TextDocument: &lsproto.TextDocumentItem{Uri: uri, LanguageId: lsproto.LanguageKindTypeScript, Text: files["/src/a.ts"]},
 			})
-			msg, diagnostics, ok := client.SendRequest(t, lsproto.TextDocumentDiagnosticInfo, &lsproto.DocumentDiagnosticParams{
+			msg, diagnostics, ok := lsptestutil.SendRequest(t, client, lsproto.TextDocumentDiagnosticInfo, &lsproto.DocumentDiagnosticParams{
 				TextDocument: lsproto.TextDocumentIdentifier{Uri: uri},
 			})
 			assert.Assert(t, ok && msg.AsResponse().Error == nil, "diagnostics request failed")
