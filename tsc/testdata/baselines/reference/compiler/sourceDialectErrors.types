@@ -1,0 +1,67 @@
+//// [tests/cases/compiler/sourceDialectErrors.ts] ////
+
+=== unknown.ts ===
+//# sourceDialect=ts-unknown
+export const unknown = 1;
+>unknown : 1
+>1 : 1
+
+=== otherFamily.js ===
+//# sourceDialect=ts-spa
+export const otherFamilyJs = 1;
+>otherFamilyJs : 1
+>1 : 1
+
+=== empty.ts ===
+//# sourceDialect=
+export const empty = 1;
+>empty : 1
+>1 : 1
+
+=== trailingText.ts ===
+//# sourceDialect=ts-spa extra
+export const trailingText = 1;
+>trailingText : 1
+>1 : 1
+
+=== unknownThenValid.ts ===
+//# sourceDialect=ts-unknown
+//# sourceDialect=ts-spa
+export const unknownThenValid = 1;
+>unknownThenValid : 1
+>1 : 1
+
+=== duplicate.ts ===
+//# sourceDialect=ts-spa
+//@ sourceDialect=ts-eng
+export const duplicate = 1;
+>duplicate : 1
+>1 : 1
+
+=== misplaced.ts ===
+export const misplaced = 1;
+>misplaced : 1
+>1 : 1
+
+//# sourceDialect=ts-spa
+
+=== misplacedSameLine.ts ===
+export const misplacedSameLine = 1; //# sourceDialect=ts-spa
+>misplacedSameLine : 1
+>1 : 1
+
+=== misplacedAfterValid.ts ===
+//# sourceDialect=ts-spa
+export const misplacedAfterValid = 1;
+>misplacedAfterValid : 1
+>1 : 1
+
+//# sourceDialect=ts-spa
+
+=== misplaced.js ===
+export const misplacedJs = 1;
+>misplacedJs : 1
+>1 : 1
+
+//# sourceDialect=js-spa
+

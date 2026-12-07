@@ -1,0 +1,57 @@
+//// [tests/cases/compiler/sourceDialectErrors.ts] ////
+
+=== unknown.ts ===
+//# sourceDialect=ts-unknown
+export const unknown = 1;
+>unknown : Symbol(unknown, Decl(unknown.ts, 1, 12))
+
+=== otherFamily.js ===
+//# sourceDialect=ts-spa
+export const otherFamilyJs = 1;
+>otherFamilyJs : Symbol(otherFamilyJs, Decl(otherFamily.js, 1, 12))
+
+=== empty.ts ===
+//# sourceDialect=
+export const empty = 1;
+>empty : Symbol(empty, Decl(empty.ts, 1, 12))
+
+=== trailingText.ts ===
+//# sourceDialect=ts-spa extra
+export const trailingText = 1;
+>trailingText : Symbol(trailingText, Decl(trailingText.ts, 1, 12))
+
+=== unknownThenValid.ts ===
+//# sourceDialect=ts-unknown
+//# sourceDialect=ts-spa
+export const unknownThenValid = 1;
+>unknownThenValid : Symbol(unknownThenValid, Decl(unknownThenValid.ts, 2, 12))
+
+=== duplicate.ts ===
+//# sourceDialect=ts-spa
+//@ sourceDialect=ts-eng
+export const duplicate = 1;
+>duplicate : Symbol(duplicate, Decl(duplicate.ts, 2, 12))
+
+=== misplaced.ts ===
+export const misplaced = 1;
+>misplaced : Symbol(misplaced, Decl(misplaced.ts, 0, 12))
+
+//# sourceDialect=ts-spa
+
+=== misplacedSameLine.ts ===
+export const misplacedSameLine = 1; //# sourceDialect=ts-spa
+>misplacedSameLine : Symbol(misplacedSameLine, Decl(misplacedSameLine.ts, 0, 12))
+
+=== misplacedAfterValid.ts ===
+//# sourceDialect=ts-spa
+export const misplacedAfterValid = 1;
+>misplacedAfterValid : Symbol(misplacedAfterValid, Decl(misplacedAfterValid.ts, 1, 12))
+
+//# sourceDialect=ts-spa
+
+=== misplaced.js ===
+export const misplacedJs = 1;
+>misplacedJs : Symbol(misplacedJs, Decl(misplaced.js, 0, 12))
+
+//# sourceDialect=js-spa
+

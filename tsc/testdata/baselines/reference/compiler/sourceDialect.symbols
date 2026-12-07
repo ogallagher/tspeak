@@ -1,0 +1,56 @@
+//// [tests/cases/compiler/sourceDialect.ts] ////
+
+=== tsFile.ts ===
+//# sourceDialect=ts-spa
+export const tsFile = 1;
+>tsFile : Symbol(tsFile, Decl(tsFile.ts, 1, 12))
+
+=== tsFileJsDialect.ts ===
+//# sourceDialect=js-spa
+export const tsFileJsDialect = 1;
+>tsFileJsDialect : Symbol(tsFileJsDialect, Decl(tsFileJsDialect.ts, 1, 12))
+
+=== tsxFile.tsx ===
+//@ sourceDialect = ts-eng 
+export const tsxFile = 1;
+>tsxFile : Symbol(tsxFile, Decl(tsxFile.tsx, 1, 12))
+
+=== mtsFile.mts ===
+//# sourceDialect=ts-spa
+export const mtsFile = 1;
+>mtsFile : Symbol(mtsFile, Decl(mtsFile.mts, 1, 12))
+
+=== ctsFile.cts ===
+//# sourceDialect=ts-spa
+export const ctsFile = 1;
+>ctsFile : Symbol(ctsFile, Decl(ctsFile.cts, 1, 12))
+
+=== declFile.d.ts ===
+//# sourceDialect=ts-spa
+export declare const declFile: number;
+>declFile : Symbol(declFile, Decl(declFile.d.ts, 1, 20))
+
+=== jsFile.js ===
+//# sourceDialect=js-spa
+export const jsFile = 1;
+>jsFile : Symbol(jsFile, Decl(jsFile.js, 1, 12))
+
+=== mjsFile.mjs ===
+//# sourceDialect=js-eng
+export const mjsFile = 1;
+>mjsFile : Symbol(mjsFile, Decl(mjsFile.mjs, 1, 12))
+
+=== cjsFile.cjs ===
+//# sourceDialect=js-spa
+module.exports.cjsFile = 1;
+>module.exports.cjsFile : Symbol(cjsFile, Decl(cjsFile.cjs, 0, 0))
+>module.exports : Symbol(exports, Decl(cjsFile.cjs, 0, 0))
+>module : Symbol(module, Decl(cjsFile.cjs, 0, 0))
+>exports : Symbol(exports, Decl(cjsFile.cjs, 0, 0))
+>cjsFile : Symbol(cjsFile, Decl(cjsFile.cjs, 0, 0))
+
+=== jsxFile.jsx ===
+//# sourceDialect=js-spa
+export const jsxFile = 1;
+>jsxFile : Symbol(jsxFile, Decl(jsxFile.jsx, 1, 12))
+

@@ -944,6 +944,12 @@ var X_0_is_not_a_valid_key_for_an_import_attributes_type = &Message{code: 1557, 
 
 var An_import_attributes_property_cannot_have_a_readonly_modifier = &Message{code: 1558, category: CategoryError, key: "An_import_attributes_property_cannot_have_a_readonly_modifier_1558", text: "An import attributes property cannot have a 'readonly' modifier."}
 
+var Unknown_source_dialect_0_Expected_one_of_Colon_1 = &Message{code: 1900, category: CategoryError, key: "Unknown_source_dialect_0_Expected_one_of_Colon_1_1900", text: "Unknown source dialect '{0}'. Expected one of: {1}."}
+
+var Duplicate_sourceDialect_comment = &Message{code: 1901, category: CategoryError, key: "Duplicate_sourceDialect_comment_1901", text: "Duplicate 'sourceDialect' comment."}
+
+var A_sourceDialect_comment_must_come_before_the_first_token_of_the_file = &Message{code: 1902, category: CategoryError, key: "A_sourceDialect_comment_must_come_before_the_first_token_of_the_file_1902", text: "A 'sourceDialect' comment must come before the first token of the file."}
+
 var The_types_of_0_are_incompatible_between_these_types = &Message{code: 2200, category: CategoryError, key: "The_types_of_0_are_incompatible_between_these_types_2200", text: "The types of '{0}' are incompatible between these types."}
 
 var The_types_returned_by_0_are_incompatible_between_these_types = &Message{code: 2201, category: CategoryError, key: "The_types_returned_by_0_are_incompatible_between_these_types_2201", text: "The types returned by '{0}' are incompatible between these types."}
@@ -4968,6 +4974,9 @@ var allMessages = [...]**Message{
 	&An_import_attributes_property_cannot_be_optional,
 	&X_0_is_not_a_valid_key_for_an_import_attributes_type,
 	&An_import_attributes_property_cannot_have_a_readonly_modifier,
+	&Unknown_source_dialect_0_Expected_one_of_Colon_1,
+	&Duplicate_sourceDialect_comment,
+	&A_sourceDialect_comment_must_come_before_the_first_token_of_the_file,
 	&The_types_of_0_are_incompatible_between_these_types,
 	&The_types_returned_by_0_are_incompatible_between_these_types,
 	&Call_signature_return_types_0_and_1_are_incompatible,

@@ -2419,6 +2419,7 @@ type SourceFile struct {
 	TypeReferenceDirectives     []*FileReference
 	LibReferenceDirectives      []*FileReference
 	CheckJsDirective            *CheckJsDirective
+	SourceDialect               core.SourceDialect // From the sourceDialect magic comment, or SourceDialectNone
 	NodeCount                   int
 	TextCount                   int
 	CommonJSModuleIndicator     *Node
@@ -2742,6 +2743,7 @@ func (node *SourceFile) copyFrom(other *SourceFile) {
 	node.ReferencedFiles = other.ReferencedFiles
 	node.TypeReferenceDirectives = other.TypeReferenceDirectives
 	node.LibReferenceDirectives = other.LibReferenceDirectives
+	node.SourceDialect = other.SourceDialect
 	node.CommonJSModuleIndicator = other.CommonJSModuleIndicator
 	node.ExternalModuleIndicator = other.ExternalModuleIndicator
 	node.Flags |= other.Flags

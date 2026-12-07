@@ -162,6 +162,8 @@ func (p *Parser) parseJSDocComment(parent *ast.Node, start int, end int, fullSta
 	// -2 for trailing `*/`
 	p.sourceText = p.sourceText[:end-2]
 	p.scanner.SetText(p.sourceText)
+	// A sourceDialect comment inside JSDoc is part of the JSDoc comment, so it is not misplaced.
+	saveSourceDialectChecksPaused := p.scanner.SetSourceDialectChecksPaused(true)
 	// +3 for leading `/**`
 	p.scanner.ResetPos(start + 3)
 	p.setContextFlags(ast.NodeFlagsJSDoc, true)
@@ -176,6 +178,7 @@ func (p *Parser) parseJSDocComment(parent *ast.Node, start int, end int, fullSta
 
 	p.sourceText = saveSourceText
 	p.scanner.SetText(p.sourceText)
+	p.scanner.SetSourceDialectChecksPaused(saveSourceDialectChecksPaused)
 	p.parsingContexts = saveParsingContexts
 	p.contextFlags = saveContextFlags
 	p.scanner.Rewind(saveScannerState)

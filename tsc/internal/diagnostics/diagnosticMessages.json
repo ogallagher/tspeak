@@ -1884,6 +1884,18 @@
         "category": "Error",
         "code": 1558
     },
+    "Unknown source dialect '{0}'. Expected one of: {1}.": {
+        "category": "Error",
+        "code": 1900
+    },
+    "Duplicate 'sourceDialect' comment.": {
+        "category": "Error",
+        "code": 1901
+    },
+    "A 'sourceDialect' comment must come before the first token of the file.": {
+        "category": "Error",
+        "code": 1902
+    },
 
     "The types of '{0}' are incompatible between these types.": {
         "category": "Error",

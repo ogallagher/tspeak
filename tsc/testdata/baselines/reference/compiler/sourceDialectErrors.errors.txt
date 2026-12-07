@@ -1,0 +1,74 @@
+duplicate.ts(2,1): error TS1901: Duplicate 'sourceDialect' comment.
+empty.ts(1,1): error TS1900: Unknown source dialect ''. Expected one of: ts-eng, ts-spa, js-eng, js-spa.
+misplaced.js(2,1): error TS1902: A 'sourceDialect' comment must come before the first token of the file.
+misplaced.ts(2,1): error TS1902: A 'sourceDialect' comment must come before the first token of the file.
+misplacedAfterValid.ts(3,1): error TS1902: A 'sourceDialect' comment must come before the first token of the file.
+misplacedSameLine.ts(1,37): error TS1902: A 'sourceDialect' comment must come before the first token of the file.
+otherFamily.js(1,19): error TS1900: Unknown source dialect 'ts-spa'. Expected one of: js-eng, js-spa.
+trailingText.ts(1,19): error TS1900: Unknown source dialect 'ts-spa extra'. Expected one of: ts-eng, ts-spa, js-eng, js-spa.
+unknown.ts(1,19): error TS1900: Unknown source dialect 'ts-unknown'. Expected one of: ts-eng, ts-spa, js-eng, js-spa.
+unknownThenValid.ts(1,19): error TS1900: Unknown source dialect 'ts-unknown'. Expected one of: ts-eng, ts-spa, js-eng, js-spa.
+
+
+==== unknown.ts (1 errors) ====
+    //# sourceDialect=ts-unknown
+                      ~~~~~~~~~~
+!!! error TS1900: Unknown source dialect 'ts-unknown'. Expected one of: ts-eng, ts-spa, js-eng, js-spa.
+    export const unknown = 1;
+    
+==== otherFamily.js (1 errors) ====
+    //# sourceDialect=ts-spa
+                      ~~~~~~
+!!! error TS1900: Unknown source dialect 'ts-spa'. Expected one of: js-eng, js-spa.
+    export const otherFamilyJs = 1;
+    
+==== empty.ts (1 errors) ====
+    //# sourceDialect=
+    ~~~~~~~~~~~~~~~~~~
+!!! error TS1900: Unknown source dialect ''. Expected one of: ts-eng, ts-spa, js-eng, js-spa.
+    export const empty = 1;
+    
+==== trailingText.ts (1 errors) ====
+    //# sourceDialect=ts-spa extra
+                      ~~~~~~~~~~~~
+!!! error TS1900: Unknown source dialect 'ts-spa extra'. Expected one of: ts-eng, ts-spa, js-eng, js-spa.
+    export const trailingText = 1;
+    
+==== unknownThenValid.ts (1 errors) ====
+    //# sourceDialect=ts-unknown
+                      ~~~~~~~~~~
+!!! error TS1900: Unknown source dialect 'ts-unknown'. Expected one of: ts-eng, ts-spa, js-eng, js-spa.
+    //# sourceDialect=ts-spa
+    export const unknownThenValid = 1;
+    
+==== duplicate.ts (1 errors) ====
+    //# sourceDialect=ts-spa
+    //@ sourceDialect=ts-eng
+    ~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS1901: Duplicate 'sourceDialect' comment.
+    export const duplicate = 1;
+    
+==== misplaced.ts (1 errors) ====
+    export const misplaced = 1;
+    //# sourceDialect=ts-spa
+    ~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS1902: A 'sourceDialect' comment must come before the first token of the file.
+    
+==== misplacedSameLine.ts (1 errors) ====
+    export const misplacedSameLine = 1; //# sourceDialect=ts-spa
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS1902: A 'sourceDialect' comment must come before the first token of the file.
+    
+==== misplacedAfterValid.ts (1 errors) ====
+    //# sourceDialect=ts-spa
+    export const misplacedAfterValid = 1;
+    //# sourceDialect=ts-spa
+    ~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS1902: A 'sourceDialect' comment must come before the first token of the file.
+    
+==== misplaced.js (1 errors) ====
+    export const misplacedJs = 1;
+    //# sourceDialect=js-spa
+    ~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS1902: A 'sourceDialect' comment must come before the first token of the file.
+    

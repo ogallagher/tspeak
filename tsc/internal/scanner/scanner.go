@@ -262,6 +262,12 @@ type Scanner struct {
 	skipTrivia      bool
 	ScannerState
 
+	// Set by ScanSourceDialect and kept by SetText, which re-scans parts of the same file.
+	sourceDialect             core.SourceDialect
+	sourceDialectFamily       core.SourceDialectFamily
+	sourceDialectEnd          int  // Start of the first token. sourceDialect comments from here on are misplaced.
+	sourceDialectChecksPaused bool // Set while scanning text that is inside a comment, such as JSDoc.
+
 	numberCache    map[string]string
 	hexNumberCache map[string]string
 	hexDigitCache  map[string]string
@@ -691,6 +697,9 @@ func (s *Scanner) Scan() ast.Kind {
 				}
 
 				s.processCommentDirective(s.tokenStart, s.pos, false)
+				if s.sourceDialectFamily != core.SourceDialectFamilyNone && s.tokenStart >= s.sourceDialectEnd && !s.sourceDialectChecksPaused {
+					s.checkMisplacedSourceDialectComment(s.tokenStart, s.pos)
+				}
 
 				if s.skipTrivia {
 					continue
@@ -1057,6 +1066,111 @@ func (s *Scanner) processCommentDirective(start int, end int, multiline bool) {
 		return
 	}
 	s.commentDirectives = append(s.commentDirectives, ast.CommentDirective{Loc: core.NewTextRange(start, end), Kind: kind})
+}
+
+// ScanSourceDialect reads the sourceDialect magic comment, such as `//# sourceDialect=ts-spa`, from the
+// comments before the first token, after any shebang. It reports an unknown dialect name or a duplicate
+// comment, and from then on Scan reports a sourceDialect comment after the first token as misplaced.
+// Call it after SetText and before the first Scan. With SourceDialectFamilyNone, sourceDialect comments
+// are ignored.
+func (s *Scanner) ScanSourceDialect(family core.SourceDialectFamily) {
+	s.sourceDialect = core.SourceDialectNone
+	s.sourceDialectFamily = family
+	s.sourceDialectChecksPaused = false
+	if family == core.SourceDialectFamilyNone {
+		return
+	}
+	s.sourceDialectEnd = SkipTrivia(s.text, 0)
+	for comment := range GetLeadingCommentRanges(nil, s.text, 0) {
+		if comment.Kind != ast.KindSingleLineCommentTrivia {
+			continue
+		}
+		valueStart, valueEnd, ok := scanSourceDialectComment(s.text, comment.Pos(), comment.End())
+		if !ok {
+			continue
+		}
+		if s.sourceDialect != core.SourceDialectNone {
+			s.errorAt(diagnostics.Duplicate_sourceDialect_comment, comment.Pos(), comment.Len())
+			continue
+		}
+		name := s.text[valueStart:valueEnd]
+		dialect := family.ParseDialectName(name)
+		if dialect == core.SourceDialectNone {
+			errorStart, errorEnd := valueStart, valueEnd
+			if name == "" {
+				errorStart, errorEnd = comment.Pos(), comment.End()
+			}
+			s.errorAt(diagnostics.Unknown_source_dialect_0_Expected_one_of_Colon_1, errorStart, errorEnd-errorStart, name, strings.Join(family.DialectNames(), ", "))
+			continue
+		}
+		s.sourceDialect = dialect
+	}
+}
+
+// SourceDialect returns the dialect that ScanSourceDialect read, or SourceDialectNone.
+func (s *Scanner) SourceDialect() core.SourceDialect {
+	return s.sourceDialect
+}
+
+// SetSourceDialectChecksPaused stops or restarts the misplaced sourceDialect comment errors, for scanning
+// text that is inside a comment, such as JSDoc. It returns the previous setting.
+func (s *Scanner) SetSourceDialectChecksPaused(paused bool) bool {
+	wasPaused := s.sourceDialectChecksPaused
+	s.sourceDialectChecksPaused = paused
+	return wasPaused
+}
+
+func (s *Scanner) checkMisplacedSourceDialectComment(start int, end int) {
+	if _, _, ok := scanSourceDialectComment(s.text, start, end); ok {
+		s.errorAt(diagnostics.A_sourceDialect_comment_must_come_before_the_first_token_of_the_file, start, end-start)
+	}
+}
+
+// scanSourceDialectComment parses text[start:end], a single-line comment without its line break, as a
+// magic comment of the form `//# sourceDialect=<value>` or `//@ sourceDialect=<value>`. Like v8-speak, it
+// wants exactly one whitespace character after the `#` or `@`, and allows whitespace around the `=` and
+// after the value. It returns the range of the value without trailing whitespace. A value that contains
+// whitespace is not a dialect name, so the caller reports it as unknown, as v8-speak does.
+func scanSourceDialectComment(text string, start int, end int) (valueStart int, valueEnd int, ok bool) {
+	const name = "sourceDialect"
+	pos := start + 2
+	if pos >= end || (text[pos] != '#' && text[pos] != '@') {
+		return 0, 0, false
+	}
+	pos++
+	ch, size := utf8.DecodeRuneInString(text[pos:end])
+	if !stringutil.IsWhiteSpaceSingleLine(ch) {
+		return 0, 0, false
+	}
+	pos += size
+	if !strings.HasPrefix(text[pos:end], name) {
+		return 0, 0, false
+	}
+	pos = skipWhiteSpaceSingleLine(text, pos+len(name), end)
+	if pos >= end || text[pos] != '=' {
+		return 0, 0, false
+	}
+	valueStart = skipWhiteSpaceSingleLine(text, pos+1, end)
+	valueEnd = end
+	for valueEnd > valueStart {
+		ch, size := utf8.DecodeLastRuneInString(text[valueStart:valueEnd])
+		if !stringutil.IsWhiteSpaceSingleLine(ch) {
+			break
+		}
+		valueEnd -= size
+	}
+	return valueStart, valueEnd, true
+}
+
+func skipWhiteSpaceSingleLine(text string, pos int, end int) int {
+	for pos < end {
+		ch, size := utf8.DecodeRuneInString(text[pos:end])
+		if !stringutil.IsWhiteSpaceSingleLine(ch) {
+			break
+		}
+		pos += size
+	}
+	return pos
 }
 
 func (s *Scanner) ReScanLessThanToken() ast.Kind {

@@ -244,6 +244,41 @@ import "https://esm.sh/preact#main";`
 			assert.Equal(t, programAfter.GetSourceFile("/home/projects/TS/p1/src/x.ts").Text(), "export const x = 2;")
 		})
 
+		t.Run("sourceDialect comment edits reparse the whole file", func(t *testing.T) {
+			t.Parallel()
+			session, _ := projecttestutil.Setup(defaultFiles)
+			uri := lsproto.DocumentUri("file:///home/projects/TS/p1/src/x.ts")
+			session.DidOpenFile(context.Background(), uri, 1, defaultFiles["/home/projects/TS/p1/src/x.ts"].(string), lsproto.LanguageKindTypeScript)
+
+			edit := func(version int32, startCharacter uint32, endCharacter uint32, text string, expected core.SourceDialect) {
+				t.Helper()
+				session.DidChangeFile(context.Background(), uri, version, []lsproto.TextDocumentContentChangePartialOrWholeDocument{
+					{
+						Partial: new(lsproto.TextDocumentContentChangePartial{
+							Range: lsproto.Range{
+								Start: lsproto.Position{Line: 0, Character: startCharacter},
+								End:   lsproto.Position{Line: 0, Character: endCharacter},
+							},
+							Text: text,
+						}),
+					},
+				})
+				ls, err := session.GetLanguageService(context.Background(), uri)
+				assert.NilError(t, err)
+				file := ls.GetProgram().GetSourceFile("/home/projects/TS/p1/src/x.ts")
+				assert.Equal(t, file.SourceDialect, expected, file.Text())
+			}
+
+			// Add the comment.
+			edit(2, 0, 0, "//# sourceDialect=ts-spa\n", core.SourceDialectSpa)
+			// Change it to an unknown dialect.
+			edit(3, 21, 24, "xyz", core.SourceDialectNone)
+			// Change it to another dialect.
+			edit(4, 21, 24, "eng", core.SourceDialectEng)
+			// Remove it.
+			edit(5, 0, 24, "", core.SourceDialectNone)
+		})
+
 		t.Run("update untitled file", func(t *testing.T) {
 			t.Parallel()
 			session, _ := projecttestutil.Setup(defaultFiles)

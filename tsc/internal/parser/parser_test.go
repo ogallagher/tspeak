@@ -299,3 +299,56 @@ func TestCommonJSModuleIndicator(t *testing.T) {
 		})
 	}
 }
+
+func TestSourceDialect(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		fileName    tspath.RootedFilePath
+		source      string
+		expected    core.SourceDialect
+		diagnostics int
+	}{
+		{"/a.ts", "const x = 1;", core.SourceDialectNone, 0},
+		{"/a.ts", "//# sourceDialect=ts-spa\nconst x = 1;", core.SourceDialectSpa, 0},
+		{"/a.ts", "//@ sourceDialect = ts-eng \t\nconst x = 1;", core.SourceDialectEng, 0},
+		{"/a.ts", "#!/usr/bin/env node\n//# sourceDialect=ts-spa\nconst x = 1;", core.SourceDialectSpa, 0},
+		{"/a.ts", "/* a */\n// b\n//# sourceDialect=ts-spa", core.SourceDialectSpa, 0},
+		{"/a.tsx", "//# sourceDialect=ts-spa\n", core.SourceDialectSpa, 0},
+		{"/a.mts", "//# sourceDialect=ts-spa\n", core.SourceDialectSpa, 0},
+		{"/a.cts", "//# sourceDialect=ts-spa\n", core.SourceDialectSpa, 0},
+		{"/a.d.ts", "//# sourceDialect=ts-spa\n", core.SourceDialectSpa, 0},
+		{"/a.js", "//# sourceDialect=js-spa\n", core.SourceDialectSpa, 0},
+		{"/a.mjs", "//# sourceDialect=js-spa\n", core.SourceDialectSpa, 0},
+		{"/a.cjs", "//# sourceDialect=js-spa\n", core.SourceDialectSpa, 0},
+		{"/a.jsx", "//# sourceDialect=js-spa\n", core.SourceDialectSpa, 0},
+		{"/a.json", "//# sourceDialect=js-spa\n{}", core.SourceDialectNone, 0},
+		{"/a.ts", "//# sourceDialect=js-spa\n", core.SourceDialectSpa, 0},
+		{"/a.d.ts", "//# sourceDialect=js-eng\n", core.SourceDialectEng, 0},
+		{"/a.js", "//# sourceDialect=ts-spa\n", core.SourceDialectNone, 1},
+		{"/a.ts", "//# sourceDialect=ts-spa x\n", core.SourceDialectNone, 1},
+		{"/a.ts", "//# sourceDialect=ts-unknown\n//# sourceDialect=ts-spa\n", core.SourceDialectSpa, 1},
+		{"/a.ts", "//# sourceDialect=ts-spa\n//# sourceDialect=ts-eng\n", core.SourceDialectSpa, 1},
+		{"/a.ts", "const x = 1;\n//# sourceDialect=ts-spa\n", core.SourceDialectNone, 1},
+		{"/a.ts", "//#  sourceDialect=ts-spa\n", core.SourceDialectNone, 0},
+		{"/a.ts", "//# sourceDialect ts-spa\n", core.SourceDialectNone, 0},
+	}
+	for _, test := range tests {
+		t.Run(test.fileName.AsString()+" "+test.source, func(t *testing.T) {
+			t.Parallel()
+			opts := ast.SourceFileParseOptions{FileName: test.fileName, PathKey: tspath.CaseSensitive.PathKey(test.fileName.AsPath())}
+			file := parser.ParseSourceFile(opts, test.source, core.GetScriptKindFromFileName(test.fileName))
+			assert.Equal(t, file.SourceDialect, test.expected)
+			assert.Equal(t, len(file.Diagnostics()), test.diagnostics)
+		})
+	}
+}
+
+func TestSourceDialectFollowsScriptKind(t *testing.T) {
+	t.Parallel()
+	// An extensionless file, such as an untitled editor buffer, takes its script kind from the host.
+	fileName := tspath.RootedFilePath("/Untitled-1")
+	opts := ast.SourceFileParseOptions{FileName: fileName, PathKey: tspath.CaseSensitive.PathKey(fileName.AsPath())}
+	file := parser.ParseSourceFile(opts, "//# sourceDialect=ts-spa\n", core.ScriptKindTS)
+	assert.Equal(t, file.SourceDialect, core.SourceDialectSpa)
+	assert.Equal(t, len(file.Diagnostics()), 0)
+}

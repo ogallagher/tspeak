@@ -1,0 +1,33 @@
+//// [tests/cases/compiler/sourceDialectNotMagic.ts] ////
+
+=== notMagic.ts ===
+// sourceDialect=ts-unknown
+//#sourceDialect=ts-unknown
+//#  sourceDialect=ts-unknown
+//# sourceDialect ts-unknown
+//# sourceDialectX=ts-unknown
+/// sourceDialect=ts-unknown
+/*# sourceDialect=ts-unknown */
+const s = "//# sourceDialect=ts-unknown";
+>s : Symbol(s, Decl(notMagic.ts, 7, 5))
+
+const t = `
+>t : Symbol(t, Decl(notMagic.ts, 8, 5))
+
+//# sourceDialect=ts-unknown
+`;
+const r = /\/# sourceDialect=ts-unknown/;
+>r : Symbol(r, Decl(notMagic.ts, 11, 5))
+
+/** //# sourceDialect=ts-unknown */
+const j = 1;
+>j : Symbol(j, Decl(notMagic.ts, 13, 5))
+
+=== jsdoc.js ===
+/**
+ * @type {number //# sourceDialect=js-spa
+ * }
+ */
+const n = 1;
+>n : Symbol(n, Decl(jsdoc.js, 4, 5))
+

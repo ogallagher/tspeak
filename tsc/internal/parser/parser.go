@@ -138,6 +138,8 @@ func ParseSourceFile(opts ast.SourceFileParseOptions, sourceText string, scriptK
 	p := getParser()
 	defer putParser(p)
 	p.initializeState(opts, sourceText, scriptKind)
+	// The dialect decides which words are keywords, so read it before the first token.
+	p.scanner.ScanSourceDialect(core.GetSourceDialectFamily(scriptKind))
 	p.nextToken()
 	if p.scriptKind == core.ScriptKindJSON {
 		return p.parseJSONText()
@@ -477,6 +479,7 @@ func (p *Parser) parseSourceFileWorker() *ast.SourceFile {
 
 func (p *Parser) finishSourceFile(result *ast.SourceFile, isDeclarationFile bool) {
 	result.CommentDirectives = p.scanner.CommentDirectives()
+	result.SourceDialect = p.scanner.SourceDialect()
 	result.Pragmas = getCommentPragmas(&p.factory, p.sourceText)
 	p.processPragmasIntoFields(result)
 	result.SetDiagnostics(attachFileToDiagnostics(p.diagnostics, result))
