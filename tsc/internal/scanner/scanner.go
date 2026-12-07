@@ -174,6 +174,18 @@ func lookupKeyword(str string) ast.Kind {
 	return ast.KindUnknown
 }
 
+//go:generate npx hereby generate:dialect-keywords
+
+// lookupDialectKeyword returns the kind of the keyword that str spells in a non-English dialect, or
+// KindUnknown. Dialect keywords have their own tables, generated from v8-speak, since the perfect hash of
+// keywordTable only fits textToKeyword. English uses lookupKeyword.
+func lookupDialectKeyword(dialect core.SourceDialect, str string) ast.Kind {
+	if int(dialect) < len(dialectTextToKeyword) {
+		return dialectTextToKeyword[dialect][str]
+	}
+	return ast.KindUnknown
+}
+
 var textToToken = func() map[string]ast.Kind {
 	m := map[string]ast.Kind{
 		"{":    ast.KindOpenBraceToken,

@@ -13,6 +13,7 @@ import path from "node:path";
 import url from "node:url";
 import {
     parseArgs,
+    parseEnv,
     styleText,
 } from "node:util";
 import * as tar from "tar";
@@ -727,6 +728,52 @@ async function runGeneratePreferences() {
 }
 
 export const generatePreferences = goGenerateTask("generate:preferences", runGeneratePreferences, preferenceOutputs);
+
+/**
+ * Finds the v8-speak checkout from the V8_SPEAK environment variable or, failing that, the .env file at the repository root.
+ * @returns {string | undefined}
+ */
+function findV8Speak() {
+    let v8Speak = process.env.V8_SPEAK;
+    const dotEnvPath = path.join(__dirname, ".env");
+    if (!v8Speak && fs.existsSync(dotEnvPath)) {
+        v8Speak = parseEnv(fs.readFileSync(dotEnvPath, "utf8")).V8_SPEAK;
+    }
+    return v8Speak ? path.resolve(__dirname, v8Speak) : undefined;
+}
+
+/**
+ * Runs tools/gen-dialect-keywords on the v8-speak checkout, which the dialect keyword tables come from.
+ * @param {boolean} check Whether to only check that the committed tables are current.
+ */
+async function runDialectKeywordsGenerator(check) {
+    const v8Speak = findV8Speak();
+    if (!v8Speak) {
+        if (check) {
+            console.log("Skipping dialect keyword check: V8_SPEAK is not set");
+            return;
+        }
+        throw new Error("Set V8_SPEAK, in the environment or in .env, to a v8-speak checkout");
+    }
+    await run("go", ["-C", "./tools", "run", "./gen-dialect-keywords", ...(check ? ["-check"] : []), "-v8-speak", v8Speak, "../tsc/internal/scanner"]);
+}
+
+export const generateDialectKeywords = task({
+    name: "generate:dialect-keywords",
+    description: "Generates the scanner's dialect keyword tables from the v8-speak checkout in V8_SPEAK.",
+    outputs: ["tsc/internal/scanner/dialectkeywords_generated.go"],
+    run: () => runDialectKeywordsGenerator(/*check*/ false),
+});
+
+async function runCheckDialectKeywords() {
+    await runDialectKeywordsGenerator(/*check*/ true);
+}
+
+export const checkDialectKeywords = task({
+    name: "check:dialect-keywords",
+    description: "Checks that the scanner's dialect keyword tables match the v8-speak checkout in V8_SPEAK. Skipped when V8_SPEAK is not set.",
+    run: runCheckDialectKeywords,
+});
 
 async function runGenerateAPI() {
     await runGeneratePreferences();
@@ -1508,6 +1555,7 @@ async function runLint() {
     await customLinterTool.run([...lintArgs, "--config", "../.golangci.yml"], { cwd: "./tsc" });
     console.log("Linting tools");
     await customLinterTool.run([...lintArgs, "--config", "../.golangci.yml"], { cwd: "./tools" });
+    await runCheckDialectKeywords();
 }
 
 async function runLintTypeScript() {
