@@ -32,6 +32,7 @@ func TestDialectKeywordTables(t *testing.T) {
 	for _, dialect := range nonEnglishDialects(t) {
 		assert.Assert(t, int(dialect) < len(dialectTextToKeyword) && dialectTextToKeyword[dialect] != nil, "dialect %d has no keyword table", dialect)
 		assert.Assert(t, int(dialect) < len(dialectTextToIdentifierName) && dialectTextToIdentifierName[dialect] != nil, "dialect %d has no identifier table", dialect)
+		assert.Assert(t, int(dialect) < len(dialectTextToDirective) && dialectTextToDirective[dialect] != nil, "dialect %d has no directive table", dialect)
 
 		englishKinds := make(map[ast.Kind]bool)
 		for _, kind := range textToKeyword {
@@ -53,6 +54,13 @@ func TestDialectKeywordTables(t *testing.T) {
 			_, ok := dialectTextToKeyword[dialect][text]
 			assert.Assert(t, !ok, "%q is both a keyword and an identifier", text)
 		}
+		directives := make(map[string]bool)
+		for text, directive := range dialectTextToDirective[dialect] {
+			assert.Assert(t, directive == "use strict" || directive == "use asm", "%q maps to the unknown directive %q", text, directive)
+			assert.Assert(t, !directives[directive], "two spellings of %q", directive)
+			directives[directive] = true
+		}
+		assert.Assert(t, directives["use strict"], "dialect %d has no spelling of \"use strict\"", dialect)
 	}
 }
 
@@ -63,21 +71,30 @@ func TestLookupDialectKeyword(t *testing.T) {
 		text     string
 		expected ast.Kind
 	}{
-		{core.SourceDialectSpa, "funcion", ast.KindFunctionKeyword},
+		{core.SourceDialectSpa, "función", ast.KindFunctionKeyword},
+		{core.SourceDialectSpa, "continúa", ast.KindContinueKeyword},
 		{core.SourceDialectSpa, "const", ast.KindConstKeyword},
 		{core.SourceDialectSpa, "interfaz", ast.KindInterfaceKeyword},
 		{core.SourceDialectSpa, "de", ast.KindOfKeyword},
 		{core.SourceDialectSpa, "constructor", ast.KindConstructorKeyword},
+		{core.SourceDialectSpa, "afirma", ast.KindAssertKeyword},
+		// v8-speak 0.1.0 spells js-spa keywords with diacritics.
+		{core.SourceDialectSpa, "funcion", ast.KindUnknown},
+		// Directives are not keywords.
+		{core.SourceDialectSpa, "usa estricto", ast.KindUnknown},
 		// English keywords and pseudokeywords that are identifiers are not dialect keywords.
 		{core.SourceDialectSpa, "function", ast.KindUnknown},
 		{core.SourceDialectSpa, "dest", ast.KindUnknown},
 		// English has no dialect table.
 		{core.SourceDialectEng, "function", ast.KindUnknown},
 		{core.SourceDialectNone, "function", ast.KindUnknown},
-		{core.SourceDialect(255), "funcion", ast.KindUnknown},
+		{core.SourceDialect(255), "función", ast.KindUnknown},
 	}
 	for _, test := range tests {
 		assert.Equal(t, lookupDialectKeyword(test.dialect, test.text), test.expected, "dialect %d, %q", test.dialect, test.text)
 	}
 	assert.Equal(t, dialectTextToIdentifierName[core.SourceDialectSpa]["dest"], "target")
+	assert.Equal(t, dialectTextToDirective[core.SourceDialectSpa]["usa estricto"], "use strict")
+	assert.Equal(t, dialectTextToDirective[core.SourceDialectSpa]["usa asm"], "use asm")
+	assert.Equal(t, dialectTextToDirective[core.SourceDialectSpa]["use strict"], "")
 }
