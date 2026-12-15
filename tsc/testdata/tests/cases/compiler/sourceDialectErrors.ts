@@ -21,12 +21,12 @@ export const trailingText = 1;
 // @filename: unknownThenValid.ts
 //# sourceDialect=ts-unknown
 //# sourceDialect=ts-spa
-export const unknownThenValid = 1;
+exporta const unknownThenValid = 1;
 
 // @filename: duplicate.ts
 //# sourceDialect=ts-spa
 //@ sourceDialect=ts-eng
-export const duplicate = 1;
+exporta const duplicate = 1;
 
 // @filename: misplaced.ts
 export const misplaced = 1;
@@ -37,7 +37,7 @@ export const misplacedSameLine = 1; //# sourceDialect=ts-spa
 
 // @filename: misplacedAfterValid.ts
 //# sourceDialect=ts-spa
-export const misplacedAfterValid = 1;
+exporta const misplacedAfterValid = 1;
 //# sourceDialect=ts-spa
 
 // @filename: misplaced.js

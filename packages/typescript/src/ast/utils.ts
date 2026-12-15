@@ -410,6 +410,7 @@ export function cloneSourceFileData(sourceFile: SourceFile): Record<string, unkn
         path: sourceFile.path,
         languageVariant: sourceFile.languageVariant,
         scriptKind: sourceFile.scriptKind,
+        sourceDialect: sourceFile.sourceDialect,
         isDeclarationFile: sourceFile.isDeclarationFile,
         referencedFiles: sourceFile.referencedFiles,
         typeReferenceDirectives: sourceFile.typeReferenceDirectives,

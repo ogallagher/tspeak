@@ -1,4 +1,5 @@
 import { NodeFlags } from "../../enums/nodeFlags.js";
+import { SourceDialect } from "../../enums/sourceDialect.js";
 import { SyntaxKind } from "../../enums/syntaxKind.js";
 import type { TokenSyntaxKind } from "./ast.generated.ts";
 import type {
@@ -631,8 +632,11 @@ function acquireScanner(sourceFile: SourceFile): ScannerLease {
 }
 
 function createPooledScanner(sourceFile: SourceFile, pool: ScannerLease[]): ScannerLease {
+    const scanner = createScanner(/*skipTrivia*/ true, sourceFile.languageVariant, sourceFile.text);
+    // A SourceFile built on the client, rather than decoded from the server, may have no dialect.
+    scanner.setSourceDialect(sourceFile.sourceDialect ?? SourceDialect.None);
     return {
-        scanner: createScanner(/*skipTrivia*/ true, sourceFile.languageVariant, sourceFile.text),
+        scanner,
         [Symbol.dispose]() {
             // Drop per-use state so an idle scanner holds no token values or comment directives.
             // The JSDoc leading-asterisk depth is never changed by this module, so it stays zero.

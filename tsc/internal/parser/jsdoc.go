@@ -20,6 +20,8 @@ func parseJSDocForNode(sourceFile *ast.SourceFile, node *ast.Node) []*ast.Node {
 	p := getParser()
 	defer putParser(p)
 	p.initializeState(sourceFile.ParseOptions(), sourceFile.Text(), sourceFile.ScriptKind)
+	// JSDoc type expressions follow the file's dialect.
+	p.scanner.SetSourceDialect(sourceFile.SourceDialect)
 	ranges := GetJSDocCommentRanges(&p.factory, nil, node, sourceFile.Text())
 	if len(ranges) == 0 {
 		return nil
@@ -471,6 +473,7 @@ func (p *Parser) parseTag(tags []*ast.Node, margin int) *ast.Node {
 	indentText := p.skipWhitespaceOrAsterisk()
 
 	var tag *ast.Node
+	// Tag names are English in every dialect. Dialect spellings of tag names are #17.
 	switch tagName.Text() {
 	case "implements":
 		tag = p.parseImplementsTag(start, tagName, margin, indentText)

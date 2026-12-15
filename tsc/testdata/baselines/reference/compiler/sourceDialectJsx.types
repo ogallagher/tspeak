@@ -1,0 +1,40 @@
+//// [tests/cases/compiler/sourceDialectJsx.tsx] ////
+
+=== jsx.tsx ===
+//# sourceDialect=ts-spa
+declare namespace JSX {
+    interfaz Element {}
+    interfaz IntrinsicElements {
+        [nombre: string]: any;
+>nombre : string
+    }
+}
+const a = <div clase="x" función={1}>{cierto ? "sí" : "no"}</div>;
+>a : JSX.Element
+><div clase="x" función={1}>{cierto ? "sí" : "no"}</div> : JSX.Element
+>div : any
+>clase : string
+>función : number
+>1 : 1
+>cierto ? "sí" : "no" : "no" | "sí"
+>cierto : true
+>"sí" : "sí"
+>"no" : "no"
+>div : any
+
+const b = <función />;
+>b : JSX.Element
+><función /> : JSX.Element
+>función : any
+
+const c = <sea-elemento data-devuelve="1" />;
+>c : JSX.Element
+><sea-elemento data-devuelve="1" /> : JSX.Element
+>sea-elemento : any
+>data-devuelve : string
+
+const d = <function />;
+>d : JSX.Element
+><function /> : JSX.Element
+>function : any
+

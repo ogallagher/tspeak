@@ -2,13 +2,13 @@
 
 === tsFile.ts ===
 //# sourceDialect=ts-spa
-export const tsFile = 1;
+exporta const tsFile = 1;
 >tsFile : 1
 >1 : 1
 
 === tsFileJsDialect.ts ===
 //# sourceDialect=js-spa
-export const tsFileJsDialect = 1;
+exporta const tsFileJsDialect = 1;
 >tsFileJsDialect : 1
 >1 : 1
 
@@ -20,24 +20,24 @@ export const tsxFile = 1;
 
 === mtsFile.mts ===
 //# sourceDialect=ts-spa
-export const mtsFile = 1;
+exporta const mtsFile = 1;
 >mtsFile : 1
 >1 : 1
 
 === ctsFile.cts ===
 //# sourceDialect=ts-spa
-export const ctsFile = 1;
+exporta const ctsFile = 1;
 >ctsFile : 1
 >1 : 1
 
 === declFile.d.ts ===
 //# sourceDialect=ts-spa
-export declare const declFile: number;
+exporta declare const declFile: number;
 >declFile : number
 
 === jsFile.js ===
 //# sourceDialect=js-spa
-export const jsFile = 1;
+exporta const jsFile = 1;
 >jsFile : 1
 >1 : 1
 
@@ -60,7 +60,7 @@ module.exports.cjsFile = 1;
 
 === jsxFile.jsx ===
 //# sourceDialect=js-spa
-export const jsxFile = 1;
+exporta const jsxFile = 1;
 >jsxFile : 1
 >1 : 1
 

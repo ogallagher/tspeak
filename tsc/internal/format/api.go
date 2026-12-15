@@ -63,6 +63,7 @@ func FormatSpan(ctx context.Context, span core.TextRange, file *ast.SourceFile, 
 	return newFormattingScanner(
 		file.Text(),
 		file.LanguageVariant,
+		file.SourceDialect,
 		getScanStartPosition(enclosingNode, span, file),
 		span.End(),
 		newFormatSpanWorker(
@@ -85,6 +86,7 @@ func FormatNodeGivenIndentation(ctx context.Context, node *ast.Node, file *ast.S
 	return newFormattingScanner(
 		file.Text(),
 		languageVariant,
+		file.SourceDialect,
 		textRange.Pos(),
 		textRange.End(),
 		newFormatSpanWorker(

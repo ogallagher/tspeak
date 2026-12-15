@@ -3,6 +3,7 @@ import type {
     Statement,
 } from "@typescript/typescript/ast";
 import {
+    SourceDialect,
     SyntaxKind,
     TokenFlags,
 } from "@typescript/typescript/ast";
@@ -118,6 +119,8 @@ describe("Encoder", { concurrency }, () => {
         assert.strictEqual(decoded.diagnosticDirectives, /*expected*/ undefined);
         assert.strictEqual(decoded.supplementalSourceFileNames, /*expected*/ undefined);
         assert.strictEqual(decoded.canonicalSourceFileName, /*expected*/ undefined);
+        // A SourceFile built on the client has no dialect, which encodes as English.
+        assert.strictEqual(decoded.sourceDialect, SourceDialect.None);
     });
 
     test("keeps adjacent surrogate string-table entries separate", () => {

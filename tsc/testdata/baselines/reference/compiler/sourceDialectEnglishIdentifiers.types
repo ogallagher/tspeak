@@ -1,0 +1,75 @@
+//// [tests/cases/compiler/sourceDialectEnglishIdentifiers.ts] ////
+
+=== identifiers.ts ===
+//# sourceDialect=ts-spa
+const function = 1;
+>function : 1
+>1 : 1
+
+const return = function + 1;
+>return : number
+>function + 1 : number
+>function : 1
+>1 : 1
+
+sea class = { if: return, else: 2 };
+>class : { if: number; else: number; }
+>{ if: return, else: 2 } : { if: number; else: number; }
+>if : number
+>return : number
+>else : number
+>2 : 2
+
+función new(this_: number, delete: number): number {
+>new : (this_: number, delete: number) => number
+>this_ : number
+>delete : number
+
+    devuelve this_ + delete;
+>this_ + delete : number
+>this_ : number
+>delete : number
+}
+const implements = new(class.if, class.else);
+>implements : number
+>new(class.if, class.else) : number
+>new : (this_: number, delete: number) => number
+>class.if : number
+>class : { if: number; else: number; }
+>if : number
+>class.else : number
+>class : { if: number; else: number; }
+>else : number
+
+exporta { function, implements };
+>function : 1
+>implements : number
+
+=== identifiers.js ===
+//# sourceDialect=js-spa
+const function = 1;
+>function : 1
+>1 : 1
+
+sea class = { if: function, else: 2 };
+>class : { if: number; else: number; }
+>{ if: function, else: 2 } : { if: number; else: number; }
+>if : number
+>function : 1
+>else : number
+>2 : 2
+
+función new(delete) {
+>new : (delete: any) => any
+>delete : any
+
+    devuelve delete + class.if;
+>delete + class.if : any
+>delete : any
+>class.if : number
+>class : { if: number; else: number; }
+>if : number
+}
+exporta { new };
+>new : (delete: any) => any
+

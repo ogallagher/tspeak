@@ -40,10 +40,11 @@ type formattingScanner struct {
 	wasNewLine       bool
 }
 
-func newFormattingScanner(text string, languageVariant core.LanguageVariant, startPos int, endPos int, worker *formatSpanWorker) []core.TextChange {
+func newFormattingScanner(text string, languageVariant core.LanguageVariant, sourceDialect core.SourceDialect, startPos int, endPos int, worker *formatSpanWorker) []core.TextChange {
 	scan := scanner.NewScanner()
 	scan.SetSkipTrivia(false)
 	scan.SetLanguageVariant(languageVariant)
+	scan.SetSourceDialect(sourceDialect)
 	scan.SetText(text)
 	scan.ResetTokenState(startPos)
 

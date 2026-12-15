@@ -39,14 +39,14 @@ unknownThenValid.ts(1,19): error TS1900: Unknown source dialect 'ts-unknown'. Ex
                       ~~~~~~~~~~
 !!! error TS1900: Unknown source dialect 'ts-unknown'. Expected one of: ts-eng, ts-spa, js-eng, js-spa.
     //# sourceDialect=ts-spa
-    export const unknownThenValid = 1;
+    exporta const unknownThenValid = 1;
     
 ==== duplicate.ts (1 errors) ====
     //# sourceDialect=ts-spa
     //@ sourceDialect=ts-eng
     ~~~~~~~~~~~~~~~~~~~~~~~~
 !!! error TS1901: Duplicate 'sourceDialect' comment.
-    export const duplicate = 1;
+    exporta const duplicate = 1;
     
 ==== misplaced.ts (1 errors) ====
     export const misplaced = 1;
@@ -61,7 +61,7 @@ unknownThenValid.ts(1,19): error TS1900: Unknown source dialect 'ts-unknown'. Ex
     
 ==== misplacedAfterValid.ts (1 errors) ====
     //# sourceDialect=ts-spa
-    export const misplacedAfterValid = 1;
+    exporta const misplacedAfterValid = 1;
     //# sourceDialect=ts-spa
     ~~~~~~~~~~~~~~~~~~~~~~~~
 !!! error TS1902: A 'sourceDialect' comment must come before the first token of the file.

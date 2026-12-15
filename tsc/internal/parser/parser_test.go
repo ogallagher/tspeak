@@ -352,3 +352,58 @@ func TestSourceDialectFollowsScriptKind(t *testing.T) {
 	assert.Equal(t, file.SourceDialect, core.SourceDialectSpa)
 	assert.Equal(t, len(file.Diagnostics()), 0)
 }
+
+func TestSourceDialectDefault(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		fileName       tspath.RootedFilePath
+		source         string
+		defaultDialect core.SourceDialect
+		expected       core.SourceDialect
+	}{
+		{"/a.ts", "función f() {}", core.SourceDialectSpa, core.SourceDialectSpa},
+		{"/a.js", "función f() {}", core.SourceDialectSpa, core.SourceDialectSpa},
+		{"/a.ts", "//# sourceDialect=ts-eng\nfunction f() {}", core.SourceDialectSpa, core.SourceDialectEng},
+		{"/a.ts", "function f() {}", core.SourceDialectNone, core.SourceDialectNone},
+		{"/a.json", "{}", core.SourceDialectSpa, core.SourceDialectNone},
+	}
+	for _, test := range tests {
+		t.Run(test.fileName.AsString()+" "+test.source, func(t *testing.T) {
+			t.Parallel()
+			opts := ast.SourceFileParseOptions{FileName: test.fileName, PathKey: tspath.CaseSensitive.PathKey(test.fileName.AsPath()), SourceDialect: test.defaultDialect}
+			file := parser.ParseSourceFile(opts, test.source, core.GetScriptKindFromFileName(test.fileName))
+			assert.Equal(t, file.SourceDialect, test.expected)
+			assert.Equal(t, len(file.Diagnostics()), 0)
+			if test.fileName != "/a.json" {
+				assert.Equal(t, file.Statements.Nodes[0].Kind, ast.KindFunctionDeclaration)
+			}
+		})
+	}
+}
+
+// TestSourceDialectLazyJSDoc checks that JSDoc that a TS file parses lazily, with a parser of its own,
+// scans in the file's dialect.
+func TestSourceDialectLazyJSDoc(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		source   string
+		expected ast.Kind
+	}{
+		{"//# sourceDialect=ts-spa\n/** @type {vacío} */\nconst x = 1;", ast.KindVoidKeyword},
+		{"//# sourceDialect=ts-spa\n/** @type {void} */\nconst x = 1;", ast.KindTypeReference},
+		{"/** @type {void} */\nconst x = 1;", ast.KindVoidKeyword},
+	}
+	for _, test := range tests {
+		t.Run(test.source, func(t *testing.T) {
+			t.Parallel()
+			fileName := tspath.RootedFilePath("/a.ts")
+			opts := ast.SourceFileParseOptions{FileName: fileName, PathKey: tspath.CaseSensitive.PathKey(fileName.AsPath())}
+			file := parser.ParseSourceFile(opts, test.source, core.ScriptKindTS)
+			jsdoc := file.Statements.Nodes[0].JSDoc(file)
+			assert.Equal(t, len(jsdoc), 1)
+			tag := jsdoc[0].AsJSDoc().Tags.Nodes[0]
+			assert.Equal(t, tag.Kind, ast.KindJSDocTypeTag)
+			assert.Equal(t, tag.AsJSDocTypeTag().TypeExpression.Type().Kind, test.expected)
+		})
+	}
+}

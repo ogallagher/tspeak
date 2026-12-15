@@ -592,6 +592,7 @@ function generateFactory(): string {
             "path",
             "languageVariant",
             "scriptKind",
+            "sourceDialect",
             "spanMap",
             "isDeclarationFile",
             "referencedFiles",

@@ -39,8 +39,8 @@ func TestEncodeSourceFile(t *testing.T) {
 
 func TestEncodeContentMapperSourceFileMetadata(t *testing.T) {
 	t.Parallel()
-	if encoder.ProtocolVersion != 9 {
-		t.Fatalf("protocol version = %d, want 9", encoder.ProtocolVersion)
+	if encoder.ProtocolVersion != 10 {
+		t.Fatalf("protocol version = %d, want 10", encoder.ProtocolVersion)
 	}
 	sourceFile := parser.ParseSourceFile(ast.SourceFileParseOptions{
 		FileName: "/component.vue",
@@ -65,7 +65,7 @@ func TestEncodeContentMapperSourceFileMetadata(t *testing.T) {
 	nodesOffset := readUint32(buf, encoder.HeaderOffsetNodes)
 	rootData := readUint32(buf, int(nodesOffset)+encoder.NodeSize+encoder.NodeOffsetData)
 	extendedOffset := readUint32(buf, encoder.HeaderOffsetExtendedData) + (rootData & encoder.NodeDataStringIndexMask)
-	if int(extendedOffset)+76 > len(buf) {
+	if int(extendedOffset)+80 > len(buf) {
 		t.Fatalf("invalid extended offset %d (nodes=%d rootData=%#x extendedData=%d len=%d)", extendedOffset, nodesOffset, rootData, readUint32(buf, encoder.HeaderOffsetExtendedData), len(buf))
 	}
 	contentMapperIndex := readUint32(buf, int(extendedOffset)+64)

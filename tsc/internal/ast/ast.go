@@ -2419,7 +2419,7 @@ type SourceFile struct {
 	TypeReferenceDirectives     []*FileReference
 	LibReferenceDirectives      []*FileReference
 	CheckJsDirective            *CheckJsDirective
-	SourceDialect               core.SourceDialect // From the sourceDialect magic comment, or SourceDialectNone
+	SourceDialect               core.SourceDialect // From the sourceDialect magic comment, else ParseOptions().SourceDialect
 	NodeCount                   int
 	TextCount                   int
 	CommonJSModuleIndicator     *Node

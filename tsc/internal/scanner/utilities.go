@@ -15,8 +15,16 @@ func tokenIsIdentifierOrKeyword(token ast.Kind) bool {
 	return token >= ast.KindIdentifier
 }
 
+// IdentifierToKeywordKind returns the kind of the English keyword that the identifier spells, or
+// KindUnknown. Use IdentifierToKeywordKindInDialect for an identifier from a source file.
 func IdentifierToKeywordKind(node *ast.Identifier) ast.Kind {
 	return lookupKeyword(node.Text)
+}
+
+// IdentifierToKeywordKindInDialect returns the kind of the keyword that the identifier spells in the given
+// dialect, or KindUnknown.
+func IdentifierToKeywordKindInDialect(node *ast.Identifier, dialect core.SourceDialect) ast.Kind {
+	return lookupKeywordInDialect(dialect, node.Text)
 }
 
 func GetSourceTextOfNodeFromSourceFile(sourceFile *ast.SourceFile, node *ast.Node, includeTrivia bool) string {

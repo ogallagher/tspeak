@@ -68,7 +68,7 @@ const (
 )
 
 const (
-	ProtocolVersion uint8 = 9
+	ProtocolVersion uint8 = 10
 )
 
 // Source File Binary Format
@@ -164,6 +164,7 @@ const (
 // | 64-68       | uint32 | Index of `contentMapper`, or noStructuredData                   |
 // | 68-72       | uint32 | Index of `virtualFileName`, or noStructuredData                 |
 // | 72-76       | uint32 | Byte offset of `diagnosticDirectives` in structured data       |
+// | 76-80       | uint32 | Value of `sourceDialect`                                       |
 //
 // Structured data (variable)
 // --------------------------
@@ -315,15 +316,17 @@ func SourceFileHash(sourceFile *ast.SourceFile) string {
 	return fmt.Sprintf("%016x%016x", h.Hi, h.Lo)
 }
 
-// encodeParseOptions encodes the per-file ExternalModuleIndicatorOptions as a uint32 bitmask.
-func encodeParseOptions(opts ast.ExternalModuleIndicatorOptions) uint32 {
+// EncodeParseOptions encodes the per-file ExternalModuleIndicatorOptions as the low two bits of a uint32,
+// and the default SourceDialect in the bits above them.
+func EncodeParseOptions(opts ast.SourceFileParseOptions) uint32 {
 	var bits uint32
-	if opts.JSX {
+	if opts.ExternalModuleIndicatorOptions.JSX {
 		bits |= 1
 	}
-	if opts.Force {
+	if opts.ExternalModuleIndicatorOptions.Force {
 		bits |= 2
 	}
+	bits |= uint32(opts.SourceDialect) << 2
 	return bits
 }
 
@@ -614,7 +617,7 @@ func encodeTree(rootNode *ast.Node, sourceFile *ast.SourceFile) ([]byte, *NodeIn
 	var parseOpts uint32
 	if rootNode.Kind == ast.KindSourceFile {
 		hash = sourceFile.Hash
-		parseOpts = encodeParseOptions(sourceFile.ParseOptions().ExternalModuleIndicatorOptions)
+		parseOpts = EncodeParseOptions(sourceFile.ParseOptions())
 
 		// Encode imports, moduleAugmentations, and ambientModuleNames into structured data,
 		// and patch the placeholder offsets in the SourceFile extended data.
@@ -729,7 +732,7 @@ func recordExtendedData_SourceFile(node *ast.Node, strs *stringTable, positionMa
 	diagnosticDirectivesOffset := encodeDiagnosticDirectives(sf.DiagnosticDirectives(), positionMap, ast.ComputePositionMap(sf.OriginalText()), structuredData)
 	// imports, moduleAugmentations, ambientModuleNames offsets are placeholders;
 	// they will be patched after the tree walk when node indices are known.
-	*extendedData = appendUint32s(*extendedData, textIndex, fileNameIndex, pathIndex, uint32(sf.LanguageVariant), uint32(sf.ScriptKind), referencedFilesOffset, typeRefDirectivesOffset, libRefDirectivesOffset, noStructuredData, noStructuredData, noStructuredData, 0, originalTextIndex, spanMapOffset, supplementalFileNamesOffset, canonicalFileNameIndex, contentMapperIndex, virtualFileNameIndex, diagnosticDirectivesOffset)
+	*extendedData = appendUint32s(*extendedData, textIndex, fileNameIndex, pathIndex, uint32(sf.LanguageVariant), uint32(sf.ScriptKind), referencedFilesOffset, typeRefDirectivesOffset, libRefDirectivesOffset, noStructuredData, noStructuredData, noStructuredData, 0, originalTextIndex, spanMapOffset, supplementalFileNamesOffset, canonicalFileNameIndex, contentMapperIndex, virtualFileNameIndex, diagnosticDirectivesOffset, uint32(sf.SourceDialect))
 }
 
 func recordExtendedData_TemplateHead(node *ast.Node, strs *stringTable, positionMap *ast.PositionMap, extendedData *[]byte, structuredData *[]byte) {

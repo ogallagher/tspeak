@@ -602,6 +602,9 @@ export class NodeObject {
     get scriptKind(): any {
         return this._data?.scriptKind;
     }
+    get sourceDialect(): any {
+        return this._data?.sourceDialect;
+    }
     get spanMap(): any {
         return this._data?.spanMap;
     }

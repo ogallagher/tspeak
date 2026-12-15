@@ -2359,13 +2359,7 @@ func (s *Session) registerSourceFileLease(lease *project.SourceFileLease) Source
 
 func newSourceFileDescriptor(sourceFile *ast.SourceFile) SourceFileDescriptor {
 	parseOptions := sourceFile.ParseOptions()
-	var parseOptionsKey uint32
-	if parseOptions.ExternalModuleIndicatorOptions.JSX {
-		parseOptionsKey |= 1
-	}
-	if parseOptions.ExternalModuleIndicatorOptions.Force {
-		parseOptionsKey |= 2
-	}
+	parseOptionsKey := encoder.EncodeParseOptions(parseOptions)
 	return SourceFileDescriptor{
 		FileName:        parseOptions.FileName,
 		Path:            parseOptions.PathKey,

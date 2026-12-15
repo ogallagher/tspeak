@@ -1,0 +1,40 @@
+eng.ts(2,7): error TS1214: Identifier expected. 'implements' is a reserved word in strict mode. Modules are automatically in strict mode.
+eng.ts(3,7): error TS1214: Identifier expected. 'package' is a reserved word in strict mode. Modules are automatically in strict mode.
+spa.ts(3,7): error TS1214: Identifier expected. 'implementa' is a reserved word in strict mode. Modules are automatically in strict mode.
+spa.ts(4,7): error TS1214: Identifier expected. 'paquete' is a reserved word in strict mode. Modules are automatically in strict mode.
+spaEspera.ts(3,7): error TS1262: Identifier expected. 'espera' is a reserved word at the top-level of a module.
+
+
+==== spa.ts (2 errors) ====
+    //# sourceDialect=ts-spa
+    exporta {};
+    const implementa = 1;
+          ~~~~~~~~~~
+!!! error TS1214: Identifier expected. 'implementa' is a reserved word in strict mode. Modules are automatically in strict mode.
+    const paquete = 2;
+          ~~~~~~~
+!!! error TS1214: Identifier expected. 'paquete' is a reserved word in strict mode. Modules are automatically in strict mode.
+    const implements = 3;
+    const package = 4;
+    
+==== spaAwait.ts (0 errors) ====
+    //# sourceDialect=ts-spa
+    exporta {};
+    const await = 1;
+    
+==== spaEspera.ts (1 errors) ====
+    //# sourceDialect=ts-spa
+    exporta {};
+    const espera = 1;
+          ~~~~~~
+!!! error TS1262: Identifier expected. 'espera' is a reserved word at the top-level of a module.
+    
+==== eng.ts (2 errors) ====
+    export {};
+    const implements = 1;
+          ~~~~~~~~~~
+!!! error TS1214: Identifier expected. 'implements' is a reserved word in strict mode. Modules are automatically in strict mode.
+    const package = 2;
+          ~~~~~~~
+!!! error TS1214: Identifier expected. 'package' is a reserved word in strict mode. Modules are automatically in strict mode.
+    

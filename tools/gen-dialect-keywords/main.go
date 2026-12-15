@@ -1,10 +1,12 @@
 // Command gen-dialect-keywords reads the keyword and pseudokeyword tables of a v8-speak checkout and writes
 // the scanner's dialect keyword tables, dialectkeywords_generated.go, into the scanner package directory.
+// With -ts-out, it also writes the JS API scanner's dialect keyword table, dialectKeywords.generated.ts,
+// into that directory.
 //
-// Usage: gen-dialect-keywords [-check] [-v8-speak-version <version>] -v8-speak <path> <scanner dir>
+// Usage: gen-dialect-keywords [-check] [-v8-speak-version <version>] [-ts-out <dir>] -v8-speak <path> <scanner dir>
 //
-// The generated file's header records the v8-speak version, which defaults to `git describe` of the
-// checkout, such as 0.1.0 at that tag. With -check, it writes nothing and fails if the committed file differs
+// The generated files' headers record the v8-speak version, which defaults to `git describe` of the
+// checkout, such as 0.1.0 at that tag. With -check, it writes nothing and fails if a committed file differs
 // from what it would write, apart from that version.
 package main
 
@@ -27,7 +29,10 @@ import (
 	"unicode/utf8"
 )
 
-const outputFileName = "dialectkeywords_generated.go"
+const (
+	outputFileName   = "dialectkeywords_generated.go"
+	tsOutputFileName = "dialectKeywords.generated.ts"
+)
 
 // headerPrefix starts the generated file, and is followed by the v8-speak version and headerSuffix.
 const (
@@ -43,12 +48,13 @@ const englishSuffix = "eng"
 type dialect struct {
 	suffix   string // v8-speak file suffix, as in keywords-spa.txt
 	constant string // core.SourceDialect constant
+	tsMember string // SourceDialect enum member of the JS API
 }
 
 // dialects lists the dialects to generate. v8-speak can have tables for a dialect that it doesn't support yet;
 // add one here when core.SourceDialect has it.
 var dialects = []dialect{
-	{suffix: "spa", constant: "SourceDialectSpa"},
+	{suffix: "spa", constant: "SourceDialectSpa", tsMember: "Spa"},
 }
 
 // v8TokenKinds maps v8-speak's Token::X names to ast.Kind names. Token::FUTURE_STRICT_RESERVED_WORD
@@ -151,8 +157,9 @@ func run(args []string) int {
 	check := flags.Bool("check", false, "write nothing, and fail if the committed tables are out of date")
 	v8Speak := flags.String("v8-speak", os.Getenv("V8_SPEAK"), "path to a v8-speak checkout (default $V8_SPEAK)")
 	version := flags.String("v8-speak-version", "", "v8-speak version to record in the generated file (default `git describe` of the checkout)")
+	tsOut := flags.String("ts-out", "", "also write the JS API scanner's table, "+tsOutputFileName+", into this directory")
 	flags.Usage = func() {
-		fmt.Fprintln(flags.Output(), "Usage: gen-dialect-keywords [-check] [-v8-speak-version <version>] -v8-speak <path> <scanner dir>")
+		fmt.Fprintln(flags.Output(), "Usage: gen-dialect-keywords [-check] [-v8-speak-version <version>] [-ts-out <dir>] -v8-speak <path> <scanner dir>")
 		flags.PrintDefaults()
 	}
 	if err := flags.Parse(args); err != nil {
@@ -174,42 +181,73 @@ func run(args []string) int {
 		return 2
 	}
 	scannerPath := filepath.Join(scannerDir, "scanner.go")
-	outputPath := filepath.Join(scannerDir, outputFileName)
-	if *check {
-		committed, err := os.ReadFile(outputPath)
-		if err != nil {
-			fmt.Fprintln(os.Stderr, "gen-dialect-keywords:", err)
-			return 1
-		}
-		committed = bytes.ReplaceAll(committed, []byte("\r\n"), []byte("\n"))
-		// Compare the tables, not the versions: a v8-speak commit that leaves the tables alone does not make
-		// the committed file out of date.
-		committedVersion, hasVersion := readVersion(committed)
-		compareVersion := committedVersion
-		if !hasVersion {
-			committedVersion, compareVersion = "an unknown version", *version
-		}
-		output, err := generate(*v8Speak, compareVersion, scannerPath)
-		if err != nil {
-			fmt.Fprintln(os.Stderr, "gen-dialect-keywords:", err)
-			return 1
-		}
-		if !bytes.Equal(committed, output) {
-			fmt.Fprintf(os.Stderr, "gen-dialect-keywords: %s, generated from v8-speak %s, does not match the tables of v8-speak %s in %s; run `npx hereby generate:dialect-keywords`\n", outputPath, committedVersion, *version, *v8Speak)
-			return 1
-		}
-		return 0
+	outputs := []output{{filepath.Join(scannerDir, outputFileName), render}}
+	if *tsOut != "" {
+		outputs = append(outputs, output{filepath.Join(*tsOut, tsOutputFileName), renderTS})
 	}
-	output, err := generate(*v8Speak, *version, scannerPath)
+	tables, err := readTables(*v8Speak, scannerPath)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "gen-dialect-keywords:", err)
 		return 1
 	}
-	if err := os.WriteFile(outputPath, output, 0o644); err != nil {
-		fmt.Fprintln(os.Stderr, "gen-dialect-keywords:", err)
-		return 1
+	if *check {
+		ok := true
+		for _, o := range outputs {
+			if !o.check(tables, *version, *v8Speak) {
+				ok = false
+			}
+		}
+		if !ok {
+			return 1
+		}
+		return 0
+	}
+	for _, o := range outputs {
+		content, err := o.render(*version, tables)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "gen-dialect-keywords:", err)
+			return 1
+		}
+		if err := os.WriteFile(o.path, content, 0o644); err != nil {
+			fmt.Fprintln(os.Stderr, "gen-dialect-keywords:", err)
+			return 1
+		}
 	}
 	return 0
+}
+
+// output is a generated file and the function that renders it.
+type output struct {
+	path   string
+	render func(version string, tables []dialectTables) ([]byte, error)
+}
+
+// check reports whether the committed file at o.path has the tables that it would render, and prints why
+// not otherwise.
+func (o output) check(tables []dialectTables, version string, v8Speak string) bool {
+	committed, err := os.ReadFile(o.path)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "gen-dialect-keywords:", err)
+		return false
+	}
+	committed = bytes.ReplaceAll(committed, []byte("\r\n"), []byte("\n"))
+	// Compare the tables, not the versions: a v8-speak commit that leaves the tables alone does not make
+	// the committed file out of date.
+	committedVersion, hasVersion := readVersion(committed)
+	compareVersion := committedVersion
+	if !hasVersion {
+		committedVersion, compareVersion = "an unknown version", version
+	}
+	rendered, err := o.render(compareVersion, tables)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "gen-dialect-keywords:", err)
+		return false
+	}
+	if !bytes.Equal(committed, rendered) {
+		fmt.Fprintf(os.Stderr, "gen-dialect-keywords: %s, generated from v8-speak %s, does not match the tables of v8-speak %s in %s; run `npx hereby generate:dialect-keywords`\n", o.path, committedVersion, version, v8Speak)
+		return false
+	}
+	return true
 }
 
 // describeVersion returns `git describe` of the v8-speak checkout: its release tag, such as 0.1.0, or the
@@ -295,6 +333,15 @@ type wordName struct{ word, name string }
 // generate reads and checks the v8-speak tables, and returns the formatted Go source of the dialect tables,
 // with version in its header.
 func generate(v8Speak string, version string, scannerPath string) ([]byte, error) {
+	tables, err := readTables(v8Speak, scannerPath)
+	if err != nil {
+		return nil, err
+	}
+	return render(version, tables)
+}
+
+// readTables reads and checks the v8-speak tables of each dialect in dialects.
+func readTables(v8Speak string, scannerPath string) ([]dialectTables, error) {
 	englishKinds, err := readTextToKeyword(scannerPath)
 	if err != nil {
 		return nil, err
@@ -357,7 +404,7 @@ func generate(v8Speak string, version string, scannerPath string) ([]byte, error
 		}
 		tables = append(tables, t)
 	}
-	return render(version, tables)
+	return tables, nil
 }
 
 // readEntries reads the `word, <prefix>::Name` lines of a v8-speak table, skipping a gperf header that ends
@@ -621,7 +668,10 @@ func readTextToKeyword(scannerPath string) (map[string]string, error) {
 
 func render(version string, tables []dialectTables) ([]byte, error) {
 	var b strings.Builder
-	b.WriteString(headerPrefix + version + headerSuffix + "\n\n")
+	b.WriteString(headerPrefix)
+	b.WriteString(version)
+	b.WriteString(headerSuffix)
+	b.WriteString("\n\n")
 	b.WriteString("package scanner\n\n")
 	b.WriteString("import (\n\t\"github.com/microsoft/TypeScript/tsc/internal/ast\"\n\t\"github.com/microsoft/TypeScript/tsc/internal/core\"\n)\n\n")
 
@@ -663,4 +713,59 @@ func render(version string, tables []dialectTables) ([]byte, error) {
 	b.WriteString("}\n")
 
 	return format.Source([]byte(b.String()))
+}
+
+// renderTS returns the TypeScript source of the JS API scanner's dialect keyword table. Its keys are
+// unquoted, as dprint's quoteProps "consistent" wants, since every dialect word is an identifier.
+func renderTS(version string, tables []dialectTables) ([]byte, error) {
+	var b strings.Builder
+	b.WriteString(headerPrefix)
+	b.WriteString(version)
+	b.WriteString(headerSuffix)
+	b.WriteString("\n\n")
+	b.WriteString("import { SourceDialect } from \"../../enums/sourceDialect.js\";\n")
+	b.WriteString("import { SyntaxKind } from \"../../enums/syntaxKind.js\";\n")
+	b.WriteString("import type { KeywordSyntaxKind } from \"./ast.ts\";\n\n")
+	b.WriteString("/**\n")
+	b.WriteString(" * Maps each non-English dialect's spellings of keywords, and of the pseudokeywords that are keywords in\n")
+	b.WriteString(" * textToKeywordObj, to their kinds. Look words up in a Map built from it, not in the objects themselves,\n")
+	b.WriteString(" * which inherit properties such as `toString`.\n")
+	b.WriteString(" */\n")
+	b.WriteString("export const dialectTextToKeywordObj: Partial<Record<SourceDialect, Readonly<Record<string, KeywordSyntaxKind>>>> = {\n")
+	for _, t := range tables {
+		if t.dialect.tsMember == "" {
+			return nil, fmt.Errorf("dialect %s has no JS API SourceDialect member", t.dialect.suffix)
+		}
+		fmt.Fprintf(&b, "    [SourceDialect.%s]: {\n", t.dialect.tsMember)
+		for _, k := range t.keywords {
+			if k.word == "__proto__" {
+				return nil, fmt.Errorf("%s keyword %q would set the prototype of an object literal", t.dialect.suffix, k.word)
+			}
+			kind, ok := strings.CutPrefix(k.kind, "Kind")
+			if !ok {
+				return nil, fmt.Errorf("unexpected ast.Kind name %q", k.kind)
+			}
+			key := k.word
+			if objectPrototypeNames[key] {
+				// A property with the name of an Object.prototype member, such as `constructor`, does not
+				// check against Record<string, KeywordSyntaxKind>; scanner.ts's textToKeywordObj does the same.
+				key = "[\"\" + " + strconv.Quote(key) + "]"
+			}
+			fmt.Fprintf(&b, "        %s: SyntaxKind.%s,\n", key, kind)
+		}
+		b.WriteString("    },\n")
+	}
+	b.WriteString("};\n")
+	return []byte(b.String()), nil
+}
+
+// objectPrototypeNames are the names of Object.prototype members, which renderTS writes as computed keys.
+var objectPrototypeNames = map[string]bool{
+	"constructor":          true,
+	"hasOwnProperty":       true,
+	"isPrototypeOf":        true,
+	"propertyIsEnumerable": true,
+	"toLocaleString":       true,
+	"toString":             true,
+	"valueOf":              true,
 }

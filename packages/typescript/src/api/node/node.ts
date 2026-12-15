@@ -69,6 +69,7 @@ const sourceFileExtendedDataOffsets = {
     ContentMapper: 64,
     VirtualFileName: 68,
     DiagnosticDirectives: 72,
+    SourceDialect: 76,
 } as const;
 
 for (const [index, offset] of Object.values(sourceFileExtendedDataOffsets).entries()) {
@@ -277,6 +278,10 @@ export class RemoteSourceFile extends RemoteNode implements SourceFileInfo {
 
     get scriptKind(): number {
         return this.view.getUint32(this.extendedDataOffset + sourceFileExtendedDataOffsets.ScriptKind, /*littleEndian*/ true);
+    }
+
+    get sourceDialect(): number {
+        return this.view.getUint32(this.extendedDataOffset + sourceFileExtendedDataOffsets.SourceDialect, /*littleEndian*/ true);
     }
 
     get referencedFiles(): readonly FileReference[] {

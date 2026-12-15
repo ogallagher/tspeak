@@ -62,22 +62,26 @@ func TestDecodeSourceFile_Metadata(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
-		name       string
-		fileName   tspath.RootedFilePath
-		scriptKind core.ScriptKind
-		code       string
+		name           string
+		fileName       tspath.RootedFilePath
+		scriptKind     core.ScriptKind
+		code           string
+		defaultDialect core.SourceDialect
 	}{
-		{"JSON", tspath.RootedFilePathFromNormalized("/test.json"), core.ScriptKindJSON, `{"x": 1}`},
-		{"JSX", tspath.RootedFilePathFromNormalized("/test.jsx"), core.ScriptKindJSX, `const x = <div />;`},
-		{"declaration", tspath.RootedFilePathFromNormalized("/test.d.ts"), core.ScriptKindTS, `declare const x: number;`},
+		{"JSON", tspath.RootedFilePathFromNormalized("/test.json"), core.ScriptKindJSON, `{"x": 1}`, core.SourceDialectNone},
+		{"JSX", tspath.RootedFilePathFromNormalized("/test.jsx"), core.ScriptKindJSX, `const x = <div />;`, core.SourceDialectNone},
+		{"declaration", tspath.RootedFilePathFromNormalized("/test.d.ts"), core.ScriptKindTS, `declare const x: number;`, core.SourceDialectNone},
+		{"dialect comment", tspath.RootedFilePathFromNormalized("/test.ts"), core.ScriptKindTS, "//# sourceDialect=ts-spa\nfunción f() {}", core.SourceDialectNone},
+		{"default dialect", tspath.RootedFilePathFromNormalized("/test.ts"), core.ScriptKindTS, "función f() {}", core.SourceDialectSpa},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			sourceFile := parser.ParseSourceFile(ast.SourceFileParseOptions{
-				FileName: tt.fileName,
-				PathKey:  tspath.CaseSensitive.PathKey(tt.fileName.AsPath()),
+				FileName:      tt.fileName,
+				PathKey:       tspath.CaseSensitive.PathKey(tt.fileName.AsPath()),
+				SourceDialect: tt.defaultDialect,
 			}, tt.code, tt.scriptKind)
 			buf, _, err := encoder.EncodeSourceFile(sourceFile)
 			assert.NilError(t, err)
@@ -87,6 +91,8 @@ func TestDecodeSourceFile_Metadata(t *testing.T) {
 			assert.Equal(t, decoded.ScriptKind, sourceFile.ScriptKind)
 			assert.Equal(t, decoded.LanguageVariant, sourceFile.LanguageVariant)
 			assert.Equal(t, decoded.IsDeclarationFile, sourceFile.IsDeclarationFile)
+			assert.Equal(t, decoded.SourceDialect, sourceFile.SourceDialect)
+			assert.Equal(t, decoded.ParseOptions().SourceDialect, tt.defaultDialect)
 		})
 	}
 }

@@ -2,13 +2,13 @@
 
 === tsFile.ts ===
 //# sourceDialect=ts-spa
-export const tsFile = 1;
->tsFile : Symbol(tsFile, Decl(tsFile.ts, 1, 12))
+exporta const tsFile = 1;
+>tsFile : Symbol(tsFile, Decl(tsFile.ts, 1, 13))
 
 === tsFileJsDialect.ts ===
 //# sourceDialect=js-spa
-export const tsFileJsDialect = 1;
->tsFileJsDialect : Symbol(tsFileJsDialect, Decl(tsFileJsDialect.ts, 1, 12))
+exporta const tsFileJsDialect = 1;
+>tsFileJsDialect : Symbol(tsFileJsDialect, Decl(tsFileJsDialect.ts, 1, 13))
 
 === tsxFile.tsx ===
 //@ sourceDialect = ts-eng 
@@ -17,23 +17,23 @@ export const tsxFile = 1;
 
 === mtsFile.mts ===
 //# sourceDialect=ts-spa
-export const mtsFile = 1;
->mtsFile : Symbol(mtsFile, Decl(mtsFile.mts, 1, 12))
+exporta const mtsFile = 1;
+>mtsFile : Symbol(mtsFile, Decl(mtsFile.mts, 1, 13))
 
 === ctsFile.cts ===
 //# sourceDialect=ts-spa
-export const ctsFile = 1;
->ctsFile : Symbol(ctsFile, Decl(ctsFile.cts, 1, 12))
+exporta const ctsFile = 1;
+>ctsFile : Symbol(ctsFile, Decl(ctsFile.cts, 1, 13))
 
 === declFile.d.ts ===
 //# sourceDialect=ts-spa
-export declare const declFile: number;
->declFile : Symbol(declFile, Decl(declFile.d.ts, 1, 20))
+exporta declare const declFile: number;
+>declFile : Symbol(declFile, Decl(declFile.d.ts, 1, 21))
 
 === jsFile.js ===
 //# sourceDialect=js-spa
-export const jsFile = 1;
->jsFile : Symbol(jsFile, Decl(jsFile.js, 1, 12))
+exporta const jsFile = 1;
+>jsFile : Symbol(jsFile, Decl(jsFile.js, 1, 13))
 
 === mjsFile.mjs ===
 //# sourceDialect=js-eng
@@ -51,6 +51,6 @@ module.exports.cjsFile = 1;
 
 === jsxFile.jsx ===
 //# sourceDialect=js-spa
-export const jsxFile = 1;
->jsxFile : Symbol(jsxFile, Decl(jsxFile.jsx, 1, 12))
+exporta const jsxFile = 1;
+>jsxFile : Symbol(jsxFile, Decl(jsxFile.jsx, 1, 13))
 

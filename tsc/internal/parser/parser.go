@@ -139,7 +139,7 @@ func ParseSourceFile(opts ast.SourceFileParseOptions, sourceText string, scriptK
 	defer putParser(p)
 	p.initializeState(opts, sourceText, scriptKind)
 	// The dialect decides which words are keywords, so read it before the first token.
-	p.scanner.ScanSourceDialect(core.GetSourceDialectFamily(scriptKind))
+	p.scanner.ScanSourceDialect(core.GetSourceDialectFamily(scriptKind), opts.SourceDialect)
 	p.nextToken()
 	if p.scriptKind == core.ScriptKindJSON {
 		return p.parseJSONText()

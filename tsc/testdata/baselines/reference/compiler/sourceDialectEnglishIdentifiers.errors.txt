@@ -1,0 +1,25 @@
+identifiers.js(4,13): error TS7006: Parameter 'delete' implicitly has an 'any' type.
+
+
+==== identifiers.ts (0 errors) ====
+    //# sourceDialect=ts-spa
+    const function = 1;
+    const return = function + 1;
+    sea class = { if: return, else: 2 };
+    función new(this_: number, delete: number): number {
+        devuelve this_ + delete;
+    }
+    const implements = new(class.if, class.else);
+    exporta { function, implements };
+    
+==== identifiers.js (1 errors) ====
+    //# sourceDialect=js-spa
+    const function = 1;
+    sea class = { if: function, else: 2 };
+    función new(delete) {
+                ~~~~~~
+!!! error TS7006: Parameter 'delete' implicitly has an 'any' type.
+        devuelve delete + class.if;
+    }
+    exporta { new };
+    

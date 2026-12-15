@@ -1,0 +1,57 @@
+//// [tests/cases/compiler/sourceDialectJSDoc.ts] ////
+
+=== jsdoc.js ===
+//# sourceDialect=js-spa
+/**
+ * @param {(n: number) => vacío} retorno
+ * @param {string | nulo} texto
+ * @returns {cierto}
+ */
+función llama(retorno, texto) {
+>llama : Symbol(llama, Decl(jsdoc.js, 0, 0))
+>retorno : Symbol(retorno, Decl(jsdoc.js, 6, 14))
+>texto : Symbol(texto, Decl(jsdoc.js, 6, 22))
+
+    retorno(texto === nulo ? 0 : texto.length);
+>retorno : Symbol(retorno, Decl(jsdoc.js, 6, 14))
+>texto : Symbol(texto, Decl(jsdoc.js, 6, 22))
+>texto.length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+>texto : Symbol(texto, Decl(jsdoc.js, 6, 22))
+>length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+
+    devuelve cierto;
+}
+
+// English keywords are identifiers in JSDoc types too.
+/** @type {void} */
+const englishKeyword = undefined;
+>englishKeyword : Symbol(englishKeyword, Decl(jsdoc.js, 13, 5))
+>undefined : Symbol(undefined)
+
+// The closure-style function type is not supported in either dialect. The checker also maps the English
+// name `function` in a JSDoc type to Function by its text, which `función` does not match.
+/** @type {función(number): vacío} */
+const closure = (n) => {};
+>closure : Symbol(closure, Decl(jsdoc.js, 18, 5))
+>n : Symbol(n, Decl(jsdoc.js, 18, 17))
+
+=== jsdocEng.js ===
+/** @type {function(number): void} */
+const closureEng = (n) => {};
+>closureEng : Symbol(closureEng, Decl(jsdocEng.js, 1, 5))
+>n : Symbol(n, Decl(jsdocEng.js, 1, 20))
+
+=== jsdoc.ts ===
+//# sourceDialect=ts-spa
+/**
+ * @deprecated
+ * @param {(n: number) => vacío} retorno
+ */
+exporta función vieja(retorno: (n: number) => vacío) {}
+>vieja : Symbol(vieja, Decl(jsdoc.ts, 0, 0))
+>retorno : Symbol(retorno, Decl(jsdoc.ts, 5, 22))
+>n : Symbol(n, Decl(jsdoc.ts, 5, 32))
+
+vieja(() => {});
+>vieja : Symbol(vieja, Decl(jsdoc.ts, 0, 0))
+

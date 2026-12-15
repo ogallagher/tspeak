@@ -314,6 +314,7 @@ func (d *astDecoder) decodeExtendedData_SourceFile(data uint32, childIndices []i
 	pathIdx := readLE32(d.raw, extOff+8)
 	languageVariant := core.LanguageVariant(readLE32(d.raw, extOff+12))
 	scriptKind := core.ScriptKind(readLE32(d.raw, extOff+16))
+	sourceDialect := core.SourceDialect(readLE32(d.raw, extOff+76))
 	text, err := d.getString(textIdx)
 	if err != nil {
 		return nil, err
@@ -344,6 +345,7 @@ func (d *astDecoder) decodeExtendedData_SourceFile(data uint32, childIndices []i
 			JSX:   parseOpts&1 != 0,
 			Force: parseOpts&2 != 0,
 		},
+		SourceDialect: core.SourceDialect(parseOpts >> 2),
 	}
 
 	// Collect children: first is statements NodeList, second is EndOfFile.
@@ -363,6 +365,7 @@ func (d *astDecoder) decodeExtendedData_SourceFile(data uint32, childIndices []i
 	sourceFile := node.AsSourceFile()
 	sourceFile.LanguageVariant = languageVariant
 	sourceFile.ScriptKind = scriptKind
+	sourceFile.SourceDialect = sourceDialect
 	return node, nil
 }
 

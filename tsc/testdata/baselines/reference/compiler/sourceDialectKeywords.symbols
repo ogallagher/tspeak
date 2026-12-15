@@ -1,0 +1,213 @@
+//// [tests/cases/compiler/sourceDialectKeywords.ts] ////
+
+=== otro.ts ===
+export const otro = 1;
+>otro : Symbol(otro, Decl(otro.ts, 0, 12))
+
+=== keywords.ts ===
+//# sourceDialect=ts-spa
+importa { otro } desde "./otro";
+>otro : Symbol(otro, Decl(keywords.ts, 1, 9))
+
+exporta interfaz Forma {
+>Forma : Symbol(Forma, Decl(keywords.ts, 1, 32))
+
+    readonly nombre: string;
+>nombre : Symbol(Forma.nombre, Decl(keywords.ts, 3, 24))
+
+    area(): number;
+>area : Symbol(Forma.area, Decl(keywords.ts, 4, 28))
+}
+
+type Claves = keyof Forma;
+>Claves : Symbol(Claves, Decl(keywords.ts, 6, 1))
+>Forma : Symbol(Forma, Decl(keywords.ts, 1, 32))
+
+declare const desconocido: unknown;
+>desconocido : Symbol(desconocido, Decl(keywords.ts, 9, 13))
+
+clase Base {
+>Base : Symbol(Base, Decl(keywords.ts, 9, 35))
+
+    protegido constructor(público nombre: string) {}
+>nombre : Symbol(Base.nombre, Decl(keywords.ts, 12, 26))
+}
+
+exporta clase Cuadrado extiende Base implementa Forma {
+>Cuadrado : Symbol(Cuadrado, Decl(keywords.ts, 13, 1))
+>Base : Symbol(Base, Decl(keywords.ts, 9, 35))
+>Forma : Symbol(Forma, Decl(keywords.ts, 1, 32))
+
+    privado estático cuenta = 0;
+>cuenta : Symbol(Cuadrado.cuenta, Decl(keywords.ts, 15, 55))
+
+    constructor(privado lado: number) {
+>lado : Symbol(Cuadrado.lado, Decl(keywords.ts, 17, 16))
+
+        super("cuadrado");
+>super : Symbol(Base, Decl(keywords.ts, 9, 35))
+
+        Cuadrado.cuenta++;
+>Cuadrado.cuenta : Symbol(Cuadrado.cuenta, Decl(keywords.ts, 15, 55))
+>Cuadrado : Symbol(Cuadrado, Decl(keywords.ts, 13, 1))
+>cuenta : Symbol(Cuadrado.cuenta, Decl(keywords.ts, 15, 55))
+    }
+    lee doble(): number {
+>doble : Symbol(Cuadrado.doble, Decl(keywords.ts, 20, 5), Decl(keywords.ts, 23, 5))
+
+        devuelve este.lado * 2;
+>este.lado : Symbol(Cuadrado.lado, Decl(keywords.ts, 17, 16))
+>este : Symbol(Cuadrado, Decl(keywords.ts, 13, 1))
+>lado : Symbol(Cuadrado.lado, Decl(keywords.ts, 17, 16))
+    }
+    pon doble(valor: number) {
+>doble : Symbol(Cuadrado.doble, Decl(keywords.ts, 20, 5), Decl(keywords.ts, 23, 5))
+>valor : Symbol(valor, Decl(keywords.ts, 24, 14))
+
+        este.lado = valor / 2;
+>este.lado : Symbol(Cuadrado.lado, Decl(keywords.ts, 17, 16))
+>este : Symbol(Cuadrado, Decl(keywords.ts, 13, 1))
+>lado : Symbol(Cuadrado.lado, Decl(keywords.ts, 17, 16))
+>valor : Symbol(valor, Decl(keywords.ts, 24, 14))
+    }
+    area(): number {
+>area : Symbol(Cuadrado.area, Decl(keywords.ts, 26, 5))
+
+        devuelve este.lado * este.lado;
+>este.lado : Symbol(Cuadrado.lado, Decl(keywords.ts, 17, 16))
+>este : Symbol(Cuadrado, Decl(keywords.ts, 13, 1))
+>lado : Symbol(Cuadrado.lado, Decl(keywords.ts, 17, 16))
+>este.lado : Symbol(Cuadrado.lado, Decl(keywords.ts, 17, 16))
+>este : Symbol(Cuadrado, Decl(keywords.ts, 13, 1))
+>lado : Symbol(Cuadrado.lado, Decl(keywords.ts, 17, 16))
+    }
+}
+
+type Resultado = number | nulo;
+>Resultado : Symbol(Resultado, Decl(keywords.ts, 30, 1))
+
+exporta función calcula(formas: Forma[]): Resultado {
+>calcula : Symbol(calcula, Decl(keywords.ts, 32, 31))
+>formas : Symbol(formas, Decl(keywords.ts, 34, 24))
+>Forma : Symbol(Forma, Decl(keywords.ts, 1, 32))
+>Resultado : Symbol(Resultado, Decl(keywords.ts, 30, 1))
+
+    sea total = otro;
+>total : Symbol(total, Decl(keywords.ts, 35, 7))
+>otro : Symbol(otro, Decl(keywords.ts, 1, 9))
+
+    por (const forma de formas) {
+>forma : Symbol(forma, Decl(keywords.ts, 36, 14))
+>formas : Symbol(formas, Decl(keywords.ts, 34, 24))
+
+        si (forma instanciade Cuadrado) {
+>forma : Symbol(forma, Decl(keywords.ts, 36, 14))
+>Cuadrado : Symbol(Cuadrado, Decl(keywords.ts, 13, 1))
+
+            continúa;
+        } sino {
+            total += forma.area();
+>total : Symbol(total, Decl(keywords.ts, 35, 7))
+>forma.area : Symbol(Forma.area, Decl(keywords.ts, 4, 28))
+>forma : Symbol(forma, Decl(keywords.ts, 36, 14))
+>area : Symbol(Forma.area, Decl(keywords.ts, 4, 28))
+        }
+    }
+    por (const clave en { a: 1 }) {
+>clave : Symbol(clave, Decl(keywords.ts, 43, 14))
+>a : Symbol(a, Decl(keywords.ts, 43, 25))
+
+        total += clave.length;
+>total : Symbol(total, Decl(keywords.ts, 35, 7))
+>clave.length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+>clave : Symbol(clave, Decl(keywords.ts, 43, 14))
+>length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+    }
+    mientras (cierto) {
+        sal;
+    }
+    haz {
+        total--;
+>total : Symbol(total, Decl(keywords.ts, 35, 7))
+
+    } mientras (falso);
+    cambio (tipode total) {
+>total : Symbol(total, Decl(keywords.ts, 35, 7))
+
+        caso "number":
+            sal;
+        defecto:
+            lanza nuevo Error("no es un número");
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+    }
+    prueba {
+        total++;
+>total : Symbol(total, Decl(keywords.ts, 35, 7))
+
+    } atrapa (e) {
+>e : Symbol(e, Decl(keywords.ts, 60, 14))
+
+        depurador;
+    } enfin {
+        total++;
+>total : Symbol(total, Decl(keywords.ts, 35, 7))
+    }
+    devuelve total === 0 ? nulo : total;
+>total : Symbol(total, Decl(keywords.ts, 35, 7))
+>total : Symbol(total, Decl(keywords.ts, 35, 7))
+}
+
+exporta asinc función* genera(): AsyncGenerator<number, vacío, unknown> {
+>genera : Symbol(genera, Decl(keywords.ts, 66, 1))
+>AsyncGenerator : Symbol(AsyncGenerator, Decl(lib.es2018.asyncgenerator.d.ts, --, --))
+
+    cede espera Promise.resolve(1);
+>Promise.resolve : Symbol(PromiseConstructor.resolve, Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+>resolve : Symbol(PromiseConstructor.resolve, Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --))
+}
+
+const objeto: { clave?: number, función: number, devuelve: number } = { clave: 1, función: 2, devuelve: 3 };
+>objeto : Symbol(objeto, Decl(keywords.ts, 72, 5))
+>clave : Symbol(clave, Decl(keywords.ts, 72, 15))
+>función : Symbol(función, Decl(keywords.ts, 72, 31))
+>devuelve : Symbol(devuelve, Decl(keywords.ts, 72, 48))
+>clave : Symbol(clave, Decl(keywords.ts, 72, 71))
+>función : Symbol(función, Decl(keywords.ts, 72, 81))
+>devuelve : Symbol(devuelve, Decl(keywords.ts, 72, 93))
+
+borra objeto.clave;
+>objeto.clave : Symbol(clave, Decl(keywords.ts, 72, 15))
+>objeto : Symbol(objeto, Decl(keywords.ts, 72, 5))
+>clave : Symbol(clave, Decl(keywords.ts, 72, 15))
+
+const hayClave = "clave" en objeto;
+>hayClave : Symbol(hayClave, Decl(keywords.ts, 74, 5))
+>objeto : Symbol(objeto, Decl(keywords.ts, 72, 5))
+
+const suma = objeto.función + objeto.devuelve;
+>suma : Symbol(suma, Decl(keywords.ts, 75, 5))
+>objeto.función : Symbol(función, Decl(keywords.ts, 72, 31))
+>objeto : Symbol(objeto, Decl(keywords.ts, 72, 5))
+>función : Symbol(función, Decl(keywords.ts, 72, 31))
+>objeto.devuelve : Symbol(devuelve, Decl(keywords.ts, 72, 48))
+>objeto : Symbol(objeto, Decl(keywords.ts, 72, 5))
+>devuelve : Symbol(devuelve, Decl(keywords.ts, 72, 48))
+
+const nada: vacío = vacío 0;
+>nada : Symbol(nada, Decl(keywords.ts, 76, 5))
+
+const afirmado = desconocido como string;
+>afirmado : Symbol(afirmado, Decl(keywords.ts, 77, 5))
+>desconocido : Symbol(desconocido, Decl(keywords.ts, 9, 13))
+
+enum Color { Rojo }
+>Color : Symbol(Color, Decl(keywords.ts, 77, 41))
+>Rojo : Symbol(Color.Rojo, Decl(keywords.ts, 78, 12))
+
+var variable = Color.Rojo;
+>variable : Symbol(variable, Decl(keywords.ts, 79, 3))
+>Color.Rojo : Symbol(Color.Rojo, Decl(keywords.ts, 78, 12))
+>Color : Symbol(Color, Decl(keywords.ts, 77, 41))
+>Rojo : Symbol(Color.Rojo, Decl(keywords.ts, 78, 12))
+

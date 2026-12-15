@@ -1,6 +1,9 @@
 import {
     createScanner,
     identifierToKeywordKind,
+    scanSourceDialect,
+    ScriptKind,
+    SourceDialect,
     SyntaxKind,
 } from "@typescript/typescript/ast";
 import { createIdentifier } from "@typescript/typescript/ast/factory";
@@ -74,4 +77,66 @@ test("scanJsDocToken respects a range ending in a hyphen", () => {
             [SyntaxKind.Identifier, "x-"],
         ]);
     });
+});
+
+test("the scanner follows its source dialect", () => {
+    const scan = (text: string, dialect: SourceDialect) => {
+        const scanner = createScanner(/*skipTrivia*/ true);
+        scanner.setSourceDialect(dialect);
+        scanner.setText(text);
+        const tokens: [SyntaxKind, string][] = [];
+        for (let kind = scanner.scan(); kind !== SyntaxKind.EndOfFile; kind = scanner.scan()) {
+            tokens.push([kind, scanner.getTokenValue()]);
+        }
+        return tokens;
+    };
+    assert.deepStrictEqual(scan("función vacío funci\\u00f3n function type interfaz toString constructor", SourceDialect.Spa), [
+        [SyntaxKind.FunctionKeyword, "función"],
+        [SyntaxKind.VoidKeyword, "vacío"],
+        [SyntaxKind.FunctionKeyword, "función"],
+        [SyntaxKind.Identifier, "function"],
+        // Keywords that the dialect does not spell keep their English spelling.
+        [SyntaxKind.TypeKeyword, "type"],
+        [SyntaxKind.InterfaceKeyword, "interfaz"],
+        [SyntaxKind.Identifier, "toString"],
+        [SyntaxKind.ConstructorKeyword, "constructor"],
+    ]);
+    // Keywords are not normalized: an NFD spelling is an identifier.
+    assert.deepStrictEqual(scan("funcio\u0301n", SourceDialect.Spa), [[SyntaxKind.Identifier, "funcio\u0301n"]]);
+    assert.deepStrictEqual(scan("function función", SourceDialect.Eng), [
+        [SyntaxKind.FunctionKeyword, "function"],
+        [SyntaxKind.Identifier, "función"],
+    ]);
+    assert.strictEqual(createScanner(/*skipTrivia*/ true).getSourceDialect(), SourceDialect.None);
+});
+
+test("identifierToKeywordKind follows a source dialect", () => {
+    assert.strictEqual(identifierToKeywordKind(createIdentifier("función"), SourceDialect.Spa), SyntaxKind.FunctionKeyword);
+    assert.strictEqual(identifierToKeywordKind(createIdentifier("readonly"), SourceDialect.Spa), SyntaxKind.ReadonlyKeyword);
+    assert.strictEqual(identifierToKeywordKind(createIdentifier("function"), SourceDialect.Spa), /*expected*/ undefined);
+    assert.strictEqual(identifierToKeywordKind(createIdentifier("función")), /*expected*/ undefined);
+});
+
+test("scanSourceDialect reads the sourceDialect magic comment", () => {
+    const cases: [string, ScriptKind, SourceDialect][] = [
+        ["const x = 1;", ScriptKind.TS, SourceDialect.None],
+        ["//# sourceDialect=ts-spa\nconst x = 1;", ScriptKind.TS, SourceDialect.Spa],
+        ["//@ sourceDialect = js-spa \t\n", ScriptKind.TS, SourceDialect.Spa],
+        ["//# sourceDialect=ts-eng\n", ScriptKind.TSX, SourceDialect.Eng],
+        ["#!/usr/bin/env node\n/* a */\n//# sourceDialect=js-spa\n", ScriptKind.JS, SourceDialect.Spa],
+        ["//# sourceDialect=ts-spa\n", ScriptKind.JS, SourceDialect.None],
+        ["//# sourceDialect=js-spa\n{}", ScriptKind.JSON, SourceDialect.None],
+        ["//# sourceDialect=ts-unknown\n//# sourceDialect=ts-spa\n", ScriptKind.TS, SourceDialect.Spa],
+        ["//# sourceDialect=ts-spa\n//# sourceDialect=ts-eng\n", ScriptKind.TS, SourceDialect.Spa],
+        ["//#  sourceDialect=ts-spa\n", ScriptKind.TS, SourceDialect.None],
+        ["//# sourceDialect ts-spa\n", ScriptKind.TS, SourceDialect.None],
+        ["const x = 1;\n//# sourceDialect=ts-spa\n", ScriptKind.TS, SourceDialect.None],
+    ];
+    for (const [text, scriptKind, expected] of cases) {
+        assert.strictEqual(scanSourceDialect(text, scriptKind), expected, text);
+    }
+    // A file without a sourceDialect comment gets the default.
+    assert.strictEqual(scanSourceDialect("función f() {}", ScriptKind.TS, SourceDialect.Spa), SourceDialect.Spa);
+    assert.strictEqual(scanSourceDialect("//# sourceDialect=ts-eng\n", ScriptKind.TS, SourceDialect.Spa), SourceDialect.Eng);
+    assert.strictEqual(scanSourceDialect("{}", ScriptKind.JSON, SourceDialect.Spa), SourceDialect.None);
 });

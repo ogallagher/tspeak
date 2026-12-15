@@ -905,6 +905,11 @@ func main() {
 			"TSX":     toInt32(core.ScriptKindTSX),
 			"JSON":    toInt32(core.ScriptKindJSON),
 		},
+		"SourceDialect": {
+			"None": toInt32(core.SourceDialectNone),
+			"Eng":  toInt32(core.SourceDialectEng),
+			"Spa":  toInt32(core.SourceDialectSpa),
+		},
 		"CaseSensitivity": {
 			"Insensitive": toInt32(tspath.CaseInsensitive),
 			"Sensitive":   toInt32(tspath.CaseSensitive),

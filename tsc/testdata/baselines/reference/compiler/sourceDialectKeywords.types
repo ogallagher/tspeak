@@ -1,0 +1,253 @@
+//// [tests/cases/compiler/sourceDialectKeywords.ts] ////
+
+=== otro.ts ===
+export const otro = 1;
+>otro : 1
+>1 : 1
+
+=== keywords.ts ===
+//# sourceDialect=ts-spa
+importa { otro } desde "./otro";
+>otro : 1
+
+exporta interfaz Forma {
+    readonly nombre: string;
+>nombre : string
+
+    area(): number;
+>area : () => number
+}
+
+type Claves = keyof Forma;
+>Claves : keyof Forma
+
+declare const desconocido: unknown;
+>desconocido : unknown
+
+clase Base {
+>Base : Base
+
+    protegido constructor(público nombre: string) {}
+>nombre : string
+}
+
+exporta clase Cuadrado extiende Base implementa Forma {
+>Cuadrado : Cuadrado
+>Base : Base
+
+    privado estático cuenta = 0;
+>cuenta : number
+>0 : 0
+
+    constructor(privado lado: number) {
+>lado : number
+
+        super("cuadrado");
+>super("cuadrado") : void
+>super : typeof Base
+>"cuadrado" : "cuadrado"
+
+        Cuadrado.cuenta++;
+>Cuadrado.cuenta++ : number
+>Cuadrado.cuenta : number
+>Cuadrado : typeof Cuadrado
+>cuenta : number
+    }
+    lee doble(): number {
+>doble : number
+
+        devuelve este.lado * 2;
+>este.lado * 2 : number
+>este.lado : number
+>este : this
+>lado : number
+>2 : 2
+    }
+    pon doble(valor: number) {
+>doble : number
+>valor : number
+
+        este.lado = valor / 2;
+>este.lado = valor / 2 : number
+>este.lado : number
+>este : this
+>lado : number
+>valor / 2 : number
+>valor : number
+>2 : 2
+    }
+    area(): number {
+>area : () => number
+
+        devuelve este.lado * este.lado;
+>este.lado * este.lado : number
+>este.lado : number
+>este : this
+>lado : number
+>este.lado : number
+>este : this
+>lado : number
+    }
+}
+
+type Resultado = number | nulo;
+>Resultado : Resultado
+
+exporta función calcula(formas: Forma[]): Resultado {
+>calcula : (formas: Forma[]) => Resultado
+>formas : Forma[]
+
+    sea total = otro;
+>total : number
+>otro : 1
+
+    por (const forma de formas) {
+>forma : Forma
+>formas : Forma[]
+
+        si (forma instanciade Cuadrado) {
+>forma instanciade Cuadrado : boolean
+>forma : Forma
+>Cuadrado : typeof Cuadrado
+
+            continúa;
+        } sino {
+            total += forma.area();
+>total += forma.area() : number
+>total : number
+>forma.area() : number
+>forma.area : () => number
+>forma : Forma
+>area : () => number
+        }
+    }
+    por (const clave en { a: 1 }) {
+>clave : string
+>{ a: 1 } : { a: number; }
+>a : number
+>1 : 1
+
+        total += clave.length;
+>total += clave.length : number
+>total : number
+>clave.length : number
+>clave : string
+>length : number
+    }
+    mientras (cierto) {
+>cierto : true
+
+        sal;
+    }
+    haz {
+        total--;
+>total-- : number
+>total : number
+
+    } mientras (falso);
+>falso : false
+
+    cambio (tipode total) {
+>tipode total : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>total : number
+
+        caso "number":
+>"number" : "number"
+
+            sal;
+        defecto:
+            lanza nuevo Error("no es un número");
+>nuevo Error("no es un número") : Error
+>Error : ErrorConstructor
+>"no es un número" : "no es un número"
+    }
+    prueba {
+        total++;
+>total++ : number
+>total : number
+
+    } atrapa (e) {
+>e : unknown
+
+        depurador;
+    } enfin {
+        total++;
+>total++ : number
+>total : number
+    }
+    devuelve total === 0 ? nulo : total;
+>total === 0 ? nulo : total : number | null
+>total === 0 : boolean
+>total : number
+>0 : 0
+>total : number
+}
+
+exporta asinc función* genera(): AsyncGenerator<number, vacío, unknown> {
+>genera : () => AsyncGenerator<number, void, unknown>
+
+    cede espera Promise.resolve(1);
+>cede espera Promise.resolve(1) : unknown
+>espera Promise.resolve(1) : number
+>Promise.resolve(1) : Promise<number>
+>Promise.resolve : { (): Promise<void>; <T>(value: T): Promise<Awaited<T>>; <T>(value: T | PromiseLike<T>): Promise<Awaited<T>>; }
+>Promise : PromiseConstructor
+>resolve : { (): Promise<void>; <T>(value: T): Promise<Awaited<T>>; <T>(value: T | PromiseLike<T>): Promise<Awaited<T>>; }
+>1 : 1
+}
+
+const objeto: { clave?: number, función: number, devuelve: number } = { clave: 1, función: 2, devuelve: 3 };
+>objeto : { clave?: number; función: number; devuelve: number; }
+>clave : number | undefined
+>función : number
+>devuelve : number
+>{ clave: 1, función: 2, devuelve: 3 } : { clave: number; función: number; devuelve: number; }
+>clave : number
+>1 : 1
+>función : number
+>2 : 2
+>devuelve : number
+>3 : 3
+
+borra objeto.clave;
+>borra objeto.clave : boolean
+>objeto.clave : number | undefined
+>objeto : { clave?: number; función: number; devuelve: number; }
+>clave : number | undefined
+
+const hayClave = "clave" en objeto;
+>hayClave : boolean
+>"clave" en objeto : boolean
+>"clave" : "clave"
+>objeto : { clave?: number; función: number; devuelve: number; }
+
+const suma = objeto.función + objeto.devuelve;
+>suma : number
+>objeto.función + objeto.devuelve : number
+>objeto.función : number
+>objeto : { clave?: number; función: number; devuelve: number; }
+>función : number
+>objeto.devuelve : number
+>objeto : { clave?: number; función: number; devuelve: number; }
+>devuelve : number
+
+const nada: vacío = vacío 0;
+>nada : void
+>vacío 0 : undefined
+>0 : 0
+
+const afirmado = desconocido como string;
+>afirmado : string
+>desconocido como string : string
+>desconocido : unknown
+
+enum Color { Rojo }
+>Color : Color
+>Rojo : Color.Rojo
+
+var variable = Color.Rojo;
+>variable : Color
+>Color.Rojo : Color
+>Color : typeof Color
+>Rojo : Color
+

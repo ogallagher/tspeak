@@ -8,6 +8,7 @@ export { NodeFlags } from "../../enums/nodeFlags.js";
 export { RegularExpressionFlags } from "../../enums/regularExpressionFlags.js";
 export { ScriptKind } from "../../enums/scriptKind.js";
 export { ScriptTarget } from "../../enums/scriptTarget.js";
+export { SourceDialect } from "../../enums/sourceDialect.js";
 export { SpanMapFeature } from "../../enums/spanMapFeature.js";
 export { SpanMapFidelity } from "../../enums/spanMapFidelity.js";
 export { SpanMapKind } from "../../enums/spanMapKind.js";

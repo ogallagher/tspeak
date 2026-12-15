@@ -82,7 +82,7 @@ func writeV8Speak(t *testing.T, engKeywords, spaKeywords, engPseudoKeywords, spa
 
 func spell(word string) string {
 	switch word {
-	case "const", "eval":
+	case "const", "eval", "constructor":
 		return word // Untranslated, as in v8-speak.
 	case "of":
 		return "de"
@@ -111,7 +111,7 @@ func TestGenerate(t *testing.T) {
 		`"const": ast.KindConstKeyword,`,
 		`"interface_es": ast.KindInterfaceKeyword,`,
 		`"de": ast.KindOfKeyword,`,
-		`"constructor_es": ast.KindConstructorKeyword,`,
+		`"constructor": ast.KindConstructorKeyword,`,
 		`"assert_es": ast.KindAssertKeyword,`,
 		`"arguments_es": "arguments",`,
 		`"eval": "eval",`,
@@ -130,6 +130,44 @@ func TestGenerate(t *testing.T) {
 	keywordTables, _, _ := strings.Cut(generated, "var dialectTextToDirective")
 	if strings.Contains(keywordTables, `"use strict`) {
 		t.Errorf("a keyword or identifier table contains a directive:\n%s", generated)
+	}
+}
+
+func TestRenderTS(t *testing.T) {
+	t.Parallel()
+	engKeywords, engPseudoKeywords := englishTables(t)
+	v8Speak := writeV8Speak(t, engKeywords, translate(engKeywords, spell), engPseudoKeywords, translate(engPseudoKeywords, spell))
+
+	tables, err := readTables(v8Speak, scannerPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	output, err := renderTS(testVersion, tables)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if version, ok := readVersion(output); !ok || version != testVersion {
+		t.Errorf("readVersion of the generated header: got %q, %v, expected %q", version, ok, testVersion)
+	}
+	generated := string(output)
+	for _, expected := range []string{
+		`import { SourceDialect } from "../../enums/sourceDialect.js";`,
+		"export const dialectTextToKeywordObj: Partial<Record<SourceDialect, Readonly<Record<string, KeywordSyntaxKind>>>> = {\n    [SourceDialect.Spa]: {\n",
+		"        function_es: SyntaxKind.FunctionKeyword,\n",
+		"        const: SyntaxKind.ConstKeyword,\n",
+		"        de: SyntaxKind.OfKeyword,\n",
+		"        assert_es: SyntaxKind.AssertKeyword,\n",
+		"        [\"\" + \"constructor\"]: SyntaxKind.ConstructorKeyword,\n",
+	} {
+		if !strings.Contains(generated, expected) {
+			t.Errorf("generated TS does not contain %q:\n%s", expected, generated)
+		}
+	}
+	// Identifiers and directives are not in the JS API table.
+	for _, unexpected := range []string{"arguments_es", "use strict"} {
+		if strings.Contains(generated, unexpected) {
+			t.Errorf("generated TS contains %q:\n%s", unexpected, generated)
+		}
 	}
 }
 
@@ -315,7 +353,8 @@ func TestRunCheck(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	args := []string{"-v8-speak", v8Speak, "-v8-speak-version", testVersion, scannerDir}
+	tsDir := t.TempDir()
+	args := []string{"-v8-speak", v8Speak, "-v8-speak-version", testVersion, "-ts-out", tsDir, scannerDir}
 	checkArgs := append([]string{"-check"}, args...)
 	if code := run(checkArgs); code != 1 {
 		t.Errorf("-check without generated tables: got exit code %d, expected 1", code)
@@ -340,6 +379,24 @@ func TestRunCheck(t *testing.T) {
 	}
 	if code := run([]string{"-v8-speak", v8Speak, "-v8-speak-version", "0 .2", scannerDir}); code != 2 {
 		t.Errorf("version with a space: got exit code %d, expected 2", code)
+	}
+	// An edit to the TS table alone makes -check fail.
+	tsPath := filepath.Join(tsDir, tsOutputFileName)
+	tsOutput, err := os.ReadFile(tsPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if version, _ := readVersion(tsOutput); version != testVersion {
+		t.Errorf("generated TS header has version %q, expected %q", version, testVersion)
+	}
+	if err := os.WriteFile(tsPath, []byte(strings.Replace(string(tsOutput), "if_es", "si", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code := run(checkArgs); code != 1 {
+		t.Errorf("-check after editing the TS table: got exit code %d, expected 1", code)
+	}
+	if err := os.WriteFile(tsPath, tsOutput, 0o644); err != nil {
+		t.Fatal(err)
 	}
 	if err := os.WriteFile(outputPath, []byte(strings.Replace(string(output), "if_es", "si", 1)), 0o644); err != nil {
 		t.Fatal(err)

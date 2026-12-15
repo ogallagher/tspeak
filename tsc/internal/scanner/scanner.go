@@ -176,12 +176,45 @@ func lookupKeyword(str string) ast.Kind {
 
 //go:generate npx hereby generate:dialect-keywords
 
-// lookupDialectKeyword returns the kind of the keyword that str spells in a non-English dialect, or
+// dialectKeywordTable maps each non-English dialect's keywords to their kinds. It is indexed by
+// core.SourceDialect, and is nil for English. A dialect's keywords are its spellings from
+// dialectTextToKeyword, plus the English spelling of every keyword that the dialect does not spell, such as
+// the TS-only `type` and `readonly`. An English keyword that the dialect spells is a plain identifier.
+var dialectKeywordTable = func() [len(dialectTextToKeyword)]map[string]ast.Kind {
+	var tables [len(dialectTextToKeyword)]map[string]ast.Kind
+	for dialect, spellings := range dialectTextToKeyword {
+		if spellings == nil {
+			continue
+		}
+		spelledKinds := make(map[ast.Kind]bool, len(spellings))
+		table := make(map[string]ast.Kind, len(textToKeyword))
+		for text, kind := range spellings {
+			spelledKinds[kind] = true
+			table[text] = kind
+		}
+		for text, kind := range textToKeyword {
+			if !spelledKinds[kind] {
+				if other, ok := table[text]; ok && other != kind {
+					panic("dialect keyword " + text + " collides with an English keyword")
+				}
+				table[text] = kind
+			}
+		}
+		tables[dialect] = table
+	}
+	return tables
+}()
+
+// lookupKeywordInDialect returns the kind of the keyword that str spells in the given dialect, or
 // KindUnknown. Dialect keywords have their own tables, generated from v8-speak, since the perfect hash of
-// keywordTable only fits textToKeyword. English uses lookupKeyword.
-func lookupDialectKeyword(dialect core.SourceDialect, str string) ast.Kind {
-	if int(dialect) < len(dialectTextToKeyword) {
-		return dialectTextToKeyword[dialect][str]
+// keywordTable only fits textToKeyword, and dialect keywords can be longer or start with a non-ASCII
+// letter.
+func lookupKeywordInDialect(dialect core.SourceDialect, str string) ast.Kind {
+	if dialect == core.SourceDialectNone || dialect == core.SourceDialectEng {
+		return lookupKeyword(str)
+	}
+	if int(dialect) < len(dialectKeywordTable) {
+		return dialectKeywordTable[dialect][str]
 	}
 	return ast.KindUnknown
 }
@@ -971,7 +1004,7 @@ func (s *Scanner) Scan() ast.Kind {
 			s.token = ast.KindAtToken
 		case '\\':
 			if s.scanIdentifier(0, identifierVariantStandard) {
-				s.token = GetIdentifierToken(s.tokenValue)
+				s.token = s.getIdentifierToken()
 			} else {
 				s.scanInvalidCharacter()
 			}
@@ -1000,7 +1033,7 @@ func (s *Scanner) Scan() ast.Kind {
 				break
 			}
 			if s.scanIdentifier(0, identifierVariantStandard) {
-				s.token = GetIdentifierToken(s.tokenValue)
+				s.token = s.getIdentifierToken()
 				break
 			}
 			ch, size := s.charAndSize()
@@ -1083,9 +1116,10 @@ func (s *Scanner) processCommentDirective(start int, end int, multiline bool) {
 // ScanSourceDialect reads the sourceDialect magic comment, such as `//# sourceDialect=ts-spa`, from the
 // comments before the first token, after any shebang. It reports an unknown dialect name or a duplicate
 // comment, and from then on Scan reports a sourceDialect comment after the first token as misplaced.
-// Call it after SetText and before the first Scan. With SourceDialectFamilyNone, sourceDialect comments
-// are ignored.
-func (s *Scanner) ScanSourceDialect(family core.SourceDialectFamily) {
+// Call it after SetText and before the first Scan. A file without a valid sourceDialect comment gets
+// defaultDialect. With SourceDialectFamilyNone, sourceDialect comments and defaultDialect are ignored, and
+// the file is English.
+func (s *Scanner) ScanSourceDialect(family core.SourceDialectFamily, defaultDialect core.SourceDialect) {
 	s.sourceDialect = core.SourceDialectNone
 	s.sourceDialectFamily = family
 	s.sourceDialectChecksPaused = false
@@ -1117,11 +1151,22 @@ func (s *Scanner) ScanSourceDialect(family core.SourceDialectFamily) {
 		}
 		s.sourceDialect = dialect
 	}
+	if s.sourceDialect == core.SourceDialectNone {
+		s.sourceDialect = defaultDialect
+	}
 }
 
-// SourceDialect returns the dialect that ScanSourceDialect read, or SourceDialectNone.
+// SourceDialect returns the dialect that ScanSourceDialect resolved or SetSourceDialect set, or
+// SourceDialectNone. It decides which words are keywords.
 func (s *Scanner) SourceDialect() core.SourceDialect {
 	return s.sourceDialect
+}
+
+// SetSourceDialect sets the dialect that decides which words are keywords, for a scanner over the text of
+// a source file that has already been parsed, such as ast.SourceFile.SourceDialect. Unlike
+// ScanSourceDialect, it reads no comment and reports nothing.
+func (s *Scanner) SetSourceDialect(dialect core.SourceDialect) {
+	s.sourceDialect = dialect
 }
 
 // SetSourceDialectChecksPaused stops or restarts the misplaced sourceDialect comment errors, for scanning
@@ -1502,7 +1547,7 @@ func (s *Scanner) ScanJsxIdentifier() ast.Kind {
 		// Any caller should be expecting this behavior and should only read the pos or token value after calling it.
 		// Here scanIdentifierParts is reused to ensure Unicode escapes are handled.
 		s.tokenValue += s.scanIdentifierParts(identifierVariantJSX)
-		s.token = GetIdentifierToken(s.tokenValue)
+		s.token = s.getIdentifierToken()
 	}
 	return s.token
 }
@@ -1653,7 +1698,7 @@ func (s *Scanner) ScanJSDocToken() ast.Kind {
 
 	s.pos = s.tokenStart
 	if s.scanIdentifier(0, identifierVariantJSX) {
-		s.token = GetIdentifierToken(s.tokenValue)
+		s.token = s.getIdentifierToken()
 		return s.token
 	}
 	s.pos = s.tokenStart + size
@@ -2390,11 +2435,28 @@ func (s *Scanner) scanInvalidCharacter() {
 	s.token = ast.KindUnknown
 }
 
+// GetIdentifierToken returns the kind of the English keyword that str spells, or KindIdentifier. Use
+// GetIdentifierTokenInDialect for text from a source file.
 func GetIdentifierToken(str string) ast.Kind {
 	if keyword := lookupKeyword(str); keyword != ast.KindUnknown {
 		return keyword
 	}
 	return ast.KindIdentifier
+}
+
+// GetIdentifierTokenInDialect returns the kind of the keyword that str spells in the given dialect, or
+// KindIdentifier.
+func GetIdentifierTokenInDialect(str string, dialect core.SourceDialect) ast.Kind {
+	if keyword := lookupKeywordInDialect(dialect, str); keyword != ast.KindUnknown {
+		return keyword
+	}
+	return ast.KindIdentifier
+}
+
+// getIdentifierToken returns the kind of the identifier or keyword in s.tokenValue, in the dialect of the
+// text being scanned.
+func (s *Scanner) getIdentifierToken() ast.Kind {
+	return GetIdentifierTokenInDialect(s.tokenValue, s.sourceDialect)
 }
 
 func IsValidIdentifier(s string) bool {
@@ -2714,6 +2776,7 @@ func GetScannerForSourceFile(sourceFile *ast.SourceFile, pos int) *Scanner {
 	s.pos = pos
 	s.end = len(s.text)
 	s.languageVariant = sourceFile.LanguageVariant
+	s.sourceDialect = sourceFile.SourceDialect
 	s.Scan()
 	return s
 }

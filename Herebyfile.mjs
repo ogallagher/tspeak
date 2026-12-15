@@ -755,13 +755,13 @@ async function runDialectKeywordsGenerator(check) {
         }
         throw new Error("Set V8_SPEAK, in the environment or in .env, to a v8-speak checkout");
     }
-    await run("go", ["-C", "./tools", "run", "./gen-dialect-keywords", ...(check ? ["-check"] : []), "-v8-speak", v8Speak, "../tsc/internal/scanner"]);
+    await run("go", ["-C", "./tools", "run", "./gen-dialect-keywords", ...(check ? ["-check"] : []), "-v8-speak", v8Speak, "-ts-out", "../packages/typescript/src/ast", "../tsc/internal/scanner"]);
 }
 
 export const generateDialectKeywords = task({
     name: "generate:dialect-keywords",
-    description: "Generates the scanner's dialect keyword tables from the v8-speak checkout in V8_SPEAK.",
-    outputs: ["tsc/internal/scanner/dialectkeywords_generated.go"],
+    description: "Generates the Go and JS API scanners' dialect keyword tables from the v8-speak checkout in V8_SPEAK.",
+    outputs: ["tsc/internal/scanner/dialectkeywords_generated.go", "packages/typescript/src/ast/dialectKeywords.generated.ts"],
     run: () => runDialectKeywordsGenerator(/*check*/ false),
 });
 
@@ -771,7 +771,7 @@ async function runCheckDialectKeywords() {
 
 export const checkDialectKeywords = task({
     name: "check:dialect-keywords",
-    description: "Checks that the scanner's dialect keyword tables match the v8-speak checkout in V8_SPEAK. Skipped when V8_SPEAK is not set.",
+    description: "Checks that the Go and JS API scanners' dialect keyword tables match the v8-speak checkout in V8_SPEAK. Skipped when V8_SPEAK is not set.",
     run: runCheckDialectKeywords,
 });
 

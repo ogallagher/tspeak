@@ -1,0 +1,45 @@
+//// [tests/cases/compiler/sourceDialectStrictReserved.ts] ////
+
+=== spa.ts ===
+//# sourceDialect=ts-spa
+exporta {};
+const implementa = 1;
+>implementa : 1
+>1 : 1
+
+const paquete = 2;
+>paquete : 2
+>2 : 2
+
+const implements = 3;
+>implements : 3
+>3 : 3
+
+const package = 4;
+>package : 4
+>4 : 4
+
+=== spaAwait.ts ===
+//# sourceDialect=ts-spa
+exporta {};
+const await = 1;
+>await : 1
+>1 : 1
+
+=== spaEspera.ts ===
+//# sourceDialect=ts-spa
+exporta {};
+const espera = 1;
+>espera : 1
+>1 : 1
+
+=== eng.ts ===
+export {};
+const implements = 1;
+>implements : 1
+>1 : 1
+
+const package = 2;
+>package : 2
+>2 : 2
+

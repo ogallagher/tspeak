@@ -1,0 +1,26 @@
+//// [tests/cases/compiler/sourceDialectEscapes.ts] ////
+
+=== escapes.ts ===
+//# sourceDialect=ts-spa
+// An escaped keyword is an error, as in English.
+funci\u00f3n f() {}
+>f : Symbol(f, Decl(escapes.ts, 0, 0))
+
+// An escape that spells a keyword in a property name or in a longer identifier is fine.
+const funci\u00f3n2 = { funci\u00f3n: 1 };
+>funci\u00f3n2 : Symbol(funci\u00f3n2, Decl(escapes.ts, 4, 5))
+>funci\u00f3n : Symbol(funci\u00f3n, Decl(escapes.ts, 4, 23))
+
+// An escaped English keyword is an identifier.
+const \u0066unction = funci\u00f3n2.funci\u00f3n;
+>\u0066unction : Symbol(\u0066unction, Decl(escapes.ts, 6, 5))
+>funci\u00f3n2.funci\u00f3n : Symbol(funci\u00f3n, Decl(escapes.ts, 4, 23))
+>funci\u00f3n2 : Symbol(funci\u00f3n2, Decl(escapes.ts, 4, 5))
+>funci\u00f3n : Symbol(funci\u00f3n, Decl(escapes.ts, 4, 23))
+
+=== normalization.ts ===
+//# sourceDialect=ts-spa
+// Keywords are not normalized: "función" (o + U+0301) is an identifier, as in v8-speak.
+const función = 1;
+>función : Symbol(función, Decl(normalization.ts, 2, 5))
+

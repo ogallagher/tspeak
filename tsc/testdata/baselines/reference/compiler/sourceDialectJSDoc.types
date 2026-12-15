@@ -1,0 +1,66 @@
+//// [tests/cases/compiler/sourceDialectJSDoc.ts] ////
+
+=== jsdoc.js ===
+//# sourceDialect=js-spa
+/**
+ * @param {(n: number) => vacío} retorno
+ * @param {string | nulo} texto
+ * @returns {cierto}
+ */
+función llama(retorno, texto) {
+>llama : (retorno: (n: number) => void, texto: string | null) => true
+>retorno : (n: number) => void
+>texto : string | null
+
+    retorno(texto === nulo ? 0 : texto.length);
+>retorno(texto === nulo ? 0 : texto.length) : void
+>retorno : (n: number) => void
+>texto === nulo ? 0 : texto.length : number
+>texto === nulo : boolean
+>texto : string | null
+>0 : 0
+>texto.length : number
+>texto : string
+>length : number
+
+    devuelve cierto;
+>cierto : true
+}
+
+// English keywords are identifiers in JSDoc types too.
+/** @type {void} */
+const englishKeyword = undefined;
+>englishKeyword : void
+>undefined : undefined
+
+// The closure-style function type is not supported in either dialect. The checker also maps the English
+// name `function` in a JSDoc type to Function by its text, which `función` does not match.
+/** @type {función(number): vacío} */
+const closure = (n) => {};
+>closure : función
+>(n) => {} : (n: any) => void
+>n : any
+
+=== jsdocEng.js ===
+/** @type {function(number): void} */
+const closureEng = (n) => {};
+>closureEng : Function
+>(n) => {} : (n: any) => void
+>n : any
+
+=== jsdoc.ts ===
+//# sourceDialect=ts-spa
+/**
+ * @deprecated
+ * @param {(n: number) => vacío} retorno
+ */
+exporta función vieja(retorno: (n: number) => vacío) {}
+>vieja : (retorno: (n: number) => void) => void
+>retorno : (n: number) => void
+>n : number
+
+vieja(() => {});
+>vieja(() => {}) : void
+>vieja : (retorno: (n: number) => void) => void
+>() => {} : () => void
+

@@ -2,7 +2,9 @@ import { CharacterCodes } from "../../enums/characterCodes.js";
 import { CommentDirectiveType } from "../../enums/commentDirectiveType.js";
 import { LanguageVariant } from "../../enums/languageVariant.js";
 import { RegularExpressionFlags } from "../../enums/regularExpressionFlags.js";
+import { ScriptKind } from "../../enums/scriptKind.js";
 import { ScriptTarget } from "../../enums/scriptTarget.js";
+import { SourceDialect } from "../../enums/sourceDialect.js";
 import { SyntaxKind } from "../../enums/syntaxKind.js";
 import { TokenFlags } from "../../enums/tokenFlags.js";
 import type {
@@ -10,6 +12,7 @@ import type {
     JsxTokenSyntaxKind,
     KeywordSyntaxKind,
 } from "./ast.ts";
+import { dialectTextToKeywordObj } from "./dialectKeywords.generated.ts";
 
 export type JSDocTokenKind = SyntaxKind.EndOfFile | SyntaxKind.WhitespaceTrivia | SyntaxKind.AtToken | SyntaxKind.NewLineTrivia | SyntaxKind.AsteriskToken | SyntaxKind.OpenBraceToken | SyntaxKind.CloseBraceToken | SyntaxKind.LessThanToken | SyntaxKind.GreaterThanToken | SyntaxKind.OpenBracketToken | SyntaxKind.CloseBracketToken | SyntaxKind.OpenParenToken | SyntaxKind.CloseParenToken | SyntaxKind.EqualsToken | SyntaxKind.CommaToken | SyntaxKind.DotToken | SyntaxKind.Identifier | SyntaxKind.BacktickToken | SyntaxKind.HashToken | SyntaxKind.Unknown | KeywordSyntaxKind;
 
@@ -81,6 +84,10 @@ export interface Scanner {
     clearCommentDirectives(): void;
     setText(text: string | undefined, start?: number, length?: number): void;
     setLanguageVariant(variant: LanguageVariant): void;
+    /** Returns the dialect that decides which words are keywords. */
+    getSourceDialect(): SourceDialect;
+    /** Sets the dialect that decides which words are keywords, such as a SourceFile's `sourceDialect`. */
+    setSourceDialect(dialect: SourceDialect): void;
     resetTokenState(pos: number): void;
     setSkipJsDocLeadingAsterisks(skip: boolean): void;
     lookAhead<T>(callback: () => T): T;
@@ -178,9 +185,130 @@ export const textToKeywordObj: Record<string, KeywordSyntaxKind> = {
 
 const textToKeyword = new Map(Object.entries(textToKeywordObj));
 
-/** Returns the keyword represented by an identifier's decoded text, if any. */
-export function identifierToKeywordKind(node: Identifier): KeywordSyntaxKind | undefined {
-    return textToKeyword.get(node.text);
+/**
+ * Maps each non-English dialect's keywords to their kinds: its spellings from dialectTextToKeywordObj, plus
+ * the English spelling of every keyword that the dialect does not spell, such as the TS-only `type` and
+ * `readonly`. An English keyword that the dialect spells is a plain identifier.
+ */
+const dialectTextToKeyword = new Map<SourceDialect, ReadonlyMap<string, KeywordSyntaxKind>>(
+    Object.entries(dialectTextToKeywordObj).map(([dialect, spellings]) => {
+        const table = new Map<string, KeywordSyntaxKind>(Object.entries(spellings!));
+        const spelledKinds = new Set(table.values());
+        for (const [text, kind] of textToKeyword) {
+            if (!spelledKinds.has(kind)) {
+                table.set(text, kind);
+            }
+        }
+        return [Number(dialect) as SourceDialect, table];
+    }),
+);
+
+function lookupKeywordInDialect(text: string, sourceDialect: SourceDialect): KeywordSyntaxKind | undefined {
+    if (sourceDialect === SourceDialect.None || sourceDialect === SourceDialect.Eng) {
+        return textToKeyword.get(text);
+    }
+    return dialectTextToKeyword.get(sourceDialect)?.get(text);
+}
+
+/**
+ * Returns the keyword represented by an identifier's decoded text, if any, in the given dialect, such as
+ * the `sourceDialect` of the identifier's SourceFile. The default is English.
+ */
+export function identifierToKeywordKind(node: Identifier, sourceDialect: SourceDialect = SourceDialect.None): KeywordSyntaxKind | undefined {
+    return lookupKeywordInDialect(node.text, sourceDialect);
+}
+
+/**
+ * Returns the dialect that a file selects with a magic comment, such as `//# sourceDialect=ts-spa`, among
+ * the comments before its first token, after any shebang, or else `defaultDialect`. As in the compiler, JS
+ * files accept `js-` names, TS files accept `ts-` and `js-` names, and other files are English. Unknown
+ * names and later duplicates are ignored here; the compiler reports them.
+ */
+export function scanSourceDialect(text: string, scriptKind: ScriptKind, defaultDialect: SourceDialect = SourceDialect.None): SourceDialect {
+    let prefixes: readonly string[];
+    switch (scriptKind) {
+        case ScriptKind.JS:
+        case ScriptKind.JSX:
+            prefixes = ["js-"];
+            break;
+        case ScriptKind.TS:
+        case ScriptKind.TSX:
+            prefixes = ["ts-", "js-"];
+            break;
+        default:
+            return SourceDialect.None;
+    }
+    const dialect = forEachLeadingCommentRange(text, 0, (pos, end, kind) => {
+        if (kind !== SyntaxKind.SingleLineCommentTrivia) {
+            return undefined;
+        }
+        const value = scanSourceDialectComment(text, pos, end);
+        if (value === undefined) {
+            return undefined;
+        }
+        // As in the compiler, the first sourceDialect comment with a known name decides.
+        return parseSourceDialectName(value, prefixes);
+    });
+    return dialect ?? defaultDialect;
+}
+
+function parseSourceDialectName(name: string, prefixes: readonly string[]): SourceDialect | undefined {
+    for (const prefix of prefixes) {
+        if (!name.startsWith(prefix)) {
+            continue;
+        }
+        const suffix = name.slice(prefix.length);
+        for (const [member, value] of Object.entries(SourceDialect)) {
+            if (typeof value === "number" && value !== SourceDialect.None && member.toLowerCase() === suffix) {
+                return value;
+            }
+        }
+    }
+    return undefined;
+}
+
+/**
+ * Parses text[start:end], a single-line comment, as `//# sourceDialect=<value>` or `//@ sourceDialect=<value>`,
+ * with exactly one whitespace character after the `#` or `@`, and optional whitespace around the `=` and
+ * after the value. Returns the value, or undefined if the comment is not a sourceDialect comment.
+ */
+function scanSourceDialectComment(text: string, start: number, end: number): string | undefined {
+    const name = "sourceDialect";
+    let pos = start + 2;
+    const marker = text.charCodeAt(pos);
+    if (pos >= end || (marker !== CharacterCodes.hash && marker !== CharacterCodes.at)) {
+        return undefined;
+    }
+    pos++;
+    const ch = text.codePointAt(pos)!;
+    if (pos >= end || !isWhiteSpaceSingleLine(ch)) {
+        return undefined;
+    }
+    pos += charSize(ch);
+    if (!text.startsWith(name, pos) || pos + name.length > end) {
+        return undefined;
+    }
+    pos = skipWhiteSpaceSingleLine(text, pos + name.length, end);
+    if (pos >= end || text.charCodeAt(pos) !== CharacterCodes.equals) {
+        return undefined;
+    }
+    const valueStart = skipWhiteSpaceSingleLine(text, pos + 1, end);
+    let valueEnd = end;
+    while (valueEnd > valueStart && isWhiteSpaceSingleLine(text.charCodeAt(valueEnd - 1))) {
+        valueEnd--;
+    }
+    return text.slice(valueStart, valueEnd);
+}
+
+function skipWhiteSpaceSingleLine(text: string, pos: number, end: number): number {
+    while (pos < end) {
+        const ch = text.codePointAt(pos)!;
+        if (!isWhiteSpaceSingleLine(ch)) {
+            break;
+        }
+        pos += charSize(ch);
+    }
+    return pos;
 }
 
 const textToToken = new Map(Object.entries({
@@ -921,6 +1049,9 @@ export function createScanner(
     var commentDirectives: CommentDirective[] | undefined;
     var skipJsDocLeadingAsterisks = 0;
 
+    // The dialect that decides which words are keywords.
+    var sourceDialect = SourceDialect.None;
+
     setText(text, start, length);
 
     var scanner: Scanner = {
@@ -964,6 +1095,8 @@ export function createScanner(
         clearCommentDirectives,
         setText,
         setLanguageVariant,
+        getSourceDialect: () => sourceDialect,
+        setSourceDialect,
         resetTokenState,
         setSkipJsDocLeadingAsterisks,
         tryScan,
@@ -1469,6 +1602,10 @@ export function createScanner(
     }
 
     function getIdentifierToken(): SyntaxKind.Identifier | KeywordSyntaxKind {
+        if (sourceDialect !== SourceDialect.None && sourceDialect !== SourceDialect.Eng) {
+            // Dialect keywords can be longer, and can start with a non-ASCII letter.
+            return token = dialectTextToKeyword.get(sourceDialect)?.get(tokenValue) ?? SyntaxKind.Identifier;
+        }
         const len = tokenValue.length;
         if (len >= 2 && len <= 12) {
             const ch = tokenValue.charCodeAt(0);
@@ -2506,6 +2643,10 @@ export function createScanner(
 
     function setLanguageVariant(variant: LanguageVariant) {
         languageVariant = variant;
+    }
+
+    function setSourceDialect(dialect: SourceDialect) {
+        sourceDialect = dialect;
     }
 
     function resetTokenState(position: number) {

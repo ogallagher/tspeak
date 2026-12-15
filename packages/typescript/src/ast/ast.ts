@@ -6,6 +6,7 @@ import type { InternalSymbolName } from "../../enums/internalSymbolName.js";
 import type { LanguageVariant } from "../../enums/languageVariant.js";
 import type { NodeFlags } from "../../enums/nodeFlags.js";
 import type { ScriptKind } from "../../enums/scriptKind.js";
+import type { SourceDialect } from "../../enums/sourceDialect.js";
 import { SyntaxKind } from "../../enums/syntaxKind.js";
 import type {
     ArrowFunction,
@@ -325,6 +326,11 @@ export interface SourceFile extends Node {
     readonly path: PathKey;
     readonly languageVariant: LanguageVariant;
     readonly scriptKind: ScriptKind;
+    /**
+     * The dialect that decides which words are keywords: from the file's `//# sourceDialect=` comment, else
+     * the default dialect it was parsed with. `SourceDialect.None` is English.
+     */
+    readonly sourceDialect: SourceDialect;
     readonly isDeclarationFile: boolean;
     readonly referencedFiles: readonly FileReference[];
     readonly typeReferenceDirectives: readonly FileReference[];

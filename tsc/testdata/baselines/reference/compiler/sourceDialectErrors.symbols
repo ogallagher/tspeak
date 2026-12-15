@@ -23,14 +23,14 @@ export const trailingText = 1;
 === unknownThenValid.ts ===
 //# sourceDialect=ts-unknown
 //# sourceDialect=ts-spa
-export const unknownThenValid = 1;
->unknownThenValid : Symbol(unknownThenValid, Decl(unknownThenValid.ts, 2, 12))
+exporta const unknownThenValid = 1;
+>unknownThenValid : Symbol(unknownThenValid, Decl(unknownThenValid.ts, 2, 13))
 
 === duplicate.ts ===
 //# sourceDialect=ts-spa
 //@ sourceDialect=ts-eng
-export const duplicate = 1;
->duplicate : Symbol(duplicate, Decl(duplicate.ts, 2, 12))
+exporta const duplicate = 1;
+>duplicate : Symbol(duplicate, Decl(duplicate.ts, 2, 13))
 
 === misplaced.ts ===
 export const misplaced = 1;
@@ -44,8 +44,8 @@ export const misplacedSameLine = 1; //# sourceDialect=ts-spa
 
 === misplacedAfterValid.ts ===
 //# sourceDialect=ts-spa
-export const misplacedAfterValid = 1;
->misplacedAfterValid : Symbol(misplacedAfterValid, Decl(misplacedAfterValid.ts, 1, 12))
+exporta const misplacedAfterValid = 1;
+>misplacedAfterValid : Symbol(misplacedAfterValid, Decl(misplacedAfterValid.ts, 1, 13))
 
 //# sourceDialect=ts-spa
 

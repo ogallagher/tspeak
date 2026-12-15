@@ -1,0 +1,64 @@
+//// [tests/cases/compiler/sourceDialectEnglishIdentifiers.ts] ////
+
+=== identifiers.ts ===
+//# sourceDialect=ts-spa
+const function = 1;
+>function : Symbol(function, Decl(identifiers.ts, 1, 5))
+
+const return = function + 1;
+>return : Symbol(return, Decl(identifiers.ts, 2, 5))
+>function : Symbol(function, Decl(identifiers.ts, 1, 5))
+
+sea class = { if: return, else: 2 };
+>class : Symbol(class, Decl(identifiers.ts, 3, 3))
+>if : Symbol(if, Decl(identifiers.ts, 3, 13))
+>return : Symbol(return, Decl(identifiers.ts, 2, 5))
+>else : Symbol(else, Decl(identifiers.ts, 3, 25))
+
+función new(this_: number, delete: number): number {
+>new : Symbol(new, Decl(identifiers.ts, 3, 36))
+>this_ : Symbol(this_, Decl(identifiers.ts, 4, 12))
+>delete : Symbol(delete, Decl(identifiers.ts, 4, 26))
+
+    devuelve this_ + delete;
+>this_ : Symbol(this_, Decl(identifiers.ts, 4, 12))
+>delete : Symbol(delete, Decl(identifiers.ts, 4, 26))
+}
+const implements = new(class.if, class.else);
+>implements : Symbol(implements, Decl(identifiers.ts, 7, 5))
+>new : Symbol(new, Decl(identifiers.ts, 3, 36))
+>class.if : Symbol(if, Decl(identifiers.ts, 3, 13))
+>class : Symbol(class, Decl(identifiers.ts, 3, 3))
+>if : Symbol(if, Decl(identifiers.ts, 3, 13))
+>class.else : Symbol(else, Decl(identifiers.ts, 3, 25))
+>class : Symbol(class, Decl(identifiers.ts, 3, 3))
+>else : Symbol(else, Decl(identifiers.ts, 3, 25))
+
+exporta { function, implements };
+>function : Symbol(function, Decl(identifiers.ts, 8, 9))
+>implements : Symbol(implements, Decl(identifiers.ts, 8, 19))
+
+=== identifiers.js ===
+//# sourceDialect=js-spa
+const function = 1;
+>function : Symbol(function, Decl(identifiers.js, 1, 5))
+
+sea class = { if: function, else: 2 };
+>class : Symbol(class, Decl(identifiers.js, 2, 3))
+>if : Symbol(if, Decl(identifiers.js, 2, 13))
+>function : Symbol(function, Decl(identifiers.js, 1, 5))
+>else : Symbol(else, Decl(identifiers.js, 2, 27))
+
+función new(delete) {
+>new : Symbol(new, Decl(identifiers.js, 2, 38))
+>delete : Symbol(delete, Decl(identifiers.js, 3, 12))
+
+    devuelve delete + class.if;
+>delete : Symbol(delete, Decl(identifiers.js, 3, 12))
+>class.if : Symbol(if, Decl(identifiers.js, 2, 13))
+>class : Symbol(class, Decl(identifiers.js, 2, 3))
+>if : Symbol(if, Decl(identifiers.js, 2, 13))
+}
+exporta { new };
+>new : Symbol(new, Decl(identifiers.js, 6, 9))
+

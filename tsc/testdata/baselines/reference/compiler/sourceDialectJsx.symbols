@@ -1,0 +1,37 @@
+//// [tests/cases/compiler/sourceDialectJsx.tsx] ////
+
+=== jsx.tsx ===
+//# sourceDialect=ts-spa
+declare namespace JSX {
+>JSX : Symbol(JSX, Decl(jsx.tsx, 0, 0))
+
+    interfaz Element {}
+>Element : Symbol(Element, Decl(jsx.tsx, 1, 23))
+
+    interfaz IntrinsicElements {
+>IntrinsicElements : Symbol(IntrinsicElements, Decl(jsx.tsx, 2, 23))
+
+        [nombre: string]: any;
+>nombre : Symbol(nombre, Decl(jsx.tsx, 4, 9))
+    }
+}
+const a = <div clase="x" función={1}>{cierto ? "sí" : "no"}</div>;
+>a : Symbol(a, Decl(jsx.tsx, 7, 5))
+>div : Symbol(JSX.IntrinsicElements.__index, Decl(jsx.tsx, 3, 32))
+>clase : Symbol(clase, Decl(jsx.tsx, 7, 14))
+>función : Symbol(función, Decl(jsx.tsx, 7, 24))
+>div : Symbol(JSX.IntrinsicElements.__index, Decl(jsx.tsx, 3, 32))
+
+const b = <función />;
+>b : Symbol(b, Decl(jsx.tsx, 8, 5))
+>función : Symbol(JSX.IntrinsicElements.__index, Decl(jsx.tsx, 3, 32))
+
+const c = <sea-elemento data-devuelve="1" />;
+>c : Symbol(c, Decl(jsx.tsx, 9, 5))
+>sea-elemento : Symbol(JSX.IntrinsicElements.__index, Decl(jsx.tsx, 3, 32))
+>data-devuelve : Symbol(data-devuelve, Decl(jsx.tsx, 9, 23))
+
+const d = <function />;
+>d : Symbol(d, Decl(jsx.tsx, 10, 5))
+>function : Symbol(JSX.IntrinsicElements.__index, Decl(jsx.tsx, 3, 32))
+

@@ -2747,6 +2747,7 @@ func (tx *DeclarationTransformer) getNameExpressionPreferringIdentifier(nameExpr
 	}
 	if ast.IsStringLiteralLike(nameExpr) && scanner.IsIdentifierText(nameExpr.Text(), core.LanguageVariantStandard) {
 		result := tx.Factory().NewIdentifier(nameExpr.Text()) // prefer non-string literal names where possible
+		// Declaration files are emitted in English, so English keywords stay strings (#9, #10).
 		kwKind := scanner.IdentifierToKeywordKind(result.AsIdentifier())
 		// keep keywords as strings, except `default`, which has special reformulations in the transformer
 		if kwKind == ast.KindUnknown || kwKind == ast.KindDefaultKeyword {

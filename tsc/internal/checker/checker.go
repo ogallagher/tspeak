@@ -18812,7 +18812,7 @@ func (c *Checker) reportImplicitAny(declaration *ast.Node, t *Type, wideningKind
 		param := declaration.AsParameterDeclaration()
 		if ast.IsIdentifier(param.Name()) {
 			name := param.Name().AsIdentifier()
-			originalKeywordKind := scanner.IdentifierToKeywordKind(name)
+			originalKeywordKind := scanner.IdentifierToKeywordKindInDialect(name, ast.GetSourceFileOfNode(declaration).SourceDialect)
 			if (ast.IsCallSignatureDeclaration(declaration.Parent) || ast.IsMethodSignatureDeclaration(declaration.Parent) || ast.IsFunctionTypeNode(declaration.Parent)) &&
 				slices.Contains(declaration.Parent.Parameters(), declaration) &&
 				(ast.IsTypeNodeKind(originalKeywordKind) || c.resolveName(declaration, name.Text, ast.SymbolFlagsType, nil /*nameNotFoundMessage*/, true /*isUse*/, false /*excludeGlobals*/) != nil) {

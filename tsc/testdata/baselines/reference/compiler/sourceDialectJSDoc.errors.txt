@@ -1,0 +1,54 @@
+jsdoc.js(13,12): error TS2304: Cannot find name 'void'.
+jsdoc.js(18,12): error TS2304: Cannot find name 'función'.
+jsdoc.js(18,19): error TS1005: '}' expected.
+jsdoc.js(19,18): error TS7006: Parameter 'n' implicitly has an 'any' type.
+jsdocEng.js(1,20): error TS1005: '}' expected.
+jsdocEng.js(2,21): error TS7006: Parameter 'n' implicitly has an 'any' type.
+
+
+==== jsdoc.js (4 errors) ====
+    //# sourceDialect=js-spa
+    /**
+     * @param {(n: number) => vacío} retorno
+     * @param {string | nulo} texto
+     * @returns {cierto}
+     */
+    función llama(retorno, texto) {
+        retorno(texto === nulo ? 0 : texto.length);
+        devuelve cierto;
+    }
+    
+    // English keywords are identifiers in JSDoc types too.
+    /** @type {void} */
+               ~~~~
+!!! error TS2304: Cannot find name 'void'.
+    const englishKeyword = undefined;
+    
+    // The closure-style function type is not supported in either dialect. The checker also maps the English
+    // name `function` in a JSDoc type to Function by its text, which `función` does not match.
+    /** @type {función(number): vacío} */
+               ~~~~~~~
+!!! error TS2304: Cannot find name 'función'.
+                      ~
+!!! error TS1005: '}' expected.
+    const closure = (n) => {};
+                     ~
+!!! error TS7006: Parameter 'n' implicitly has an 'any' type.
+    
+==== jsdocEng.js (2 errors) ====
+    /** @type {function(number): void} */
+                       ~
+!!! error TS1005: '}' expected.
+    const closureEng = (n) => {};
+                        ~
+!!! error TS7006: Parameter 'n' implicitly has an 'any' type.
+    
+==== jsdoc.ts (0 errors) ====
+    //# sourceDialect=ts-spa
+    /**
+     * @deprecated
+     * @param {(n: number) => vacío} retorno
+     */
+    exporta función vieja(retorno: (n: number) => vacío) {}
+    vieja(() => {});
+    
