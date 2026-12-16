@@ -587,7 +587,7 @@ function enumStrings(): string {
 
 function numericEnums(): string {
     return `${
-        options.enums.map(enumDef => `type ${enumDef.name} int32
+        options.enums.map(enumDef => `${enumDef.comment ? "// " + enumDef.comment.replaceAll("\n", "\n// ") + "\n" : ""}type ${enumDef.name} int32
 
 const (
 ${enumDef.members.map(member => `${member.comment ? "// " + member.comment.replaceAll("\n", "\n// ") + "\n" : ""}${enumDef.name}${member.name} ${enumDef.name} = ${typeof member.value === "number" ? member.value : enumDef.name + member.value}${member.trailingComment ? " // " + member.trailingComment : ""}`).join("\n")}

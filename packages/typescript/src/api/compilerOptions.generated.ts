@@ -6,6 +6,7 @@ import type { ModuleKind } from "../../enums/moduleKind.js";
 import type { ModuleResolutionKind } from "../../enums/moduleResolutionKind.js";
 import type { NewLineKind } from "../../enums/newLineKind.js";
 import type { ScriptTarget } from "../../enums/scriptTarget.js";
+import type { SourceDialect } from "../../enums/sourceDialect.js";
 import type {
     RootedDirectoryPath,
     RootedFilePath,
@@ -18,6 +19,7 @@ export { ModuleKind } from "../../enums/moduleKind.js";
 export { ModuleResolutionKind } from "../../enums/moduleResolutionKind.js";
 export { NewLineKind } from "../../enums/newLineKind.js";
 export { ScriptTarget } from "../../enums/scriptTarget.js";
+export { SourceDialect } from "../../enums/sourceDialect.js";
 
 /** CompilerOptions contains the compiler options exposed by the API. */
 export interface CompilerOptions {
@@ -112,6 +114,7 @@ export interface CompilerOptions {
     strictPropertyInitialization?: boolean | undefined;
     stripInternal?: boolean | undefined;
     skipDefaultLibCheck?: boolean | undefined;
+    sourceDialect?: SourceDialect | undefined;
     sourceMap?: boolean | undefined;
     sourceRoot?: string | undefined;
     suppressOutputPathCheck?: boolean | undefined;

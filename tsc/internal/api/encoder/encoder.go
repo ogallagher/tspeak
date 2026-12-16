@@ -330,6 +330,14 @@ func EncodeParseOptions(opts ast.SourceFileParseOptions) uint32 {
 	return bits
 }
 
+// DecodeParseOptions decodes the bits that EncodeParseOptions returns. The SourceDialect may not be valid.
+func DecodeParseOptions(bits uint32) (ast.ExternalModuleIndicatorOptions, core.SourceDialect) {
+	return ast.ExternalModuleIndicatorOptions{
+		JSX:   bits&1 != 0,
+		Force: bits&2 != 0,
+	}, core.SourceDialect(bits >> 2)
+}
+
 // NodeIndexTable maps between AST nodes and their encoder indices for O(1) node handle resolution.
 type NodeIndexTable struct {
 	Nodes      []*ast.Node // index → node (for resolution)

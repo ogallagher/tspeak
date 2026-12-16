@@ -10,7 +10,7 @@ type SourceFileParseOptions struct {
 	PathKey                        tspath.PathKey
 	ExternalModuleIndicatorOptions ExternalModuleIndicatorOptions
 	// SourceDialect is the dialect of a file without a sourceDialect magic comment. The zero value,
-	// SourceDialectNone, is English. The sourceDialect compiler option (#16) sets it.
+	// SourceDialectNone, is English. The sourceDialect compiler option sets it.
 	SourceDialect core.SourceDialect
 }
 

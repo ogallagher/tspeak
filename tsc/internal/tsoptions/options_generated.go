@@ -206,6 +206,8 @@ func parseCompilerOptions(key string, value any, allOptions *core.CompilerOption
 		allOptions.StripInternal = ParseTristate(value)
 	case "skipDefaultLibCheck":
 		allOptions.SkipDefaultLibCheck = ParseTristate(value)
+	case "sourceDialect":
+		allOptions.SourceDialect = floatOrInt32ToFlag[core.SourceDialect](value)
 	case "sourceMap":
 		allOptions.SourceMap = ParseTristate(value)
 	case "sourceRoot":
@@ -528,6 +530,9 @@ func CompilerOptionsAffectSemanticDiagnostics(oldOptions *core.CompilerOptions, 
 	if oldOptions.GetStrictOptionValue(oldOptions.StrictPropertyInitialization) != newOptions.GetStrictOptionValue(newOptions.StrictPropertyInitialization) {
 		return true
 	}
+	if oldOptions.SourceDialect != newOptions.SourceDialect {
+		return true
+	}
 	if oldOptions.Target != newOptions.Target {
 		return true
 	}
@@ -722,6 +727,9 @@ func CompilerOptionsAffectEmit(oldOptions *core.CompilerOptions, newOptions *cor
 		return true
 	}
 	if oldOptions.StripInternal != newOptions.StripInternal {
+		return true
+	}
+	if oldOptions.SourceDialect != newOptions.SourceDialect {
 		return true
 	}
 	if oldOptions.SourceRoot != newOptions.SourceRoot {
@@ -971,6 +979,9 @@ func ForEachCompilerOptionAffectingBuildInfo(options *core.CompilerOptions, fn f
 	}
 	if options.SkipDefaultLibCheck != core.TSUnknown {
 		fn(CommandLineCompilerOptionsMap.Get("skipDefaultLibCheck"), options.SkipDefaultLibCheck)
+	}
+	if options.SourceDialect != 0 {
+		fn(CommandLineCompilerOptionsMap.Get("sourceDialect"), options.SourceDialect)
 	}
 	if options.SourceMap != core.TSUnknown {
 		fn(CommandLineCompilerOptionsMap.Get("sourceMap"), options.SourceMap)
@@ -1466,6 +1477,11 @@ func mergeCompilerOptionFields(targetOptions, sourceOptions *core.CompilerOption
 		targetOptions.SkipDefaultLibCheck = core.TSUnknown
 	} else if sourceOptions.SkipDefaultLibCheck != core.TSUnknown {
 		targetOptions.SkipDefaultLibCheck = sourceOptions.SkipDefaultLibCheck
+	}
+	if explicitNullFields.Has("sourceDialect") {
+		targetOptions.SourceDialect = 0
+	} else if sourceOptions.SourceDialect != 0 {
+		targetOptions.SourceDialect = sourceOptions.SourceDialect
 	}
 	if explicitNullFields.Has("sourceMap") {
 		targetOptions.SourceMap = core.TSUnknown
@@ -1983,6 +1999,11 @@ func serializeCompilerOptions(options *core.CompilerOptions, configFilePath tspa
 	if options.SkipDefaultLibCheck == core.TSTrue || options.SkipDefaultLibCheck == core.TSFalse {
 		result.Set("skipDefaultLibCheck", options.SkipDefaultLibCheck == core.TSTrue)
 	}
+	if options.SourceDialect != 0 {
+		if value := serializeCompilerOptionEnum(options.SourceDialect); value != "" {
+			result.Set("sourceDialect", value)
+		}
+	}
 	if options.SourceMap == core.TSTrue || options.SourceMap == core.TSFalse {
 		result.Set("sourceMap", options.SourceMap == core.TSTrue)
 	}
@@ -2149,6 +2170,13 @@ func serializeCompilerOptionEnum(value any) string {
 		}
 		if value == core.NewLineKindLF {
 			return "lf"
+		}
+	case core.SourceDialect:
+		if value == core.SourceDialectEng {
+			return "js-eng"
+		}
+		if value == core.SourceDialectSpa {
+			return "js-spa"
 		}
 	case core.ScriptTarget:
 		if value == core.ScriptTargetES5 {

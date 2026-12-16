@@ -1,6 +1,7 @@
 import {
     type CompilerOptionType,
     diagnostic,
+    diagnosticWithCode,
     type OptionsModel,
 } from "./options-model.ts";
 
@@ -1198,6 +1199,20 @@ export const options: OptionsModel = {
             },
         },
         {
+            name: "sourceDialect",
+            type: "SourceDialect",
+            declaration: {
+                group: "optionsForCompiler",
+                affectsSemanticDiagnostics: true,
+                affectsEmit: true,
+                affectsBuildInfo: true,
+                category: diagnostic("Language and Environment"),
+                description: diagnosticWithCode(6990),
+                documentationAnchor: false,
+                defaultValueDescription: "js-eng",
+            },
+        },
+        {
             name: "sourceMap",
             type: "Tristate",
             declaration: {
@@ -1832,6 +1847,7 @@ export const options: OptionsModel = {
             "useDefineForClassFields",
             "plugins",
             "moduleDetection",
+            "sourceDialect",
             "ignoreDeprecations",
         ],
     },
@@ -2225,6 +2241,16 @@ export const options: OptionsModel = {
                 { name: "react", value: { go: "core.JsxEmitReact" } },
             ],
         },
+        // A "js-" name and its "ts-" equivalent are the same dialect, so either applies to both JS and TS files.
+        sourceDialect: {
+            goName: "sourceDialectOptionMap",
+            values: [
+                { name: "js-eng", value: { go: "core.SourceDialectEng" } },
+                { name: "js-spa", value: { go: "core.SourceDialectSpa" } },
+                { name: "ts-eng", value: { go: "core.SourceDialectEng" } },
+                { name: "ts-spa", value: { go: "core.SourceDialectSpa" } },
+            ],
+        },
         newLine: {
             goName: "newLineOptionMap",
             values: [
@@ -2375,6 +2401,26 @@ export const options: OptionsModel = {
                 },
                 {
                     name: "LF",
+                    value: 2,
+                },
+            ],
+        },
+        {
+            name: "SourceDialect",
+            api: true,
+            comment: "SourceDialect is the jspeak dialect that a source file is written in. A dialect has its own spellings of\nkeywords and core identifiers, and can have its own grammar. A file selects it with a magic comment, such as\n`//# sourceDialect=ts-spa`, before its first token, as in v8-speak. The sourceDialect compiler option sets\nit for files without the comment.",
+            members: [
+                {
+                    name: "None",
+                    value: 0,
+                    comment: "Neither the file nor the compiler options select a dialect, so it is English.",
+                },
+                {
+                    name: "Eng",
+                    value: 1,
+                },
+                {
+                    name: "Spa",
                     value: 2,
                 },
             ],

@@ -961,6 +961,13 @@ var optionsForCompiler = []*CommandLineOption{
 		DefaultValueDescription: diagnostics.X_auto_Colon_Treat_files_with_imports_exports_import_meta_jsx_with_jsx_Colon_react_jsx_or_esm_format_with_module_Colon_node16_as_modules,
 	},
 	{
+		Name:                    "sourceDialect",
+		Kind:                    CommandLineOptionTypeEnum,
+		Category:                diagnostics.Language_and_Environment,
+		Description:             diagnostics.Specify_the_jspeak_dialect_of_source_files_that_have_no_sourceDialect_comment,
+		DefaultValueDescription: "js-eng",
+	},
+	{
 		Name:                    "ignoreDeprecations",
 		Kind:                    CommandLineOptionTypeString,
 		DefaultValueDescription: core.TSUnknown,
@@ -1353,6 +1360,13 @@ var jsxOptionMap = collections.NewOrderedMapFromList([]collections.MapEntry[stri
 	{Key: "react", Value: core.JsxEmitReact},
 })
 
+var sourceDialectOptionMap = collections.NewOrderedMapFromList([]collections.MapEntry[string, any]{
+	{Key: "js-eng", Value: core.SourceDialectEng},
+	{Key: "js-spa", Value: core.SourceDialectSpa},
+	{Key: "ts-eng", Value: core.SourceDialectEng},
+	{Key: "ts-spa", Value: core.SourceDialectSpa},
+})
+
 var newLineOptionMap = collections.NewOrderedMapFromList([]collections.MapEntry[string, any]{
 	{Key: "crlf", Value: core.NewLineKindCRLF},
 	{Key: "lf", Value: core.NewLineKindLF},
@@ -1365,6 +1379,7 @@ var commandLineOptionEnumMap = map[string]*collections.OrderedMap[string, any]{
 	"target":           targetOptionMap,
 	"moduleDetection":  moduleDetectionOptionMap,
 	"jsx":              jsxOptionMap,
+	"sourceDialect":    sourceDialectOptionMap,
 	"newLine":          newLineOptionMap,
 }
 

@@ -1,0 +1,74 @@
+//// [tests/cases/compiler/sourceDialectOption.ts] ////
+
+=== tsFile.ts ===
+exporta función duplica(valor: number) {
+>duplica : (valor: number) => number
+>valor : number
+
+    devuelve valor * 2;
+>valor * 2 : number
+>valor : number
+>2 : 2
+}
+
+=== jsFile.js ===
+exporta función triplica(/** @type {number} */ valor) {
+>triplica : (valor: number) => number
+>valor : number
+
+    devuelve valor * 3;
+>valor * 3 : number
+>valor : number
+>3 : 3
+}
+
+=== globals.d.ts ===
+declare función declarada(): vacío;
+>declarada : () => void
+
+=== commentEng.ts ===
+//# sourceDialect=ts-eng
+import { value } from "pkg";
+>value : number
+
+export function double() {
+>double : () => number
+
+    return value * 2;
+>value * 2 : number
+>value : number
+>2 : 2
+}
+
+=== commentSpa.ts ===
+//# sourceDialect=ts-spa
+importa { value } desde "pkg";
+>value : number
+
+exporta función doble() {
+>doble : () => number
+
+    devuelve value * 2;
+>value * 2 : number
+>value : number
+>2 : 2
+}
+
+=== node_modules/pkg/index.d.ts ===
+import { other } from "./other";
+>other : number
+
+export function packageFunction(): void;
+>packageFunction : () => void
+
+export const value: number;
+>value : number
+
+export { other };
+>other : number
+
+=== node_modules/pkg/other.d.ts ===
+//# sourceDialect=ts-spa
+exporta const other: number;
+>other : number
+

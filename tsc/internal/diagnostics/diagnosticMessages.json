@@ -5708,6 +5708,10 @@
         "category": "Message",
         "code": 6255
     },
+    "Specify the jspeak dialect of source files that have no 'sourceDialect' comment.": {
+        "category": "Message",
+        "code": 6990
+    },
     "Output Formatting": {
         "category": "Message",
         "code": 6256

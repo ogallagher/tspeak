@@ -1,6 +1,7 @@
 /** Metadata shared by the compiler options, declaration, and config schema generators. */
 
-import type messages from "../../../tsc/internal/diagnostics/diagnosticMessages.json";
+import assert from "node:assert";
+import messages from "../../../tsc/internal/diagnostics/diagnosticMessages.json" with { type: "json" };
 
 export interface DiagnosticMessage {
     go: `diagnostics.${string}`;
@@ -13,6 +14,13 @@ export function diagnostic(text: keyof typeof messages): DiagnosticMessage {
         .replace(/_+/g, "_").replace(/^_([^0-9])/, "$1").replace(/_+$/, "");
     if (!/^\p{Lu}/u.test(name)) name = (name.startsWith("_") ? "X" : "X_") + name;
     return { go: `diagnostics.${name}`, text };
+}
+
+/** Looks a message up by its code, so that diagnosticMessages.json is the only place that has its text. */
+export function diagnosticWithCode(code: number): DiagnosticMessage {
+    const text = (Object.keys(messages) as (keyof typeof messages)[]).find(text => messages[text].code === code);
+    assert(text, `Unknown diagnostic code: ${code}`);
+    return diagnostic(text);
 }
 
 export type GoValue = string | number | boolean | DiagnosticMessage | { go: `core.${string}`; };
@@ -30,7 +38,8 @@ export type CompilerOptionType =
     | "ModuleResolutionKind"
     | "ModuleDetectionKind"
     | "NewLineKind"
-    | "ScriptTarget";
+    | "ScriptTarget"
+    | "SourceDialect";
 
 export interface DeclarationMetadata {
     shortName?: string;
@@ -117,6 +126,7 @@ export type SchemaOnlyOption = {
 
 export interface OptionEnum {
     name: string;
+    comment?: string;
     api?: boolean;
     /** Generate a String method that rejects zero and unknown values. */
     stringer?: "name" | { enumMap: string; };

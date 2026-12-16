@@ -8,6 +8,7 @@ import { ModuleResolutionKind } from "../../enums/moduleResolutionKind.js";
 import { NewLineKind } from "../../enums/newLineKind.js";
 import { ScriptKind } from "../../enums/scriptKind.js";
 import { ScriptTarget } from "../../enums/scriptTarget.js";
+import { SourceDialect } from "../../enums/sourceDialect.js";
 import { SymbolOwnerKind } from "../../enums/symbolOwnerKind.js";
 import type {
     PathKey,
@@ -32,6 +33,7 @@ export { ModuleResolutionKind } from "../../enums/moduleResolutionKind.js";
 export { NewLineKind } from "../../enums/newLineKind.js";
 export { ScriptKind } from "../../enums/scriptKind.js";
 export { ScriptTarget } from "../../enums/scriptTarget.js";
+export { SourceDialect } from "../../enums/sourceDialect.js";
 export { SymbolOwnerKind } from "../../enums/symbolOwnerKind.js";
 export type { PathKey, RootedDirectoryPath, RootedFilePath, RootedPath } from "../ast/index.ts";
 export type { CompilerOptions, PluginImport } from "./compilerOptions.generated.ts";
@@ -2186,6 +2188,7 @@ export interface RawCompilerOptions {
     strictPropertyInitialization?: boolean | undefined;
     stripInternal?: boolean | undefined;
     skipDefaultLibCheck?: boolean | undefined;
+    sourceDialect?: SourceDialect | undefined;
     sourceMap?: boolean | undefined;
     sourceRoot?: string | undefined;
     suppressOutputPathCheck?: boolean | undefined;

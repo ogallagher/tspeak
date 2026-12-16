@@ -459,8 +459,13 @@ func (r *sourceDefResolver) getOrParseSourceFile(fileName tspath.RootedFilePath)
 	}
 	var sourceFile *ast.SourceFile
 	if text, ok := r.ls.ReadFile(fileName); ok {
+		pathKey := r.ls.program.PathKeyForFileName(fileName)
 		sourceFile = parser.ParseSourceFile(
-			ast.SourceFileParseOptions{FileName: fileName, PathKey: r.ls.program.PathKeyForFileName(fileName)},
+			ast.SourceFileParseOptions{
+				FileName:      fileName,
+				PathKey:       pathKey,
+				SourceDialect: r.ls.program.GetDefaultSourceDialect(ast.NewHasFileName(fileName, pathKey)),
+			},
 			text,
 			// A declaration map's `sources` entries are arbitrary strings, so the
 			// file name here may not have a recognized extension.

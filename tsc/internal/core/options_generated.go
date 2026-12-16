@@ -109,6 +109,7 @@ type CompilerOptions struct {
 	StrictPropertyInitialization           Tristate                     `json:"strictPropertyInitialization,omitzero"`
 	StripInternal                          Tristate                     `json:"stripInternal,omitzero"`
 	SkipDefaultLibCheck                    Tristate                     `json:"skipDefaultLibCheck,omitzero"`
+	SourceDialect                          SourceDialect                `json:"sourceDialect,omitzero"`
 	SourceMap                              Tristate                     `json:"sourceMap,omitzero"`
 	SourceRoot                             tspath.SourceMapLocation     `json:"sourceRoot,omitzero"`
 	SuppressOutputPathCheck                Tristate                     `json:"suppressOutputPathCheck,omitzero"`
@@ -256,6 +257,7 @@ func (options *CompilerOptions) Clone() *CompilerOptions {
 		StrictPropertyInitialization:            options.StrictPropertyInitialization,
 		StripInternal:                           options.StripInternal,
 		SkipDefaultLibCheck:                     options.SkipDefaultLibCheck,
+		SourceDialect:                           options.SourceDialect,
 		SourceMap:                               options.SourceMap,
 		SourceRoot:                              options.SourceRoot,
 		SuppressOutputPathCheck:                 options.SuppressOutputPathCheck,
@@ -583,6 +585,9 @@ func (options *CompilerOptions) Equals(other *CompilerOptions) bool {
 	if options.SkipDefaultLibCheck != other.SkipDefaultLibCheck {
 		return false
 	}
+	if options.SourceDialect != other.SourceDialect {
+		return false
+	}
 	if options.SourceMap != other.SourceMap {
 		return false
 	}
@@ -775,6 +780,19 @@ const (
 	NewLineKindNone NewLineKind = 0
 	NewLineKindCRLF NewLineKind = 1
 	NewLineKindLF   NewLineKind = 2
+)
+
+// SourceDialect is the jspeak dialect that a source file is written in. A dialect has its own spellings of
+// keywords and core identifiers, and can have its own grammar. A file selects it with a magic comment, such as
+// `//# sourceDialect=ts-spa`, before its first token, as in v8-speak. The sourceDialect compiler option sets
+// it for files without the comment.
+type SourceDialect int32
+
+const (
+	// Neither the file nor the compiler options select a dialect, so it is English.
+	SourceDialectNone SourceDialect = 0
+	SourceDialectEng  SourceDialect = 1
+	SourceDialectSpa  SourceDialect = 2
 )
 
 type ScriptTarget int32

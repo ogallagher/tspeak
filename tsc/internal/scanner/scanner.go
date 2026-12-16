@@ -213,7 +213,7 @@ func lookupKeywordInDialect(dialect core.SourceDialect, str string) ast.Kind {
 	if dialect == core.SourceDialectNone || dialect == core.SourceDialectEng {
 		return lookupKeyword(str)
 	}
-	if int(dialect) < len(dialectKeywordTable) {
+	if dialect > 0 && int(dialect) < len(dialectKeywordTable) {
 		return dialectKeywordTable[dialect][str]
 	}
 	return ast.KindUnknown

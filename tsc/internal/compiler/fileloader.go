@@ -438,9 +438,35 @@ func (p *fileLoader) parseSourceFile(ctx context.Context, t *parseTask) *ast.Sou
 		ExternalModuleIndicatorOptions: ast.GetExternalModuleIndicatorOptions(t.normalizedFilePath, options, t.metadata),
 	}
 	if p.opts.Config.GetContentMapperForFileName(t.normalizedFilePath) != nil {
+		// The parser reads the content mapper's output, not the file itself, and mappers write English.
 		return p.parseContentMappedFile(parseOptions)
 	}
+	if t.libFile == nil {
+		parseOptions.SourceDialect = getDefaultSourceDialect(t, options, p.projectReferences.projectReferenceFileMapper, p.defaultLibraryPath, p.caseSensitivity)
+	}
 	return p.host.GetSourceFile(parseOptions)
+}
+
+// getDefaultSourceDialect returns the dialect of a file that has no sourceDialect comment. It is the
+// sourceDialect option of the file's project, except for files that were not written for that project's
+// option, which are English:
+//   - the default library;
+//   - packages in node_modules;
+//   - declaration files that a referenced project emits, since declaration emit writes English keywords.
+func getDefaultSourceDialect(
+	file ast.HasFileName,
+	options *core.CompilerOptions,
+	projectReferences *projectReferenceFileMapper,
+	defaultLibraryPath tspath.RootedDirectoryPath,
+	caseSensitivity tspath.CaseSensitivity,
+) core.SourceDialect {
+	if !options.SourceDialect.IsValid() ||
+		file.FileName().ContainsLowercaseDirectorySequence("/node_modules/") ||
+		caseSensitivity.ContainsFilePath(defaultLibraryPath, file.FileName()) ||
+		projectReferences.getProjectReferenceFromOutputDts(file.PathKey()) != nil {
+		return core.SourceDialectNone
+	}
+	return options.SourceDialect
 }
 
 // parseContentMappedFile produces a content-mapped virtual source file via the host's content

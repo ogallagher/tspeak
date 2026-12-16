@@ -1,0 +1,87 @@
+//// [tests/cases/compiler/sourceDialectOption.ts] ////
+
+=== tsFile.ts ===
+exporta función duplica(valor: number) {
+>exporta : any
+>función : any
+>duplica(valor: number) : any
+>duplica : any
+>valor : any
+>number : any
+
+    devuelve valor * 2;
+>devuelve : any
+>valor * 2 : number
+>valor : any
+>2 : 2
+}
+
+=== jsFile.js ===
+exporta función triplica(/** @type {number} */ valor) {
+>exporta : any
+>función : any
+>triplica(/** @type {number} */ valor) : any
+>triplica : any
+>valor : any
+
+    devuelve valor * 3;
+>devuelve : any
+>valor * 3 : number
+>valor : any
+>3 : 3
+}
+
+=== globals.d.ts ===
+declare función declarada(): vacío;
+>declare : any
+>función : any
+>declarada() : any
+>declarada : any
+>vacío : any
+
+=== commentEng.ts ===
+//# sourceDialect=ts-eng
+import { value } from "pkg";
+>value : number
+
+export function double() {
+>double : () => number
+
+    return value * 2;
+>value * 2 : number
+>value : number
+>2 : 2
+}
+
+=== commentSpa.ts ===
+//# sourceDialect=ts-spa
+importa { value } desde "pkg";
+>value : number
+
+exporta función doble() {
+>doble : () => number
+
+    devuelve value * 2;
+>value * 2 : number
+>value : number
+>2 : 2
+}
+
+=== node_modules/pkg/index.d.ts ===
+import { other } from "./other";
+>other : number
+
+export function packageFunction(): void;
+>packageFunction : () => void
+
+export const value: number;
+>value : number
+
+export { other };
+>other : number
+
+=== node_modules/pkg/other.d.ts ===
+//# sourceDialect=ts-spa
+exporta const other: number;
+>other : number
+

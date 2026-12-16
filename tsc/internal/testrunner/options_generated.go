@@ -82,6 +82,7 @@ var compilerVaryBy = collections.NewSetFromItems(
 	"singlethreaded",
 	"skipdefaultlibcheck",
 	"skiplibcheck",
+	"sourcedialect",
 	"sourcemap",
 	"stabletypeordering",
 	"strict",

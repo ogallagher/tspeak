@@ -229,7 +229,7 @@ import type {
 } from "./types.ts";
 
 export type { RootedDirectoryPath, RootedFilePath, RootedPath } from "../../ast/index.ts";
-export { ModuleDetectionKind, NewLineKind, type PluginImport, ScriptTarget } from "../compilerOptions.generated.ts";
+export { ModuleDetectionKind, NewLineKind, type PluginImport, ScriptTarget, SourceDialect } from "../compilerOptions.generated.ts";
 export { flattenDiagnosticMessage, formatDiagnostics, formatDiagnosticsWithColorAndContext } from "../diagnosticFormatter.ts";
 export { sortAndDeduplicateDiagnostics } from "../diagnosticUtils.ts";
 export type { ClientTransportOptions, TransportOptionsBase } from "../options.ts";

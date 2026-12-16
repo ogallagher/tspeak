@@ -1,0 +1,66 @@
+//// [tests/cases/compiler/sourceDialectOption.ts] ////
+
+=== tsFile.ts ===
+exporta función duplica(valor: number) {
+>duplica : Symbol(duplica, Decl(tsFile.ts, 0, 0))
+>valor : Symbol(valor, Decl(tsFile.ts, 0, 24))
+
+    devuelve valor * 2;
+>valor : Symbol(valor, Decl(tsFile.ts, 0, 24))
+}
+
+=== jsFile.js ===
+exporta función triplica(/** @type {number} */ valor) {
+>triplica : Symbol(triplica, Decl(jsFile.js, 0, 0))
+>valor : Symbol(valor, Decl(jsFile.js, 0, 25))
+
+    devuelve valor * 3;
+>valor : Symbol(valor, Decl(jsFile.js, 0, 25))
+}
+
+=== globals.d.ts ===
+declare función declarada(): vacío;
+>declarada : Symbol(declarada, Decl(globals.d.ts, 0, 0))
+
+=== commentEng.ts ===
+//# sourceDialect=ts-eng
+import { value } from "pkg";
+>value : Symbol(value, Decl(commentEng.ts, 1, 8))
+
+export function double() {
+>double : Symbol(double, Decl(commentEng.ts, 1, 28))
+
+    return value * 2;
+>value : Symbol(value, Decl(commentEng.ts, 1, 8))
+}
+
+=== commentSpa.ts ===
+//# sourceDialect=ts-spa
+importa { value } desde "pkg";
+>value : Symbol(value, Decl(commentSpa.ts, 1, 9))
+
+exporta función doble() {
+>doble : Symbol(doble, Decl(commentSpa.ts, 1, 30))
+
+    devuelve value * 2;
+>value : Symbol(value, Decl(commentSpa.ts, 1, 9))
+}
+
+=== node_modules/pkg/index.d.ts ===
+import { other } from "./other";
+>other : Symbol(other, Decl(index.d.ts, 0, 8))
+
+export function packageFunction(): void;
+>packageFunction : Symbol(packageFunction, Decl(index.d.ts, 0, 32))
+
+export const value: number;
+>value : Symbol(value, Decl(index.d.ts, 2, 12))
+
+export { other };
+>other : Symbol(other, Decl(index.d.ts, 3, 8))
+
+=== node_modules/pkg/other.d.ts ===
+//# sourceDialect=ts-spa
+exporta const other: number;
+>other : Symbol(other, Decl(other.d.ts, 1, 13))
+

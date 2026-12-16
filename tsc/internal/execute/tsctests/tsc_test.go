@@ -274,6 +274,42 @@ func TestTscCommandline(t *testing.T) {
 			commandLineArgs: []string{"--moduleResolution", "nodenext ", "first.ts", "--module", "nodenext", "--target", "esnext", "--moduleDetection", "auto", "--jsx", "react", "--newLine", "crlf"},
 		},
 		{
+			subScenario: "sourceDialect option",
+			files: FileMap{
+				"/home/src/workspaces/project/first.ts": "exporta const a: number = 1;",
+			},
+			commandLineArgs: []string{"--sourceDialect", "js-spa", "first.ts"},
+		},
+		{
+			subScenario:     "sourceDialect option with an unknown name",
+			commandLineArgs: []string{"--sourceDialect", "js-unknown", "first.ts"},
+		},
+		{
+			subScenario: "sourceDialect in tsconfig",
+			files: FileMap{
+				"/home/src/workspaces/project/spa.ts":        "exporta const a: number = 1;",
+				"/home/src/workspaces/project/eng.ts":        "//# sourceDialect=ts-eng\nexport const b: number = 1;",
+				"/home/src/workspaces/project/tsconfig.json": `{ "compilerOptions": { "sourceDialect": "ts-spa" } }`,
+			},
+			commandLineArgs: []string{"-p", "."},
+		},
+		{
+			subScenario: "sourceDialect in tsconfig with an unknown name",
+			files: FileMap{
+				"/home/src/workspaces/project/first.ts":      "export const a = 1;",
+				"/home/src/workspaces/project/tsconfig.json": `{ "compilerOptions": { "sourceDialect": "ts-unknown" } }`,
+			},
+			commandLineArgs: []string{"-p", "."},
+		},
+		{
+			subScenario: "sourceDialect in showConfig",
+			files: FileMap{
+				"/home/src/workspaces/project/first.ts":      "exporta const a = 1;",
+				"/home/src/workspaces/project/tsconfig.json": `{ "compilerOptions": { "sourceDialect": "ts-spa" } }`,
+			},
+			commandLineArgs: []string{"-p", ".", "--showConfig"},
+		},
+		{
 			subScenario: "Reject removed watch interval option",
 			files: FileMap{
 				"/home/src/workspaces/project/first.ts": `export const a = 1`,
@@ -4724,6 +4760,34 @@ let value: ReferencedType;`,
 			},
 			cwd:             "/home/src/workspaces/solution",
 			commandLineArgs: []string{"--p", "project"},
+		},
+		{
+			// Each project uses its own sourceDialect. The declaration files that build writes are English, also
+			// for the js-spa projects.
+			subScenario: "each project uses its own sourceDialect",
+			files: FileMap{
+				"/home/src/workspaces/solution/eng/index.ts": "export function eng(): void {}",
+				"/home/src/workspaces/solution/eng/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"compilerOptions": { "composite": true }
+				}`),
+				"/home/src/workspaces/solution/spa/index.ts": "exporta función spa(): vacío {}",
+				"/home/src/workspaces/solution/spa/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"compilerOptions": { "composite": true, "sourceDialect": "js-spa" }
+				}`),
+				"/home/src/workspaces/solution/app/index.ts": stringtestutil.Dedent(`
+				importa { eng } desde "../eng";
+				importa { spa } desde "../spa";
+				exporta const results = [eng(), spa()];`),
+				"/home/src/workspaces/solution/app/tsconfig.json": stringtestutil.Dedent(`
+				{
+					"compilerOptions": { "composite": true, "sourceDialect": "js-spa" },
+					"references": [{ "path": "../eng" }, { "path": "../spa" }]
+				}`),
+			},
+			cwd:             "/home/src/workspaces/solution",
+			commandLineArgs: []string{"--build", "app", "--verbose"},
 		},
 		{
 			subScenario: "default import interop uses referenced project settings",

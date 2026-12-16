@@ -1640,6 +1640,32 @@
                     "default": false,
                     "markdownDescription": "Skip type checking .d.ts files that are included with TypeScript.\n\nSee the [TSConfig reference](https://www.typescriptlang.org/tsconfig/#skipDefaultLibCheck)."
                 },
+                "sourceDialect": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "anyOf": [
+                                {
+                                    "enum": [
+                                        "js-eng",
+                                        "js-spa",
+                                        "ts-eng",
+                                        "ts-spa"
+                                    ]
+                                },
+                                {
+                                    "pattern": "^([Jj][Ss]-[Ee][Nn][Gg]|[Jj][Ss]-[Ss][Pp][Aa]|[Tt][Ss]-[Ee][Nn][Gg]|[Tt][Ss]-[Ss][Pp][Aa])$"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "Specify the jspeak dialect of source files that have no 'sourceDialect' comment.",
+                    "default": "js-eng",
+                    "markdownDescription": "Specify the jspeak dialect of source files that have no 'sourceDialect' comment."
+                },
                 "sourceMap": {
                     "anyOf": [
                         {

@@ -1388,6 +1388,13 @@ func TestBuildModuleDetectionOptionChanges(t *testing.T) {
 	testCompilerOptionChanges(t, tests)
 }
 
+func TestBuildSourceDialectOptionChanges(t *testing.T) {
+	t.Parallel()
+	testCompilerOptionChanges(t, []compilerOptionChangeTest{
+		{option: "sourceDialect", values: [2]any{nil, "js-spa"}, files: FileMap{"index.ts": "exporta const value: number = 1;\n"}},
+	})
+}
+
 func TestBuildTypeCheckingOptionChanges(t *testing.T) {
 	t.Parallel()
 	nullable := FileMap{"index.ts": "declare const input: string | undefined;\nexport const result = input;\n"}

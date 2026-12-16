@@ -41,6 +41,18 @@ func TestSourceDialectPseudoKeywords(t *testing.T) {
 	assert.DeepEqual(t, PseudoKeywordSpellings("eval"), []string{"eval"})
 }
 
+func TestSourceDialectIsValid(t *testing.T) {
+	t.Parallel()
+	for _, dialect := range []SourceDialect{SourceDialectNone, SourceDialectEng, SourceDialectSpa} {
+		assert.Assert(t, dialect.IsValid(), "dialect %d", dialect)
+	}
+	for _, dialect := range []SourceDialect{-1, 255} {
+		assert.Assert(t, !dialect.IsValid(), "dialect %d", dialect)
+		assert.Equal(t, dialect.PseudoKeywordName("arguments"), "")
+		assert.Equal(t, dialect.PseudoKeywordSpelling("arguments"), "arguments")
+	}
+}
+
 func TestSourceDialectDirectives(t *testing.T) {
 	t.Parallel()
 	assert.Equal(t, SourceDialectSpa.DirectiveText("usa estricto"), "use strict")

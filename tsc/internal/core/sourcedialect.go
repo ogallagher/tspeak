@@ -5,20 +5,14 @@ import (
 	"strings"
 )
 
-// SourceDialect is the natural language that a source file's keywords are written in. A file selects it
-// with a magic comment, such as `//# sourceDialect=ts-spa`, before its first token, as in v8-speak.
-type SourceDialect uint8
-
-const (
-	// SourceDialectNone means that the file has no sourceDialect comment.
-	SourceDialectNone SourceDialect = iota
-	SourceDialectEng
-	SourceDialectSpa
-)
-
 var sourceDialectSuffixes = [...]string{
 	SourceDialectEng: "eng",
 	SourceDialectSpa: "spa",
+}
+
+// IsValid reports whether d is one of the SourceDialect constants. API clients can send other numbers.
+func (d SourceDialect) IsValid() bool {
+	return d >= SourceDialectNone && int(d) < len(sourceDialectSuffixes)
 }
 
 // SourceDialectFamily decides which dialect names a file accepts: JS files accept "js-" names, and TS files
@@ -101,7 +95,7 @@ func (d SourceDialect) englishText(tables []map[string]string, text string) stri
 	if d == SourceDialectNone || d == SourceDialectEng {
 		return text
 	}
-	if int(d) < len(tables) {
+	if d > 0 && int(d) < len(tables) {
 		return tables[d][text]
 	}
 	return ""
@@ -113,7 +107,7 @@ func (d SourceDialect) PseudoKeywordSpelling(name string) string {
 	if d == SourceDialectNone || d == SourceDialectEng {
 		return name
 	}
-	if int(d) < len(dialectTextToPseudoKeyword) {
+	if d > 0 && int(d) < len(dialectTextToPseudoKeyword) {
 		for text, n := range dialectTextToPseudoKeyword[d] {
 			if n == name {
 				return text

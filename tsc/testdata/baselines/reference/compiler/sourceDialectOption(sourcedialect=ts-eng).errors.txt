@@ -1,0 +1,126 @@
+globals.d.ts(1,1): error TS2304: Cannot find name 'declare'.
+globals.d.ts(1,9): error TS1434: Unexpected keyword or identifier.
+globals.d.ts(1,9): error TS2304: Cannot find name 'función'.
+globals.d.ts(1,17): error TS2304: Cannot find name 'declarada'.
+globals.d.ts(1,28): error TS1005: ';' expected.
+globals.d.ts(1,30): error TS2304: Cannot find name 'vacío'.
+jsFile.js(1,1): error TS1435: Unknown keyword or identifier. Did you mean 'export'?
+jsFile.js(1,1): error TS2304: Cannot find name 'exporta'.
+jsFile.js(1,9): error TS1434: Unexpected keyword or identifier.
+jsFile.js(1,9): error TS2304: Cannot find name 'función'.
+jsFile.js(1,17): error TS2304: Cannot find name 'triplica'.
+jsFile.js(1,48): error TS2304: Cannot find name 'valor'.
+jsFile.js(1,55): error TS1005: ';' expected.
+jsFile.js(2,5): error TS1434: Unexpected keyword or identifier.
+jsFile.js(2,5): error TS2304: Cannot find name 'devuelve'.
+jsFile.js(2,14): error TS2304: Cannot find name 'valor'.
+tsFile.ts(1,1): error TS1435: Unknown keyword or identifier. Did you mean 'export'?
+tsFile.ts(1,1): error TS2304: Cannot find name 'exporta'.
+tsFile.ts(1,9): error TS1434: Unexpected keyword or identifier.
+tsFile.ts(1,9): error TS2304: Cannot find name 'función'.
+tsFile.ts(1,17): error TS2304: Cannot find name 'duplica'.
+tsFile.ts(1,25): error TS2304: Cannot find name 'valor'.
+tsFile.ts(1,30): error TS1005: ',' expected.
+tsFile.ts(1,32): error TS2693: 'number' only refers to a type, but is being used as a value here.
+tsFile.ts(1,40): error TS1005: ';' expected.
+tsFile.ts(2,5): error TS1434: Unexpected keyword or identifier.
+tsFile.ts(2,5): error TS2304: Cannot find name 'devuelve'.
+tsFile.ts(2,14): error TS2304: Cannot find name 'valor'.
+
+
+==== tsFile.ts (12 errors) ====
+    exporta función duplica(valor: number) {
+    ~~~~~~~
+!!! error TS1435: Unknown keyword or identifier. Did you mean 'export'?
+    ~~~~~~~
+!!! error TS2304: Cannot find name 'exporta'.
+            ~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+            ~~~~~~~
+!!! error TS2304: Cannot find name 'función'.
+                    ~~~~~~~
+!!! error TS2304: Cannot find name 'duplica'.
+                            ~~~~~
+!!! error TS2304: Cannot find name 'valor'.
+                                 ~
+!!! error TS1005: ',' expected.
+                                   ~~~~~~
+!!! error TS2693: 'number' only refers to a type, but is being used as a value here.
+                                           ~
+!!! error TS1005: ';' expected.
+        devuelve valor * 2;
+        ~~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+        ~~~~~~~~
+!!! error TS2304: Cannot find name 'devuelve'.
+                 ~~~~~
+!!! error TS2304: Cannot find name 'valor'.
+    }
+    
+==== jsFile.js (10 errors) ====
+    exporta función triplica(/** @type {number} */ valor) {
+    ~~~~~~~
+!!! error TS1435: Unknown keyword or identifier. Did you mean 'export'?
+    ~~~~~~~
+!!! error TS2304: Cannot find name 'exporta'.
+            ~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+            ~~~~~~~
+!!! error TS2304: Cannot find name 'función'.
+                    ~~~~~~~~
+!!! error TS2304: Cannot find name 'triplica'.
+                                                   ~~~~~
+!!! error TS2304: Cannot find name 'valor'.
+                                                          ~
+!!! error TS1005: ';' expected.
+        devuelve valor * 3;
+        ~~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+        ~~~~~~~~
+!!! error TS2304: Cannot find name 'devuelve'.
+                 ~~~~~
+!!! error TS2304: Cannot find name 'valor'.
+    }
+    
+==== globals.d.ts (6 errors) ====
+    declare función declarada(): vacío;
+    ~~~~~~~
+!!! error TS2304: Cannot find name 'declare'.
+            ~~~~~~~
+!!! error TS1434: Unexpected keyword or identifier.
+            ~~~~~~~
+!!! error TS2304: Cannot find name 'función'.
+                    ~~~~~~~~~
+!!! error TS2304: Cannot find name 'declarada'.
+                               ~
+!!! error TS1005: ';' expected.
+                                 ~~~~~
+!!! error TS2304: Cannot find name 'vacío'.
+    
+==== commentEng.ts (0 errors) ====
+    //# sourceDialect=ts-eng
+    import { value } from "pkg";
+    export function double() {
+        return value * 2;
+    }
+    
+==== commentSpa.ts (0 errors) ====
+    //# sourceDialect=ts-spa
+    importa { value } desde "pkg";
+    exporta función doble() {
+        devuelve value * 2;
+    }
+    
+==== node_modules/pkg/package.json (0 errors) ====
+    { "name": "pkg", "version": "1.0.0", "types": "index.d.ts" }
+    
+==== node_modules/pkg/index.d.ts (0 errors) ====
+    import { other } from "./other";
+    export function packageFunction(): void;
+    export const value: number;
+    export { other };
+    
+==== node_modules/pkg/other.d.ts (0 errors) ====
+    //# sourceDialect=ts-spa
+    exporta const other: number;
+    

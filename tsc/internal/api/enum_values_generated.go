@@ -872,6 +872,11 @@ func main() {
 			"CRLF": toInt32(core.NewLineKindCRLF),
 			"LF":   toInt32(core.NewLineKindLF),
 		},
+		"SourceDialect": {
+			"None": toInt32(core.SourceDialectNone),
+			"Eng":  toInt32(core.SourceDialectEng),
+			"Spa":  toInt32(core.SourceDialectSpa),
+		},
 		"ScriptTarget": {
 			"ES2015": toInt32(core.ScriptTargetES2015),
 			"ES2016": toInt32(core.ScriptTargetES2016),
@@ -904,11 +909,6 @@ func main() {
 			"TS":      toInt32(core.ScriptKindTS),
 			"TSX":     toInt32(core.ScriptKindTSX),
 			"JSON":    toInt32(core.ScriptKindJSON),
-		},
-		"SourceDialect": {
-			"None": toInt32(core.SourceDialectNone),
-			"Eng":  toInt32(core.SourceDialectEng),
-			"Spa":  toInt32(core.SourceDialectSpa),
 		},
 		"CaseSensitivity": {
 			"Insensitive": toInt32(tspath.CaseInsensitive),

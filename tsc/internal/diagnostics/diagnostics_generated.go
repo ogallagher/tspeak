@@ -3404,6 +3404,8 @@ var Deduplicate_packages_with_the_same_name_and_version = &Message{code: 6939, c
 
 var Allow_loading_external_content_mapper_plugins_that_execute_code_during_compilation = &Message{code: 6940, category: CategoryMessage, key: "Allow_loading_external_content_mapper_plugins_that_execute_code_during_compilation_6940", text: "Allow loading external content mapper plugins that execute code during compilation."}
 
+var Specify_the_jspeak_dialect_of_source_files_that_have_no_sourceDialect_comment = &Message{code: 6990, category: CategoryMessage, key: "Specify_the_jspeak_dialect_of_source_files_that_have_no_sourceDialect_comment_6990", text: "Specify the jspeak dialect of source files that have no 'sourceDialect' comment."}
+
 var Variable_0_implicitly_has_an_1_type = &Message{code: 7005, category: CategoryError, key: "Variable_0_implicitly_has_an_1_type_7005", text: "Variable '{0}' implicitly has an '{1}' type."}
 
 var Parameter_0_implicitly_has_an_1_type = &Message{code: 7006, category: CategoryError, key: "Parameter_0_implicitly_has_an_1_type_7006", text: "Parameter '{0}' implicitly has an '{1}' type."}
@@ -6204,6 +6206,7 @@ var allMessages = [...]**Message{
 	&Set_the_number_of_projects_to_build_concurrently,
 	&Deduplicate_packages_with_the_same_name_and_version,
 	&Allow_loading_external_content_mapper_plugins_that_execute_code_during_compilation,
+	&Specify_the_jspeak_dialect_of_source_files_that_have_no_sourceDialect_comment,
 	&Variable_0_implicitly_has_an_1_type,
 	&Parameter_0_implicitly_has_an_1_type,
 	&Member_0_implicitly_has_an_1_type,

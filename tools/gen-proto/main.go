@@ -535,6 +535,8 @@ func (r *typeRenderer) namedType(named *types.Named) string {
 		return r.importType("NewLineKind", "../../enums/newLineKind.js")
 	case "github.com/microsoft/TypeScript/tsc/internal/core.ScriptTarget":
 		return r.importType("ScriptTarget", "../../enums/scriptTarget.js")
+	case "github.com/microsoft/TypeScript/tsc/internal/core.SourceDialect":
+		return r.importType("SourceDialect", "../../enums/sourceDialect.js")
 	case "github.com/microsoft/TypeScript/tsc/internal/core.ScriptKind":
 		return r.importType("ScriptKind", "../../enums/scriptKind.js")
 	case "github.com/microsoft/TypeScript/tsc/internal/tspath.RootedPath":

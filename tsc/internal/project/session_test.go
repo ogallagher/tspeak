@@ -394,6 +394,46 @@ import "https://esm.sh/preact#main";`
 			assert.Assert(t, programAfter.GetSourceFile("/home/projects/TS/p1/y.ts") != nil)
 		})
 
+		t.Run("sourceDialect option applies to open files and follows config changes", func(t *testing.T) {
+			t.Parallel()
+			const configFile = "/home/projects/TS/p1/tsconfig.json"
+			const indexFile = "/home/projects/TS/p1/src/index.ts"
+			const commentFile = "/home/projects/TS/p1/src/comment.ts"
+			config := func(dialect string) string {
+				return `{ "compilerOptions": { "noLib": true, "sourceDialect": "` + dialect + `" }, "include": ["src"] }`
+			}
+			files := map[string]any{
+				configFile:  config("js-spa"),
+				indexFile:   "exporta const x = 1;",
+				commentFile: "//# sourceDialect=ts-eng\nexport const y = 1;",
+			}
+			session, utils := projecttestutil.Setup(files)
+			session.DidOpenFile(context.Background(), "file://"+indexFile, 1, files[indexFile].(string), lsproto.LanguageKindTypeScript)
+
+			check := func(expected core.SourceDialect, expectedErrors bool) {
+				t.Helper()
+				ls, err := session.GetLanguageService(context.Background(), "file://"+indexFile)
+				assert.NilError(t, err)
+				index := ls.GetProgram().GetSourceFile(indexFile)
+				assert.Equal(t, index.SourceDialect, expected)
+				assert.Equal(t, len(index.Diagnostics()) > 0, expectedErrors)
+				assert.Equal(t, ls.GetProgram().GetSourceFile(commentFile).SourceDialect, core.SourceDialectEng)
+			}
+			check(core.SourceDialectSpa, false)
+
+			// An edit keeps the default dialect.
+			session.DidChangeFile(context.Background(), "file://"+indexFile, 2, []lsproto.TextDocumentContentChangePartialOrWholeDocument{
+				{WholeDocument: &lsproto.TextDocumentContentChangeWholeDocument{Text: "exporta const x = 2;"}},
+			})
+			check(core.SourceDialectSpa, false)
+
+			assert.NilError(t, utils.FS().WriteFile(configFile, config("js-eng")))
+			session.DidChangeWatchedFiles(context.Background(), []*lsproto.FileEvent{
+				{Type: lsproto.FileChangeTypeChanged, Uri: "file://" + configFile},
+			})
+			check(core.SourceDialectEng, true)
+		})
+
 		t.Run("single-file change followed by config change reloads program", func(t *testing.T) {
 			t.Parallel()
 			files := maps.Clone(defaultFiles)

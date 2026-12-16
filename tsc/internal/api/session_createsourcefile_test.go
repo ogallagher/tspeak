@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/microsoft/TypeScript/tsc/internal/api/encoder"
+	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/lsp/lsproto"
 	"github.com/microsoft/TypeScript/tsc/internal/testutil/projecttestutil"
@@ -150,6 +151,28 @@ func TestCreateSourceFile(t *testing.T) {
 		_, err = session.handleReleaseSourceFile(&ReleaseSourceFileParams{Lease: result.Lease})
 		assert.NilError(t, err)
 		assert.Assert(t, session.snapshotHost.AcquireExistingSourceFile(key) == nil)
+	})
+
+	t.Run("descriptor keeps the default dialect", func(t *testing.T) {
+		t.Parallel()
+
+		lease := session.acquireSourceFile(ast.SourceFileParseOptions{
+			FileName:      "/src/dialect.ts",
+			PathKey:       "/src/dialect.ts",
+			SourceDialect: core.SourceDialectSpa,
+		}, "exporta const x = 1;", core.ScriptKindTS)
+		defer lease.Release()
+		descriptor := newSourceFileDescriptor(lease.SourceFile())
+		key, err := descriptor.parseCacheKey()
+		assert.NilError(t, err)
+		acquired := session.snapshotHost.AcquireExistingSourceFile(key)
+		assert.Assert(t, acquired != nil)
+		defer acquired.Release()
+		assert.Assert(t, acquired.SourceFile() == lease.SourceFile())
+
+		descriptor.ParseOptionsKey = "4000"
+		_, err = descriptor.parseCacheKey()
+		assert.ErrorContains(t, err, "invalid parse options key")
 	})
 
 	t.Run("retain cache miss", func(t *testing.T) {

@@ -2390,19 +2390,21 @@ func (d SourceFileDescriptor) parseCacheKey() (project.ParseCacheKey, error) {
 		return project.ParseCacheKey{}, fmt.Errorf("invalid content hash: %w", err)
 	}
 	parseOptionsKey, err := strconv.ParseUint(d.ParseOptionsKey, 10, 32)
-	if err != nil || parseOptionsKey&^3 != 0 {
+	if err != nil {
+		return project.ParseCacheKey{}, fmt.Errorf("invalid parse options key %q", d.ParseOptionsKey)
+	}
+	externalModuleIndicatorOptions, sourceDialect := encoder.DecodeParseOptions(uint32(parseOptionsKey))
+	if !sourceDialect.IsValid() {
 		return project.ParseCacheKey{}, fmt.Errorf("invalid parse options key %q", d.ParseOptionsKey)
 	}
 	if !isValidCreateSourceFileScriptKind(d.ScriptKind) {
 		return project.ParseCacheKey{}, fmt.Errorf("invalid script kind %d", d.ScriptKind)
 	}
 	return project.NewParseCacheKey(ast.SourceFileParseOptions{
-		FileName: d.FileName,
-		PathKey:  d.Path,
-		ExternalModuleIndicatorOptions: ast.ExternalModuleIndicatorOptions{
-			JSX:   parseOptionsKey&1 != 0,
-			Force: parseOptionsKey&2 != 0,
-		},
+		FileName:                       d.FileName,
+		PathKey:                        d.Path,
+		ExternalModuleIndicatorOptions: externalModuleIndicatorOptions,
+		SourceDialect:                  sourceDialect,
 	}, xxh3.Uint128{Hi: hi, Lo: lo}, d.ScriptKind), nil
 }
 

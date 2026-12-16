@@ -53,6 +53,21 @@ func TestOptionEnumStrings(t *testing.T) {
 	}
 }
 
+// TestSourceDialectOptionNames checks that the option accepts the names that a sourceDialect comment accepts.
+func TestSourceDialectOptionNames(t *testing.T) {
+	t.Parallel()
+	optionMap := CommandLineCompilerOptionsMap.Get("sourceDialect").EnumMap()
+	names := core.SourceDialectFamilyTS.DialectNames() // Includes the JS names.
+	if optionMap.Size() != len(names) {
+		t.Errorf("got %d names, want %v", optionMap.Size(), names)
+	}
+	for _, name := range names {
+		if got, want := optionMap.GetOrZero(name), core.SourceDialectFamilyTS.ParseDialectName(name); got != want {
+			t.Errorf("%s: got %v, want %v", name, got, want)
+		}
+	}
+}
+
 func TestGeneratedCompilerOptionParsingAndClone(t *testing.T) {
 	t.Parallel()
 

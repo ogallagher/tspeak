@@ -337,15 +337,12 @@ func (d *astDecoder) decodeExtendedData_SourceFile(data uint32, childIndices []i
 	}
 
 	// Recover parse options from header.
-	parseOpts := readLE32(d.raw, HeaderOffsetParseOptions)
+	externalModuleIndicatorOptions, defaultDialect := DecodeParseOptions(readLE32(d.raw, HeaderOffsetParseOptions))
 	opts := ast.SourceFileParseOptions{
-		FileName: typedFileName,
-		PathKey:  path,
-		ExternalModuleIndicatorOptions: ast.ExternalModuleIndicatorOptions{
-			JSX:   parseOpts&1 != 0,
-			Force: parseOpts&2 != 0,
-		},
-		SourceDialect: core.SourceDialect(parseOpts >> 2),
+		FileName:                       typedFileName,
+		PathKey:                        path,
+		ExternalModuleIndicatorOptions: externalModuleIndicatorOptions,
+		SourceDialect:                  defaultDialect,
 	}
 
 	// Collect children: first is statements NodeList, second is EndOfFile.

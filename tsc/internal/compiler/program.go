@@ -1982,6 +1982,15 @@ func (p *Program) IsSourceFileDefaultLibrary(path tspath.PathKey) bool {
 	return ok
 }
 
+// GetDefaultSourceDialect returns the dialect of a file that has no sourceDialect comment, as if the file
+// were part of this program.
+func (p *Program) GetDefaultSourceDialect(file ast.HasFileName) core.SourceDialect {
+	if p.IsSourceFileDefaultLibrary(file.PathKey()) {
+		return core.SourceDialectNone
+	}
+	return getDefaultSourceDialect(file, p.projectReferenceFileMapper.getCompilerOptionsForFile(file), p.projectReferenceFileMapper, p.Host().DefaultLibraryPath(), p.caseSensitivity)
+}
+
 func (p *Program) IsGlobalTypingsFile(fileName tspath.RootedFilePath) bool {
 	if !fileName.IsDeclarationFile() {
 		return false
