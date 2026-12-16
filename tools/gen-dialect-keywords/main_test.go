@@ -113,11 +113,6 @@ func TestGenerate(t *testing.T) {
 		`"de": ast.KindOfKeyword,`,
 		`"constructor": ast.KindConstructorKeyword,`,
 		`"assert_es": ast.KindAssertKeyword,`,
-		`"arguments_es": "arguments",`,
-		`"eval": "eval",`,
-		"var dialectTextToDirective = [...]map[string]string{ core.SourceDialectSpa: {",
-		`"use strict_es": "use strict",`,
-		`"use asm_es": "use asm",`,
 	} {
 		if !strings.Contains(generated, expected) {
 			t.Errorf("generated tables do not contain %q:\n%s", expected, generated)
@@ -126,10 +121,57 @@ func TestGenerate(t *testing.T) {
 	if strings.Contains(generated, `"of_es"`) {
 		t.Errorf("generated tables contain the English spelling of a translated word:\n%s", generated)
 	}
-	// Directives are not identifiers, so they are not in the keyword or identifier tables.
-	keywordTables, _, _ := strings.Cut(generated, "var dialectTextToDirective")
-	if strings.Contains(keywordTables, `"use strict`) {
-		t.Errorf("a keyword or identifier table contains a directive:\n%s", generated)
+	// Directives and pseudokeywords that tspeak scans as identifiers are not keywords.
+	for _, unexpected := range []string{"use strict", "arguments"} {
+		if strings.Contains(generated, `"`+unexpected) {
+			t.Errorf("the keyword table contains %q:\n%s", unexpected, generated)
+		}
+	}
+}
+
+func TestRenderNames(t *testing.T) {
+	t.Parallel()
+	engKeywords, engPseudoKeywords := englishTables(t)
+	v8Speak := writeV8Speak(t, engKeywords, translate(engKeywords, spell), engPseudoKeywords, translate(engPseudoKeywords, spell))
+
+	tables, err := readTables(v8Speak, scannerPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	output, err := renderNames(testVersion, tables)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if version, ok := readVersion(output); !ok || version != testVersion {
+		t.Errorf("readVersion of the generated header: got %q, %v, expected %q", version, ok, testVersion)
+	}
+	// Ignore the alignment that gofmt adds.
+	pseudoKeywords, directives, _ := strings.Cut(strings.Join(strings.Fields(string(output)), " "), "var dialectTextToDirective")
+	for _, expected := range []string{
+		"package core ",
+		"var dialectTextToPseudoKeyword = [...]map[string]string{ SourceDialectSpa: {",
+		`"arguments_es": "arguments",`,
+		`"eval": "eval",`,
+		// Pseudokeywords that are also keywords.
+		`"constructor": "constructor",`,
+		`"assert_es": "assert",`,
+		`"de": "of",`,
+	} {
+		if !strings.Contains(pseudoKeywords, expected) {
+			t.Errorf("the pseudokeyword table does not contain %q:\n%s", expected, output)
+		}
+	}
+	if strings.Contains(pseudoKeywords, `"use strict`) {
+		t.Errorf("the pseudokeyword table contains a directive:\n%s", output)
+	}
+	for _, expected := range []string{
+		" = [...]map[string]string{ SourceDialectSpa: {",
+		`"use strict_es": "use strict",`,
+		`"use asm_es": "use asm",`,
+	} {
+		if !strings.Contains(directives, expected) {
+			t.Errorf("the directive table does not contain %q:\n%s", expected, output)
+		}
 	}
 }
 
@@ -353,8 +395,9 @@ func TestRunCheck(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	coreDir := t.TempDir()
 	tsDir := t.TempDir()
-	args := []string{"-v8-speak", v8Speak, "-v8-speak-version", testVersion, "-ts-out", tsDir, scannerDir}
+	args := []string{"-v8-speak", v8Speak, "-v8-speak-version", testVersion, "-core-out", coreDir, "-ts-out", tsDir, scannerDir}
 	checkArgs := append([]string{"-check"}, args...)
 	if code := run(checkArgs); code != 1 {
 		t.Errorf("-check without generated tables: got exit code %d, expected 1", code)
@@ -379,6 +422,21 @@ func TestRunCheck(t *testing.T) {
 	}
 	if code := run([]string{"-v8-speak", v8Speak, "-v8-speak-version", "0 .2", scannerDir}); code != 2 {
 		t.Errorf("version with a space: got exit code %d, expected 2", code)
+	}
+	// An edit to the core tables alone makes -check fail.
+	corePath := filepath.Join(coreDir, coreOutputFileName)
+	coreOutput, err := os.ReadFile(corePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(corePath, []byte(strings.Replace(string(coreOutput), "arguments_es", "argumentos", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code := run(checkArgs); code != 1 {
+		t.Errorf("-check after editing the core tables: got exit code %d, expected 1", code)
+	}
+	if err = os.WriteFile(corePath, coreOutput, 0o644); err != nil {
+		t.Fatal(err)
 	}
 	// An edit to the TS table alone makes -check fail.
 	tsPath := filepath.Join(tsDir, tsOutputFileName)

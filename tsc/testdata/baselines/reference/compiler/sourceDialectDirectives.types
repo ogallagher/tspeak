@@ -1,0 +1,103 @@
+//// [tests/cases/compiler/sourceDialectDirectives.ts] ////
+
+=== spa.ts ===
+//# sourceDialect=ts-spa
+función simples(a = 1) {
+>simples : (a?: number) => void
+>a : number
+>1 : 1
+
+    'usa estricto';
+>'usa estricto' : "usa estricto"
+}
+función dobles(...a: number[]) {
+>dobles : (...a: number[]) => void
+>a : number[]
+
+    "usa estricto";
+>"usa estricto" : "usa estricto"
+}
+función segunda({ a }: { a: number }) {
+>segunda : ({ a }: { a: number; }) => void
+>a : number
+>a : number
+
+    "otra directiva";
+>"otra directiva" : "otra directiva"
+
+    "usa estricto";
+>"usa estricto" : "usa estricto"
+}
+función sinParametros() {
+>sinParametros : () => void
+
+    "usa estricto";
+>"usa estricto" : "usa estricto"
+}
+
+// These are ordinary strings.
+función inglés(a = 1) {
+>inglés : (a?: number) => void
+>a : number
+>1 : 1
+
+    "use strict";
+>"use strict" : "use strict"
+}
+función escapada(a = 1) {
+>escapada : (a?: number) => void
+>a : number
+>1 : 1
+
+    "usa \u0065stricto";
+>"usa \u0065stricto" : "usa estricto"
+}
+función continuada(a = 1) {
+>continuada : (a?: number) => void
+>a : number
+>1 : 1
+
+    "usa estricto\
+>"usa estricto\" : "usa estricto"
+
+";
+}
+función tarde(a = 1) {
+>tarde : (a?: number) => void
+>a : number
+>1 : 1
+
+    a++;
+>a++ : number
+>a : number
+
+    "usa estricto";
+>"usa estricto" : "usa estricto"
+}
+
+=== eng.ts ===
+function english(a = 1) {
+>english : (a?: number) => void
+>a : number
+>1 : 1
+
+    "use strict";
+>"use strict" : "use strict"
+}
+function spanish(a = 1) {
+>spanish : (a?: number) => void
+>a : number
+>1 : 1
+
+    "usa estricto";
+>"usa estricto" : "usa estricto"
+}
+function escaped(a = 1) {
+>escaped : (a?: number) => void
+>a : number
+>1 : 1
+
+    "use \u0073trict";
+>"use \u0073trict" : "use strict"
+}
+

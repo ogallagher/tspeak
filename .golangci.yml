@@ -89,6 +89,11 @@ linters:
           msg: a host implementation should likely be used instead
           pkg: ^runtime$
 
+    misspell:
+      ignore-rules:
+        # Dialect spellings, which --fix would otherwise replace with English.
+        - argumentos
+
   exclusions:
     rules:
       - path: internal/fourslash/tests/

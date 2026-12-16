@@ -19,14 +19,23 @@ función llama(retorno, texto) {
 /** @type {void} */
 const englishKeyword = undefined;
 
-// The closure-style function type is not supported in either dialect. The checker also maps the English
-// name `function` in a JSDoc type to Function by its text, which `función` does not match.
+// The lowercase JSDoc type name `function` is a keyword spelling, so `función` is the Function type here.
+/** @type {función} */
+const spanishFunction = () => {};
+/** @type {function} */
+const englishFunction = () => {};
+
+// The closure-style function type is not supported in either dialect.
 /** @type {función(number): vacío} */
 const closure = (n) => {};
 
 // @filename: jsdocEng.js
 /** @type {function(number): void} */
 const closureEng = (n) => {};
+/** @type {function} */
+const functionEng = () => {};
+/** @type {función} */
+const functionSpa = () => {};
 
 // @filename: jsdoc.ts
 //# sourceDialect=ts-spa

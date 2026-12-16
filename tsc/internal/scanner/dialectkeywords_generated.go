@@ -67,25 +67,3 @@ var dialectTextToKeyword = [...]map[string]ast.Kind{
 		"de":          ast.KindOfKeyword,
 	},
 }
-
-// dialectTextToIdentifierName maps each non-English dialect's spellings of the pseudokeywords that are
-// identifiers, such as `arguments` and `meta`, to their English names. It is indexed by core.SourceDialect.
-var dialectTextToIdentifierName = [...]map[string]string{
-	core.SourceDialectSpa: {
-		"argumentos": "arguments",
-		"eval":       "eval",
-		"meta":       "meta",
-		"__proto__":  "__proto__",
-		"dest":       "target",
-	},
-}
-
-// dialectTextToDirective maps each non-English dialect's spellings of directive prologue strings, such as
-// `use strict`, to their English text. In a non-English dialect, the English text is an ordinary string.
-// It is indexed by core.SourceDialect.
-var dialectTextToDirective = [...]map[string]string{
-	core.SourceDialectSpa: {
-		"usa asm":      "use asm",
-		"usa estricto": "use strict",
-	},
-}

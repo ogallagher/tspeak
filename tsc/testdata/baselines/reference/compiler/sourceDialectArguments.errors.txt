@@ -1,0 +1,123 @@
+eng.js(5,24): error TS8024: JSDoc '@param' tag has name 'values', but there is no parameter with that name.
+eng.ts(8,12): error TS2304: Cannot find name 'argumentos'.
+spa.js(7,24): error TS8024: JSDoc '@param' tag has name 'valores', but there is no parameter with that name.
+spa.ts(17,10): error TS2551: Property 'arguments' does not exist on type '{ argumentos: IArguments; }'. Did you mean 'argumentos'?
+spa.ts(30,14): error TS2304: Cannot find name 'arguments'.
+spaErrors.ts(2,27): error TS1100: Invalid use of 'argumentos' in strict mode.
+spaErrors.ts(3,22): error TS1100: Invalid use of 'eval' in strict mode.
+spaErrors.ts(5,5): error TS1100: Invalid use of 'argumentos' in strict mode.
+spaErrors.ts(5,5): error TS2322: Type 'number' is not assignable to type 'IArguments'.
+spaErrors.ts(6,5): error TS1100: Invalid use of 'argumentos' in strict mode.
+spaErrors.ts(6,5): error TS2356: An arithmetic operand must be of type 'any', 'number', 'bigint' or an enum type.
+spaErrors.ts(10,13): error TS2815: 'arguments' cannot be referenced in property initializers or class static initialization blocks.
+spaErrors.ts(13,1): error TS2304: Cannot find name 'argumentos'.
+
+
+==== spa.ts (2 errors) ====
+    //# sourceDialect=ts-spa
+    función declaración() {
+        const flecha = () => argumentos[1];
+        devuelve argumentos.length + flecha();
+    }
+    const expresión = función () { devuelve argumentos[0]; };
+    clase Clase {
+        constructor() { argumentos.length; }
+        método() { devuelve argumentos; }
+        lee valor() { devuelve argumentos.length; }
+    }
+    
+    // A property name is as written.
+    función propiedades() {
+        const caja = { argumentos };
+        const largo: number = caja.argumentos.length;
+        caja.arguments;
+             ~~~~~~~~~
+!!! error TS2551: Property 'arguments' does not exist on type '{ argumentos: IArguments; }'. Did you mean 'argumentos'?
+!!! related TS2728 spa.ts:15:20: 'argumentos' is declared here.
+        devuelve { argumentos: 1 }.argumentos + largo;
+    }
+    
+    // The English spelling is an ordinary name.
+    función parámetro(arguments: string) {
+        devuelve arguments.trim();
+    }
+    función local() {
+        const arguments = "a";
+        devuelve () => arguments.trim();
+    }
+    función libre() {
+        devuelve arguments;
+                 ~~~~~~~~~
+!!! error TS2304: Cannot find name 'arguments'.
+    }
+    
+==== spaErrors.ts (8 errors) ====
+    //# sourceDialect=ts-spa
+    función parámetroEstricto(argumentos: number) {}
+                              ~~~~~~~~~~
+!!! error TS1100: Invalid use of 'argumentos' in strict mode.
+    función evalEstricto(eval: number) {}
+                         ~~~~
+!!! error TS1100: Invalid use of 'eval' in strict mode.
+    función asigna() {
+        argumentos = 1;
+        ~~~~~~~~~~
+!!! error TS1100: Invalid use of 'argumentos' in strict mode.
+        ~~~~~~~~~~
+!!! error TS2322: Type 'number' is not assignable to type 'IArguments'.
+        argumentos++;
+        ~~~~~~~~~~
+!!! error TS1100: Invalid use of 'argumentos' in strict mode.
+        ~~~~~~~~~~
+!!! error TS2356: An arithmetic operand must be of type 'any', 'number', 'bigint' or an enum type.
+    }
+    función campo() {
+        devuelve clase {
+            x = argumentos;
+                ~~~~~~~~~~
+!!! error TS2815: 'arguments' cannot be referenced in property initializers or class static initialization blocks.
+        };
+    }
+    argumentos;
+    ~~~~~~~~~~
+!!! error TS2304: Cannot find name 'argumentos'.
+    
+==== spa.js (1 errors) ====
+    //# sourceDialect=js-spa
+    // A function that uses the arguments object can have a tag for parameters that it does not declare.
+    /** @param {...number} valores */
+    función variadica() {
+        devuelve argumentos.length;
+    }
+    /** @param {...number} valores */
+                           ~~~~~~~
+!!! error TS8024: JSDoc '@param' tag has name 'valores', but there is no parameter with that name.
+    función noVariadica() {
+        devuelve 1;
+    }
+    
+==== eng.js (1 errors) ====
+    /** @param {...number} values */
+    function variadic() {
+        return arguments.length;
+    }
+    /** @param {...number} values */
+                           ~~~~~~
+!!! error TS8024: JSDoc '@param' tag has name 'values', but there is no parameter with that name.
+    function notVariadic() {
+        return 1;
+    }
+    
+==== eng.ts (1 errors) ====
+    function english() {
+        return arguments.length;
+    }
+    function spanishName(argumentos: number) {
+        return argumentos.toFixed();
+    }
+    function free() {
+        return argumentos;
+               ~~~~~~~~~~
+!!! error TS2304: Cannot find name 'argumentos'.
+    }
+    

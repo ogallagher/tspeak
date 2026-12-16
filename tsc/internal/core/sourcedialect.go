@@ -1,6 +1,9 @@
 package core
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // SourceDialect is the natural language that a source file's keywords are written in. A file selects it
 // with a magic comment, such as `//# sourceDialect=ts-spa`, before its first token, as in v8-speak.
@@ -78,4 +81,56 @@ func (f SourceDialectFamily) DialectNames() []string {
 		}
 	}
 	return names
+}
+
+// PseudoKeywordName returns the English name of the pseudokeyword that text spells in this dialect, such as
+// "arguments" for "argumentos", or "" if text is an ordinary name. English returns every text as is, so
+// compare the result with a name, such as `dialect.PseudoKeywordName(text) == "arguments"`.
+func (d SourceDialect) PseudoKeywordName(text string) string {
+	return d.englishText(dialectTextToPseudoKeyword[:], text)
+}
+
+// DirectiveText returns the English text of the directive that text, the contents of a string literal as
+// written in the source, spells in this dialect, such as "use strict" for "usa estricto", or "" if it is an
+// ordinary string. English returns every text as is, like PseudoKeywordName.
+func (d SourceDialect) DirectiveText(text string) string {
+	return d.englishText(dialectTextToDirective[:], text)
+}
+
+func (d SourceDialect) englishText(tables []map[string]string, text string) string {
+	if d == SourceDialectNone || d == SourceDialectEng {
+		return text
+	}
+	if int(d) < len(tables) {
+		return tables[d][text]
+	}
+	return ""
+}
+
+// PseudoKeywordSpelling returns this dialect's spelling of the pseudokeyword with the given English name,
+// such as "dest" for "target".
+func (d SourceDialect) PseudoKeywordSpelling(name string) string {
+	if d == SourceDialectNone || d == SourceDialectEng {
+		return name
+	}
+	if int(d) < len(dialectTextToPseudoKeyword) {
+		for text, n := range dialectTextToPseudoKeyword[d] {
+			if n == name {
+				return text
+			}
+		}
+	}
+	return name
+}
+
+// PseudoKeywordSpellings returns the spellings of the pseudokeyword with the given English name in all
+// dialects, without duplicates.
+func PseudoKeywordSpellings(name string) []string {
+	var spellings []string
+	for dialect := range sourceDialectSuffixes {
+		if spelling := SourceDialect(dialect).PseudoKeywordSpelling(name); !slices.Contains(spellings, spelling) {
+			spellings = append(spellings, spelling)
+		}
+	}
+	return spellings
 }

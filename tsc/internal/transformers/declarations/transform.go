@@ -2217,7 +2217,7 @@ caseBlock:
 			tx.checkName(node)
 			name = tx.Factory().NewComputedPropertyName(name) // Convert `this[foo] = expr` to `[foo]: Type`
 		}
-		if ast.GetTextOfPropertyName(name) == "constructor" {
+		if tx.state.currentSourceFile.SourceDialect.PseudoKeywordName(ast.GetTextOfPropertyName(name)) == "constructor" {
 			break // `constructor` is a builtin class member, not allowed to redeclare it
 		}
 		if ast.IsIdentifier(name) && !scanner.IsIdentifierText(name.Text(), core.LanguageVariantStandard) {

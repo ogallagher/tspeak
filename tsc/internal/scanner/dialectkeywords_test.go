@@ -32,8 +32,6 @@ func TestDialectKeywordTables(t *testing.T) {
 	t.Parallel()
 	for _, dialect := range nonEnglishDialects(t) {
 		assert.Assert(t, int(dialect) < len(dialectTextToKeyword) && dialectTextToKeyword[dialect] != nil, "dialect %d has no keyword table", dialect)
-		assert.Assert(t, int(dialect) < len(dialectTextToIdentifierName) && dialectTextToIdentifierName[dialect] != nil, "dialect %d has no identifier table", dialect)
-		assert.Assert(t, int(dialect) < len(dialectTextToDirective) && dialectTextToDirective[dialect] != nil, "dialect %d has no directive table", dialect)
 
 		englishKinds := make(map[ast.Kind]bool)
 		for _, kind := range textToKeyword {
@@ -45,23 +43,13 @@ func TestDialectKeywordTables(t *testing.T) {
 				assert.Equal(t, englishKind, kind, "%q is an English keyword with another meaning", text)
 			}
 		}
-		for text, name := range dialectTextToIdentifierName[dialect] {
-			_, isEnglishKeyword := textToKeyword[name]
-			assert.Assert(t, !isEnglishKeyword, "%q maps to the identifier %q, which is a keyword in textToKeyword", text, name)
-			if text != name {
-				_, ok := textToKeyword[text]
-				assert.Assert(t, !ok, "%q is an English keyword", text)
-			}
-			_, ok := dialectTextToKeyword[dialect][text]
-			assert.Assert(t, !ok, "%q is both a keyword and an identifier", text)
+		// The core package has the names of the pseudokeywords. Those that are keywords, such as `constructor`,
+		// have the same meaning here, and the others, such as `arguments`, are not keywords.
+		for _, name := range []string{"arguments", "as", "assert", "constructor", "eval", "from", "meta", "of", "__proto__", "target"} {
+			text := dialect.PseudoKeywordSpelling(name)
+			assert.Equal(t, dialect.PseudoKeywordName(text), name, "dialect %d has no spelling of %q", dialect, name)
+			assert.Equal(t, dialectKeywordTable[dialect][text], textToKeyword[name], "%q, the spelling of %q", text, name)
 		}
-		directives := make(map[string]bool)
-		for text, directive := range dialectTextToDirective[dialect] {
-			assert.Assert(t, directive == "use strict" || directive == "use asm", "%q maps to the unknown directive %q", text, directive)
-			assert.Assert(t, !directives[directive], "two spellings of %q", directive)
-			directives[directive] = true
-		}
-		assert.Assert(t, directives["use strict"], "dialect %d has no spelling of \"use strict\"", dialect)
 	}
 }
 
@@ -105,10 +93,6 @@ func TestLookupKeywordInDialect(t *testing.T) {
 	}
 	assert.Equal(t, GetIdentifierTokenInDialect("función", core.SourceDialectSpa), ast.KindFunctionKeyword)
 	assert.Equal(t, GetIdentifierTokenInDialect("function", core.SourceDialectSpa), ast.KindIdentifier)
-	assert.Equal(t, dialectTextToIdentifierName[core.SourceDialectSpa]["dest"], "target")
-	assert.Equal(t, dialectTextToDirective[core.SourceDialectSpa]["usa estricto"], "use strict")
-	assert.Equal(t, dialectTextToDirective[core.SourceDialectSpa]["usa asm"], "use asm")
-	assert.Equal(t, dialectTextToDirective[core.SourceDialectSpa]["use strict"], "")
 }
 
 // TestDialectKeywordTableFallback checks that each dialect's keyword table has every keyword kind of

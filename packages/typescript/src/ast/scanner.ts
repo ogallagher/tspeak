@@ -192,14 +192,14 @@ const textToKeyword = new Map(Object.entries(textToKeywordObj));
  */
 const dialectTextToKeyword = new Map<SourceDialect, ReadonlyMap<string, KeywordSyntaxKind>>(
     Object.entries(dialectTextToKeywordObj).map(([dialect, spellings]) => {
-        const table = new Map<string, KeywordSyntaxKind>(Object.entries(spellings!));
+        const table = new Map<string, KeywordSyntaxKind>(Object.entries(spellings));
         const spelledKinds = new Set(table.values());
         for (const [text, kind] of textToKeyword) {
             if (!spelledKinds.has(kind)) {
                 table.set(text, kind);
             }
         }
-        return [Number(dialect) as SourceDialect, table];
+        return [Number(dialect), table];
     }),
 );
 

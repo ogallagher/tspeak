@@ -1323,9 +1323,20 @@ func IsVarLet(node *Node) bool {
 	return GetCombinedNodeFlags(node)&NodeFlagsBlockScoped == NodeFlagsLet
 }
 
+// GetPseudoKeywordName returns the English name of the pseudokeyword that the node's text spells in the
+// dialect of its source file, such as "arguments" for `argumentos` in a js-spa file, or "" if it is an
+// ordinary name there. In English, and for a node outside a source file, it returns the node's text. The
+// node must be bound, or otherwise have its parents set.
+func GetPseudoKeywordName(node *Node) string {
+	if file := GetSourceFileOfNode(node); file != nil {
+		return file.SourceDialect.PseudoKeywordName(node.Text())
+	}
+	return node.Text()
+}
+
 func IsImportMeta(node *Node) bool {
 	if node.Kind == KindMetaProperty {
-		return node.AsMetaProperty().KeywordToken == KindImportKeyword && node.AsMetaProperty().Name().Text() == "meta"
+		return node.AsMetaProperty().KeywordToken == KindImportKeyword && GetPseudoKeywordName(node.AsMetaProperty().Name()) == "meta"
 	}
 	return false
 }
@@ -4688,7 +4699,7 @@ func IsNamedEvaluationSource(node *Node) bool {
 // the Identifier `__proto__`, or the string literal `"__proto__"`, but not for
 // computed property names.
 func IsProtoSetter(node *Node) bool {
-	return (IsIdentifier(node) || IsStringLiteral(node)) && node.Text() == "__proto__"
+	return (IsIdentifier(node) || IsStringLiteral(node)) && GetPseudoKeywordName(node) == "__proto__"
 }
 
 func IsStringLiteralLikeType(node *Node) bool {

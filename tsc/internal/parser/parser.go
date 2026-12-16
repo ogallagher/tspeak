@@ -2027,7 +2027,7 @@ func (p *Parser) parseClassStaticBlockBody() *ast.Node {
 
 func (p *Parser) tryParseConstructorDeclaration(pos int, jsdoc jsdocScannerInfo, modifiers *ast.ModifierList) *ast.Node {
 	state := p.mark()
-	if p.token == ast.KindConstructorKeyword || p.token == ast.KindStringLiteral && p.scanner.TokenValue() == "constructor" && p.lookAhead((*Parser).nextTokenIsOpenParen) {
+	if p.token == ast.KindConstructorKeyword || p.token == ast.KindStringLiteral && p.scanner.SourceDialect().PseudoKeywordName(p.scanner.TokenValue()) == "constructor" && p.lookAhead((*Parser).nextTokenIsOpenParen) {
 		p.nextToken()
 		typeParameters := p.parseTypeParameters()
 		parameters := p.parseParameters(ParseFlagsNone)

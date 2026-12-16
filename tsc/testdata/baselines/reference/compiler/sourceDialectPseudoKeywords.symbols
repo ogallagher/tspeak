@@ -1,0 +1,179 @@
+//// [tests/cases/compiler/sourceDialectPseudoKeywords.ts] ////
+
+=== otro.ts ===
+export const otro = 1;
+>otro : Symbol(otro, Decl(otro.ts, 0, 12))
+
+export const dos = 2;
+>dos : Symbol(dos, Decl(otro.ts, 1, 12))
+
+export default 3;
+
+=== pseudo.ts ===
+//# sourceDialect=ts-spa
+importa tres, { otro como uno, dos } desde "./otro";
+>tres : Symbol(tres, Decl(pseudo.ts, 1, 7))
+>otro : Symbol(uno, Decl(otro.ts, 0, 12))
+>uno : Symbol(uno, Decl(pseudo.ts, 1, 15))
+>dos : Symbol(dos, Decl(pseudo.ts, 1, 30))
+
+importa * como espacio desde "./otro";
+>espacio : Symbol(espacio, Decl(pseudo.ts, 2, 7))
+
+importa type { otro como tipo } desde "./otro";
+>otro : Symbol(uno, Decl(otro.ts, 0, 12))
+>tipo : Symbol(tipo, Decl(pseudo.ts, 3, 14))
+
+exporta { uno como primero, dos };
+>uno : Symbol(uno, Decl(pseudo.ts, 1, 15))
+>primero : Symbol(primero, Decl(pseudo.ts, 4, 9))
+>dos : Symbol(dos, Decl(pseudo.ts, 4, 27))
+
+exporta { otro como otraVez } desde "./otro";
+>otro : Symbol(uno, Decl(otro.ts, 0, 12))
+>otraVez : Symbol(otraVez, Decl(pseudo.ts, 5, 9))
+
+exporta * desde "./otro";
+exporta * como todo desde "./otro";
+>todo : Symbol(todo, Decl(pseudo.ts, 7, 7))
+
+const suma: number = uno + dos + tres + espacio.otro;
+>suma : Symbol(suma, Decl(pseudo.ts, 9, 5))
+>uno : Symbol(uno, Decl(pseudo.ts, 1, 15))
+>dos : Symbol(dos, Decl(pseudo.ts, 1, 30))
+>tres : Symbol(tres, Decl(pseudo.ts, 1, 7))
+>espacio.otro : Symbol(uno, Decl(otro.ts, 0, 12))
+>espacio : Symbol(espacio, Decl(pseudo.ts, 2, 7))
+>otro : Symbol(uno, Decl(otro.ts, 0, 12))
+
+type Uno = tipode tipo;
+>Uno : Symbol(Uno, Decl(pseudo.ts, 9, 53))
+>tipo : Symbol(tipo, Decl(pseudo.ts, 3, 14))
+
+const url = importa.meta;
+>url : Symbol(url, Decl(pseudo.ts, 11, 5))
+>importa.meta : Symbol(ImportMeta, Decl(lib.es5.d.ts, --, --), Decl(lib.dom.d.ts, --, --))
+>meta : Symbol(ImportMetaExpression.meta)
+
+función Objetivo() {
+>Objetivo : Symbol(Objetivo, Decl(pseudo.ts, 11, 25))
+
+    devuelve nuevo.dest === undefined;
+>nuevo.dest : Symbol(Objetivo, Decl(pseudo.ts, 11, 25))
+>dest : Symbol(Objetivo, Decl(pseudo.ts, 11, 25))
+>undefined : Symbol(undefined)
+}
+por (const x de [1, 2]) { x.toFixed(); }
+>x : Symbol(x, Decl(pseudo.ts, 16, 10))
+>x.toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+>x : Symbol(x, Decl(pseudo.ts, 16, 10))
+>toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+
+asinc función recorre(xs: AsyncIterable<number>) {
+>recorre : Symbol(recorre, Decl(pseudo.ts, 16, 40))
+>xs : Symbol(xs, Decl(pseudo.ts, 17, 22))
+>AsyncIterable : Symbol(AsyncIterable, Decl(lib.es2018.asynciterable.d.ts, --, --))
+
+    por espera (const x de xs) { x.toFixed(); }
+>x : Symbol(x, Decl(pseudo.ts, 18, 21))
+>xs : Symbol(xs, Decl(pseudo.ts, 17, 22))
+>x.toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+>x : Symbol(x, Decl(pseudo.ts, 18, 21))
+>toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+}
+
+// Outside their grammar positions, they are identifiers and property names.
+const como = 1, desde = 2, de = 3, dest = 4, meta = 5, afirma = 6;
+>como : Symbol(como, Decl(pseudo.ts, 22, 5))
+>desde : Symbol(desde, Decl(pseudo.ts, 22, 15))
+>de : Symbol(de, Decl(pseudo.ts, 22, 26))
+>dest : Symbol(dest, Decl(pseudo.ts, 22, 34))
+>meta : Symbol(meta, Decl(pseudo.ts, 22, 44))
+>afirma : Symbol(afirma, Decl(pseudo.ts, 22, 54))
+
+const caja = { como, desde, de, dest, meta, afirma, constructor: 7, argumentos: 8 };
+>caja : Symbol(caja, Decl(pseudo.ts, 23, 5))
+>como : Symbol(como, Decl(pseudo.ts, 23, 14))
+>desde : Symbol(desde, Decl(pseudo.ts, 23, 20))
+>de : Symbol(de, Decl(pseudo.ts, 23, 27))
+>dest : Symbol(dest, Decl(pseudo.ts, 23, 31))
+>meta : Symbol(meta, Decl(pseudo.ts, 23, 37))
+>afirma : Symbol(afirma, Decl(pseudo.ts, 23, 43))
+>constructor : Symbol(constructor, Decl(pseudo.ts, 23, 51))
+>argumentos : Symbol(argumentos, Decl(pseudo.ts, 23, 67))
+
+const total: number = caja.como + caja.desde + caja.de + caja.dest + caja.meta + caja.afirma + caja.argumentos;
+>total : Symbol(total, Decl(pseudo.ts, 24, 5))
+>caja.como : Symbol(como, Decl(pseudo.ts, 23, 14))
+>caja : Symbol(caja, Decl(pseudo.ts, 23, 5))
+>como : Symbol(como, Decl(pseudo.ts, 23, 14))
+>caja.desde : Symbol(desde, Decl(pseudo.ts, 23, 20))
+>caja : Symbol(caja, Decl(pseudo.ts, 23, 5))
+>desde : Symbol(desde, Decl(pseudo.ts, 23, 20))
+>caja.de : Symbol(de, Decl(pseudo.ts, 23, 27))
+>caja : Symbol(caja, Decl(pseudo.ts, 23, 5))
+>de : Symbol(de, Decl(pseudo.ts, 23, 27))
+>caja.dest : Symbol(dest, Decl(pseudo.ts, 23, 31))
+>caja : Symbol(caja, Decl(pseudo.ts, 23, 5))
+>dest : Symbol(dest, Decl(pseudo.ts, 23, 31))
+>caja.meta : Symbol(meta, Decl(pseudo.ts, 23, 37))
+>caja : Symbol(caja, Decl(pseudo.ts, 23, 5))
+>meta : Symbol(meta, Decl(pseudo.ts, 23, 37))
+>caja.afirma : Symbol(afirma, Decl(pseudo.ts, 23, 43))
+>caja : Symbol(caja, Decl(pseudo.ts, 23, 5))
+>afirma : Symbol(afirma, Decl(pseudo.ts, 23, 43))
+>caja.argumentos : Symbol(argumentos, Decl(pseudo.ts, 23, 67))
+>caja : Symbol(caja, Decl(pseudo.ts, 23, 5))
+>argumentos : Symbol(argumentos, Decl(pseudo.ts, 23, 67))
+
+// The English spellings are ordinary names.
+const as = 1, from = 2, of = 3, target = 4, assert = 5;
+>as : Symbol(as, Decl(pseudo.ts, 27, 5))
+>from : Symbol(from, Decl(pseudo.ts, 27, 13))
+>of : Symbol(of, Decl(pseudo.ts, 27, 23))
+>target : Symbol(target, Decl(pseudo.ts, 27, 31))
+>assert : Symbol(assert, Decl(pseudo.ts, 27, 43))
+
+const box = { as, from, of, target, assert };
+>box : Symbol(box, Decl(pseudo.ts, 28, 5))
+>as : Symbol(as, Decl(pseudo.ts, 28, 13))
+>from : Symbol(from, Decl(pseudo.ts, 28, 17))
+>of : Symbol(of, Decl(pseudo.ts, 28, 23))
+>target : Symbol(target, Decl(pseudo.ts, 28, 27))
+>assert : Symbol(assert, Decl(pseudo.ts, 28, 35))
+
+clase Base {
+>Base : Symbol(Base, Decl(pseudo.ts, 28, 45))
+
+    "constructor"(público valor: number) {}
+>valor : Symbol(Base.valor, Decl(pseudo.ts, 31, 18))
+}
+nuevo Base(1).valor.toFixed();
+>nuevo Base(1).valor.toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+>nuevo Base(1).valor : Symbol(Base.valor, Decl(pseudo.ts, 31, 18))
+>Base : Symbol(Base, Decl(pseudo.ts, 28, 45))
+>valor : Symbol(Base.valor, Decl(pseudo.ts, 31, 18))
+>toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+
+=== pseudo.js ===
+//# sourceDialect=js-spa
+importa { otro como uno } desde "./otro";
+>otro : Symbol(uno, Decl(otro.ts, 0, 12))
+>uno : Symbol(uno, Decl(pseudo.js, 1, 9))
+
+exporta { uno como unoJs };
+>uno : Symbol(uno, Decl(pseudo.js, 1, 9))
+>unoJs : Symbol(unoJs, Decl(pseudo.js, 2, 9))
+
+función ObjetivoJs() {
+>ObjetivoJs : Symbol(ObjetivoJs, Decl(pseudo.js, 2, 27))
+
+    devuelve nuevo.dest;
+>nuevo.dest : Symbol(ObjetivoJs, Decl(pseudo.js, 2, 27))
+>dest : Symbol(ObjetivoJs, Decl(pseudo.js, 2, 27))
+}
+const metaJs = importa.meta;
+>metaJs : Symbol(metaJs, Decl(pseudo.js, 6, 5))
+>importa.meta : Symbol(ImportMeta, Decl(lib.es5.d.ts, --, --), Decl(lib.dom.d.ts, --, --))
+>meta : Symbol(ImportMetaExpression.meta)
+

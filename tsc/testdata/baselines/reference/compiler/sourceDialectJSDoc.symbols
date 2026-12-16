@@ -28,18 +28,34 @@ const englishKeyword = undefined;
 >englishKeyword : Symbol(englishKeyword, Decl(jsdoc.js, 13, 5))
 >undefined : Symbol(undefined)
 
-// The closure-style function type is not supported in either dialect. The checker also maps the English
-// name `function` in a JSDoc type to Function by its text, which `función` does not match.
+// The lowercase JSDoc type name `function` is a keyword spelling, so `función` is the Function type here.
+/** @type {función} */
+const spanishFunction = () => {};
+>spanishFunction : Symbol(spanishFunction, Decl(jsdoc.js, 17, 5))
+
+/** @type {function} */
+const englishFunction = () => {};
+>englishFunction : Symbol(englishFunction, Decl(jsdoc.js, 19, 5))
+
+// The closure-style function type is not supported in either dialect.
 /** @type {función(number): vacío} */
 const closure = (n) => {};
->closure : Symbol(closure, Decl(jsdoc.js, 18, 5))
->n : Symbol(n, Decl(jsdoc.js, 18, 17))
+>closure : Symbol(closure, Decl(jsdoc.js, 23, 5))
+>n : Symbol(n, Decl(jsdoc.js, 23, 17))
 
 === jsdocEng.js ===
 /** @type {function(number): void} */
 const closureEng = (n) => {};
 >closureEng : Symbol(closureEng, Decl(jsdocEng.js, 1, 5))
 >n : Symbol(n, Decl(jsdocEng.js, 1, 20))
+
+/** @type {function} */
+const functionEng = () => {};
+>functionEng : Symbol(functionEng, Decl(jsdocEng.js, 3, 5))
+
+/** @type {función} */
+const functionSpa = () => {};
+>functionSpa : Symbol(functionSpa, Decl(jsdocEng.js, 5, 5))
 
 === jsdoc.ts ===
 //# sourceDialect=ts-spa

@@ -1,0 +1,47 @@
+//// [tests/cases/compiler/sourceDialectArgumentsAsync.ts] ////
+
+=== spa.ts ===
+//# sourceDialect=ts-spa
+función captura(...valores: number[]) {
+>captura : (...valores: number[]) => () => Promise<number>
+>valores : number[]
+
+    devuelve asinc () => argumentos.length;
+>asinc () => argumentos.length : () => Promise<number>
+>argumentos.length : number
+>argumentos : IArguments
+>length : number
+}
+función ordinario(arguments: number[]) {
+>ordinario : (arguments: number[]) => () => Promise<number>
+>arguments : number[]
+
+    devuelve asinc () => arguments.length;
+>asinc () => arguments.length : () => Promise<number>
+>arguments.length : number
+>arguments : number[]
+>length : number
+}
+
+=== eng.ts ===
+function capture(...values: number[]) {
+>capture : (...values: number[]) => () => Promise<number>
+>values : number[]
+
+    return async () => arguments.length;
+>async () => arguments.length : () => Promise<number>
+>arguments.length : number
+>arguments : IArguments
+>length : number
+}
+function ordinary(argumentos: number[]) {
+>ordinary : (argumentos: number[]) => () => Promise<number>
+>argumentos : number[]
+
+    return async () => argumentos.length;
+>async () => argumentos.length : () => Promise<number>
+>argumentos.length : number
+>argumentos : number[]
+>length : number
+}
+

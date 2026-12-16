@@ -1,0 +1,132 @@
+//// [tests/cases/compiler/sourceDialectPseudoKeywordsErrors.ts] ////
+
+=== datos.json ===
+{ "valor": 1 }
+>{ "valor": 1 } : { valor: number; }
+>"valor" : number
+>1 : 1
+
+=== target.ts ===
+//# sourceDialect=ts-spa
+función Objetivo() {
+>Objetivo : () => typeof Objetivo
+
+    devuelve nuevo.target;
+>nuevo.target : () => typeof Objetivo
+>target : () => typeof Objetivo
+}
+
+=== targetEng.ts ===
+function Target() {
+>Target : () => typeof Target
+
+    return new.dest;
+>new.dest : () => typeof Target
+>dest : () => typeof Target
+}
+
+=== meta.ts ===
+//# sourceDialect=ts-spa
+exporta const m = importa.metadatos;
+>m : any
+>importa.metadatos : any
+>metadatos : any
+
+=== of.ts ===
+//# sourceDialect=ts-spa
+por (const x of [1]) {}
+>x : any
+>of : any
+>1 : 1
+> : any
+> : any
+
+=== from.ts ===
+//# sourceDialect=ts-spa
+importa { valor } from "./datos.json";
+>valor : any
+>from : any
+>"./datos.json" : "./datos.json"
+
+=== as.ts ===
+//# sourceDialect=ts-spa
+importa { valor as v } desde "./datos.json";
+>valor : number
+>as : any
+>v : any
+
+=== afirma.ts ===
+//# sourceDialect=ts-spa
+importa datos desde "./datos.json" afirma { type: "json" };
+>datos : { valor: number; }
+>type : any
+
+exporta const dinámico = importa("./datos.json", { afirma: { type: "json" } });
+>dinámico : Promise<{ valor: number; default: { valor: number; }; }>
+>importa("./datos.json", { afirma: { type: "json" } }) : Promise<{ valor: number; default: { valor: number; }; }>
+>"./datos.json" : "./datos.json"
+>{ afirma: { type: "json" } } : { afirma: { type: string; }; }
+>afirma : { type: string; }
+>{ type: "json" } : { type: string; }
+>type : string
+>"json" : "json"
+
+// The English spelling is an unknown option, not import assertions.
+exporta const inglés = importa("./datos.json", { assert: { type: "json" } });
+>inglés : Promise<{ valor: number; default: { valor: number; }; }>
+>importa("./datos.json", { assert: { type: "json" } }) : Promise<{ valor: number; default: { valor: number; }; }>
+>"./datos.json" : "./datos.json"
+>{ assert: { type: "json" } } : { assert: { type: string; }; }
+>assert : { type: string; }
+>{ type: "json" } : { type: string; }
+>type : string
+>"json" : "json"
+
+=== assert.ts ===
+//# sourceDialect=ts-spa
+importa datos desde "./datos.json" assert { type: "json" };
+>datos : { valor: number; }
+>assert : any
+>type : any
+>"json" : "json"
+
+=== assertEng.ts ===
+export const dynamic = import("./datos.json", { assert: { type: "json" } });
+>dynamic : Promise<{ valor: number; default: { valor: number; }; }>
+>import("./datos.json", { assert: { type: "json" } }) : Promise<{ valor: number; default: { valor: number; }; }>
+>"./datos.json" : "./datos.json"
+>{ assert: { type: "json" } } : { assert: { type: string; }; }
+>assert : { type: string; }
+>{ type: "json" } : { type: string; }
+>type : string
+>"json" : "json"
+
+=== constructor.ts ===
+//# sourceDialect=ts-spa
+clase Generador {
+>Generador : Generador
+
+    *constructor() {}
+>constructor : () => Generator<never, void, unknown>
+}
+clase Accesor {
+>Accesor : Accesor
+
+    lee constructor() { devuelve 1; }
+>constructor : number
+>1 : 1
+}
+clase Campo {
+>Campo : Campo
+
+    "constructor" = 1;
+>"constructor" : number
+>1 : 1
+}
+clase Parametro {
+>Parametro : Parametro
+
+    constructor(público constructor: number) {}
+>constructor : number
+}
+

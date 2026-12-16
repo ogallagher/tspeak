@@ -1,9 +1,10 @@
 jsdoc.js(13,12): error TS2304: Cannot find name 'void'.
-jsdoc.js(18,12): error TS2304: Cannot find name 'función'.
-jsdoc.js(18,19): error TS1005: '}' expected.
-jsdoc.js(19,18): error TS7006: Parameter 'n' implicitly has an 'any' type.
+jsdoc.js(19,12): error TS2552: Cannot find name 'function'. Did you mean 'Function'?
+jsdoc.js(23,19): error TS1005: '}' expected.
+jsdoc.js(24,18): error TS7006: Parameter 'n' implicitly has an 'any' type.
 jsdocEng.js(1,20): error TS1005: '}' expected.
 jsdocEng.js(2,21): error TS7006: Parameter 'n' implicitly has an 'any' type.
+jsdocEng.js(5,12): error TS2304: Cannot find name 'función'.
 
 
 ==== jsdoc.js (4 errors) ====
@@ -24,24 +25,36 @@ jsdocEng.js(2,21): error TS7006: Parameter 'n' implicitly has an 'any' type.
 !!! error TS2304: Cannot find name 'void'.
     const englishKeyword = undefined;
     
-    // The closure-style function type is not supported in either dialect. The checker also maps the English
-    // name `function` in a JSDoc type to Function by its text, which `función` does not match.
+    // The lowercase JSDoc type name `function` is a keyword spelling, so `función` is the Function type here.
+    /** @type {función} */
+    const spanishFunction = () => {};
+    /** @type {function} */
+               ~~~~~~~~
+!!! error TS2552: Cannot find name 'function'. Did you mean 'Function'?
+!!! related TS2728 lib.es5.d.ts:--:--: 'Function' is declared here.
+    const englishFunction = () => {};
+    
+    // The closure-style function type is not supported in either dialect.
     /** @type {función(number): vacío} */
-               ~~~~~~~
-!!! error TS2304: Cannot find name 'función'.
                       ~
 !!! error TS1005: '}' expected.
     const closure = (n) => {};
                      ~
 !!! error TS7006: Parameter 'n' implicitly has an 'any' type.
     
-==== jsdocEng.js (2 errors) ====
+==== jsdocEng.js (3 errors) ====
     /** @type {function(number): void} */
                        ~
 !!! error TS1005: '}' expected.
     const closureEng = (n) => {};
                         ~
 !!! error TS7006: Parameter 'n' implicitly has an 'any' type.
+    /** @type {function} */
+    const functionEng = () => {};
+    /** @type {función} */
+               ~~~~~~~
+!!! error TS2304: Cannot find name 'función'.
+    const functionSpa = () => {};
     
 ==== jsdoc.ts (0 errors) ====
     //# sourceDialect=ts-spa

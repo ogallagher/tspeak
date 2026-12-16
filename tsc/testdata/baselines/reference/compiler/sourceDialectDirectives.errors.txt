@@ -1,0 +1,77 @@
+eng.ts(1,18): error TS1346: This parameter is not allowed with 'use strict' directive.
+eng.ts(2,5): error TS1347: 'use strict' directive cannot be used with non-simple parameter list.
+spa.ts(2,17): error TS1346: This parameter is not allowed with 'use strict' directive.
+spa.ts(3,5): error TS1347: 'use strict' directive cannot be used with non-simple parameter list.
+spa.ts(5,16): error TS1346: This parameter is not allowed with 'use strict' directive.
+spa.ts(6,5): error TS1347: 'use strict' directive cannot be used with non-simple parameter list.
+spa.ts(8,17): error TS1346: This parameter is not allowed with 'use strict' directive.
+spa.ts(10,5): error TS1347: 'use strict' directive cannot be used with non-simple parameter list.
+
+
+==== spa.ts (6 errors) ====
+    //# sourceDialect=ts-spa
+    función simples(a = 1) {
+                    ~~~~~
+!!! error TS1346: This parameter is not allowed with 'use strict' directive.
+!!! related TS1349 spa.ts:3:5: 'use strict' directive used here.
+        'usa estricto';
+        ~~~~~~~~~~~~~~~
+!!! error TS1347: 'use strict' directive cannot be used with non-simple parameter list.
+!!! related TS1348 spa.ts:2:17: Non-simple parameter declared here.
+    }
+    función dobles(...a: number[]) {
+                   ~~~~~~~~~~~~~~
+!!! error TS1346: This parameter is not allowed with 'use strict' directive.
+!!! related TS1349 spa.ts:6:5: 'use strict' directive used here.
+        "usa estricto";
+        ~~~~~~~~~~~~~~~
+!!! error TS1347: 'use strict' directive cannot be used with non-simple parameter list.
+!!! related TS1348 spa.ts:5:16: Non-simple parameter declared here.
+    }
+    función segunda({ a }: { a: number }) {
+                    ~~~~~~~~~~~~~~~~~~~~
+!!! error TS1346: This parameter is not allowed with 'use strict' directive.
+!!! related TS1349 spa.ts:10:5: 'use strict' directive used here.
+        "otra directiva";
+        "usa estricto";
+        ~~~~~~~~~~~~~~~
+!!! error TS1347: 'use strict' directive cannot be used with non-simple parameter list.
+!!! related TS1348 spa.ts:8:17: Non-simple parameter declared here.
+    }
+    función sinParametros() {
+        "usa estricto";
+    }
+    
+    // These are ordinary strings.
+    función inglés(a = 1) {
+        "use strict";
+    }
+    función escapada(a = 1) {
+        "usa \u0065stricto";
+    }
+    función continuada(a = 1) {
+        "usa estricto\
+    ";
+    }
+    función tarde(a = 1) {
+        a++;
+        "usa estricto";
+    }
+    
+==== eng.ts (2 errors) ====
+    function english(a = 1) {
+                     ~~~~~
+!!! error TS1346: This parameter is not allowed with 'use strict' directive.
+!!! related TS1349 eng.ts:2:5: 'use strict' directive used here.
+        "use strict";
+        ~~~~~~~~~~~~~
+!!! error TS1347: 'use strict' directive cannot be used with non-simple parameter list.
+!!! related TS1348 eng.ts:1:18: Non-simple parameter declared here.
+    }
+    function spanish(a = 1) {
+        "usa estricto";
+    }
+    function escaped(a = 1) {
+        "use \u0073trict";
+    }
+    

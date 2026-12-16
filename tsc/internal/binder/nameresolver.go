@@ -1,6 +1,8 @@
 package binder
 
 import (
+	"slices"
+
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
@@ -234,12 +236,12 @@ loop:
 				}
 			}
 		case ast.KindMethodDeclaration, ast.KindConstructor, ast.KindGetAccessor, ast.KindSetAccessor, ast.KindFunctionDeclaration:
-			if meaning&ast.SymbolFlagsVariable != 0 && name == "arguments" {
+			if meaning&ast.SymbolFlagsVariable != 0 && isArgumentsName(name, originalLocation) {
 				result = r.argumentsSymbol()
 				break loop
 			}
 		case ast.KindFunctionExpression:
-			if meaning&ast.SymbolFlagsVariable != 0 && name == "arguments" {
+			if meaning&ast.SymbolFlagsVariable != 0 && isArgumentsName(name, originalLocation) {
 				result = r.argumentsSymbol()
 				break loop
 			}
@@ -349,6 +351,22 @@ loop:
 		}
 	}
 	return result
+}
+
+var argumentsSpellings = core.PseudoKeywordSpellings("arguments")
+
+// isArgumentsName reports whether name means the arguments object at the given location, in the dialect of
+// its source file.
+func isArgumentsName(name string, location *ast.Node) bool {
+	// Most names are not, so check that before looking for the source file.
+	if !slices.Contains(argumentsSpellings, name) {
+		return false
+	}
+	dialect := core.SourceDialectNone
+	if file := ast.GetSourceFileOfNode(location); file != nil {
+		dialect = file.SourceDialect
+	}
+	return dialect.PseudoKeywordName(name) == "arguments"
 }
 
 func (r *NameResolver) useOuterVariableScopeInParameter(result *ast.Symbol, location *ast.Node, lastLocation *ast.Node) bool {

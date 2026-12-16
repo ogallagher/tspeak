@@ -1,0 +1,142 @@
+afirma.ts(2,36): error TS2880: Import assertions have been replaced by import attributes. Use 'with' instead of 'assert'.
+afirma.ts(3,52): error TS2353: Object literal may only specify known properties, and 'afirma' does not exist in type 'ImportCallOptions'.
+afirma.ts(3,52): error TS2880: Import assertions have been replaced by import attributes. Use 'with' instead of 'assert'.
+as.ts(2,17): error TS1005: ',' expected.
+as.ts(2,17): error TS2305: Module '"datos"' has no exported member 'as'.
+as.ts(2,20): error TS1005: ',' expected.
+as.ts(2,20): error TS2305: Module '"datos"' has no exported member 'v'.
+assert.ts(2,36): error TS1005: ';' expected.
+assert.ts(2,36): error TS2304: Cannot find name 'assert'.
+assertEng.ts(1,49): error TS2880: Import assertions have been replaced by import attributes. Use 'with' instead of 'assert'.
+constructor.ts(3,6): error TS1368: Class constructor may not be a generator.
+constructor.ts(6,9): error TS1341: Class constructor may not be an accessor.
+constructor.ts(9,5): error TS18006: Classes may not have a field named 'constructor'.
+constructor.ts(12,25): error TS2398: 'constructor' cannot be used as a parameter property name.
+from.ts(2,19): error TS1005: 'from' expected.
+from.ts(2,19): error TS1141: String literal expected.
+from.ts(2,24): error TS1005: ';' expected.
+meta.ts(2,27): error TS17012: 'metadatos' is not a valid meta-property for keyword 'import'. Did you mean 'meta'?
+of.ts(2,12): error TS7005: Variable 'x' implicitly has an 'any' type.
+of.ts(2,14): error TS1005: ',' expected.
+of.ts(2,14): error TS7005: Variable 'of' implicitly has an 'any' type.
+of.ts(2,17): error TS1005: ',' expected.
+of.ts(2,18): error TS1181: Array element destructuring pattern expected.
+of.ts(2,19): error TS1005: ';' expected.
+of.ts(2,20): error TS1128: Declaration or statement expected.
+target.ts(3,20): error TS17012: 'target' is not a valid meta-property for keyword 'new'. Did you mean 'dest'?
+targetEng.ts(2,16): error TS17012: 'dest' is not a valid meta-property for keyword 'new'. Did you mean 'target'?
+
+
+==== datos.json (0 errors) ====
+    { "valor": 1 }
+    
+==== target.ts (1 errors) ====
+    //# sourceDialect=ts-spa
+    función Objetivo() {
+        devuelve nuevo.target;
+                       ~~~~~~
+!!! error TS17012: 'target' is not a valid meta-property for keyword 'new'. Did you mean 'dest'?
+    }
+    
+==== targetEng.ts (1 errors) ====
+    function Target() {
+        return new.dest;
+                   ~~~~
+!!! error TS17012: 'dest' is not a valid meta-property for keyword 'new'. Did you mean 'target'?
+    }
+    
+==== meta.ts (1 errors) ====
+    //# sourceDialect=ts-spa
+    exporta const m = importa.metadatos;
+                              ~~~~~~~~~
+!!! error TS17012: 'metadatos' is not a valid meta-property for keyword 'import'. Did you mean 'meta'?
+    
+==== of.ts (7 errors) ====
+    //# sourceDialect=ts-spa
+    por (const x of [1]) {}
+               ~
+!!! error TS7005: Variable 'x' implicitly has an 'any' type.
+                 ~~
+!!! error TS1005: ',' expected.
+                 ~~
+!!! error TS7005: Variable 'of' implicitly has an 'any' type.
+                    ~
+!!! error TS1005: ',' expected.
+                     ~
+!!! error TS1181: Array element destructuring pattern expected.
+                      ~
+!!! error TS1005: ';' expected.
+                       ~
+!!! error TS1128: Declaration or statement expected.
+    
+==== from.ts (3 errors) ====
+    //# sourceDialect=ts-spa
+    importa { valor } from "./datos.json";
+                      ~~~~
+!!! error TS1005: 'from' expected.
+                      ~~~~
+!!! error TS1141: String literal expected.
+                           ~~~~~~~~~~~~~~
+!!! error TS1005: ';' expected.
+    
+==== as.ts (4 errors) ====
+    //# sourceDialect=ts-spa
+    importa { valor as v } desde "./datos.json";
+                    ~~
+!!! error TS1005: ',' expected.
+                    ~~
+!!! error TS2305: Module '"datos"' has no exported member 'as'.
+                       ~
+!!! error TS1005: ',' expected.
+                       ~
+!!! error TS2305: Module '"datos"' has no exported member 'v'.
+    
+==== afirma.ts (3 errors) ====
+    //# sourceDialect=ts-spa
+    importa datos desde "./datos.json" afirma { type: "json" };
+                                       ~~~~~~
+!!! error TS2880: Import assertions have been replaced by import attributes. Use 'with' instead of 'assert'.
+    exporta const dinámico = importa("./datos.json", { afirma: { type: "json" } });
+                                                       ~~~~~~
+!!! error TS2353: Object literal may only specify known properties, and 'afirma' does not exist in type 'ImportCallOptions'.
+                                                       ~~~~~~
+!!! error TS2880: Import assertions have been replaced by import attributes. Use 'with' instead of 'assert'.
+    // The English spelling is an unknown option, not import assertions.
+    exporta const inglés = importa("./datos.json", { assert: { type: "json" } });
+    
+==== assert.ts (2 errors) ====
+    //# sourceDialect=ts-spa
+    importa datos desde "./datos.json" assert { type: "json" };
+                                       ~~~~~~
+!!! error TS1005: ';' expected.
+                                       ~~~~~~
+!!! error TS2304: Cannot find name 'assert'.
+    
+==== assertEng.ts (1 errors) ====
+    export const dynamic = import("./datos.json", { assert: { type: "json" } });
+                                                    ~~~~~~
+!!! error TS2880: Import assertions have been replaced by import attributes. Use 'with' instead of 'assert'.
+    
+==== constructor.ts (4 errors) ====
+    //# sourceDialect=ts-spa
+    clase Generador {
+        *constructor() {}
+         ~~~~~~~~~~~
+!!! error TS1368: Class constructor may not be a generator.
+    }
+    clase Accesor {
+        lee constructor() { devuelve 1; }
+            ~~~~~~~~~~~
+!!! error TS1341: Class constructor may not be an accessor.
+    }
+    clase Campo {
+        "constructor" = 1;
+        ~~~~~~~~~~~~~
+!!! error TS18006: Classes may not have a field named 'constructor'.
+    }
+    clase Parametro {
+        constructor(público constructor: number) {}
+                            ~~~~~~~~~~~
+!!! error TS2398: 'constructor' cannot be used as a parameter property name.
+    }
+    

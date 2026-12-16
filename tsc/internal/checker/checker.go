@@ -2753,7 +2753,7 @@ func (c *Checker) checkParameter(node *ast.Node) {
 		if !(ast.IsConstructorDeclaration(fn) && ast.NodeIsPresent(fn.Body())) {
 			c.error(node, diagnostics.A_parameter_property_is_only_allowed_in_a_constructor_implementation)
 		}
-		if ast.IsConstructorDeclaration(fn) && paramName == "constructor" {
+		if ast.IsConstructorDeclaration(fn) && paramName != "" && ast.GetPseudoKeywordName(node.Name()) == "constructor" {
 			c.error(node.Name(), diagnostics.X_constructor_cannot_be_used_as_a_parameter_property_name)
 		}
 	}
@@ -2883,7 +2883,7 @@ func (c *Checker) checkMethodDeclaration(node *ast.Node) {
 	// Grammar checking
 	if !c.checkGrammarMethod(node) {
 		c.checkGrammarComputedPropertyName(node.Name())
-		if ast.IsMethodDeclaration(node) && node.AsMethodDeclaration().AsteriskToken != nil && ast.IsIdentifier(node.Name()) && node.Name().Text() == "constructor" {
+		if ast.IsMethodDeclaration(node) && node.AsMethodDeclaration().AsteriskToken != nil && ast.IsIdentifier(node.Name()) && ast.GetPseudoKeywordName(node.Name()) == "constructor" {
 			c.error(node.Name(), diagnostics.Class_constructor_may_not_be_a_generator)
 		}
 	}
@@ -3021,7 +3021,7 @@ func (c *Checker) checkAccessorDeclaration(node *ast.Node) {
 		c.checkGrammarComputedPropertyName(node.Name())
 	}
 	name := node.Name()
-	if ast.IsIdentifier(name) && name.Text() == "constructor" && ast.IsClassLike(node.Parent) {
+	if ast.IsIdentifier(name) && ast.IsClassLike(node.Parent) && ast.GetPseudoKeywordName(name) == "constructor" {
 		c.error(node.Name(), diagnostics.Class_constructor_may_not_be_an_accessor)
 	}
 	c.checkDecorators(node)
@@ -8516,7 +8516,7 @@ func (c *Checker) checkImportCallExpression(node *ast.Node) *Type {
 		}
 		if ast.IsObjectLiteralExpression(args[1]) {
 			for _, prop := range args[1].AsObjectLiteralExpression().Properties.Nodes {
-				if ast.IsPropertyAssignment(prop) && ast.IsIdentifier(prop.Name()) && prop.Name().Text() == "assert" {
+				if ast.IsPropertyAssignment(prop) && ast.IsIdentifier(prop.Name()) && ast.GetPseudoKeywordName(prop.Name()) == "assert" {
 					c.error(prop.Name(), diagnostics.Import_assertions_have_been_replaced_by_import_attributes_Use_with_instead_of_assert)
 					break
 				}
@@ -11064,7 +11064,7 @@ func (c *Checker) checkImportMetaProperty(node *ast.Node) *Type {
 	}
 	file := ast.GetSourceFileOfNode(node)
 	debug.Assert(file.Flags&ast.NodeFlagsPossiblyContainsImportMeta != 0, "Containing file is missing import meta node flag.")
-	if node.Name().Text() == "meta" {
+	if ast.IsImportMeta(node) {
 		return c.getGlobalImportMetaType()
 	}
 	return c.errorType
@@ -13323,7 +13323,7 @@ func (c *Checker) isIndirectCall(node *ast.Node) bool {
 	right := node.AsBinaryExpression().Right
 	return ast.IsParenthesizedExpression(node.Parent) && ast.IsNumericLiteral(left) && left.Text() == "0" &&
 		(ast.IsCallExpression(node.Parent.Parent) && node.Parent.Parent.Expression() == node.Parent ||
-			ast.IsTaggedTemplateExpression(node.Parent.Parent)) && (ast.IsAccessExpression(right) || ast.IsIdentifier(right) && right.Text() == "eval")
+			ast.IsTaggedTemplateExpression(node.Parent.Parent)) && (ast.IsAccessExpression(right) || ast.IsIdentifier(right) && ast.GetPseudoKeywordName(right) == "eval")
 }
 
 func (c *Checker) checkInstanceOfExpression(left *ast.Expression, right *ast.Expression, leftType *Type, rightType *Type, checkMode CheckMode) *Type {
@@ -23955,6 +23955,11 @@ func (c *Checker) getIntendedTypeFromJSDocTypeReference(node *ast.Node) *Type {
 		typeName := node.AsTypeReferenceNode().TypeName
 		if ast.IsIdentifier(typeName) {
 			typeArgs := node.TypeArguments()
+			// The lowercase `function` is a keyword, so it follows the file's dialect.
+			if scanner.IdentifierToKeywordKindInDialect(typeName.AsIdentifier(), ast.GetSourceFileOfNode(node).SourceDialect) == ast.KindFunctionKeyword {
+				c.checkNoTypeArguments(node, nil)
+				return c.globalFunctionType
+			}
 			switch typeName.Text() {
 			case "String":
 				c.checkNoTypeArguments(node, nil)
@@ -23977,7 +23982,7 @@ func (c *Checker) getIntendedTypeFromJSDocTypeReference(node *ast.Node) *Type {
 			case "Null":
 				c.checkNoTypeArguments(node, nil)
 				return c.nullType
-			case "Function", "function":
+			case "Function":
 				c.checkNoTypeArguments(node, nil)
 				return c.globalFunctionType
 			case "array":
@@ -32758,7 +32763,7 @@ func (c *Checker) getSymbolAtLocation(node *ast.Node, ignoreErrors bool) *ast.Sy
 			}
 		} else if ast.IsMetaProperty(parent) && parent.Name() == node {
 			metaProp := parent.AsMetaProperty()
-			if metaProp.KeywordToken == ast.KindNewKeyword && node.Text() == "target" {
+			if metaProp.KeywordToken == ast.KindNewKeyword && ast.GetPseudoKeywordName(node) == "target" {
 				// `target` in `new.target`
 				return c.checkNewTargetMetaProperty(parent).symbol
 			}
@@ -32766,7 +32771,7 @@ func (c *Checker) getSymbolAtLocation(node *ast.Node, ignoreErrors bool) *ast.Sy
 			// we have a fake expression type made for other reasons already, whose transient `meta`
 			// member should more exactly be the kind of (declarationless) symbol we want.
 			// (See #44364 and #45031 for relevant implementation PRs)
-			if metaProp.KeywordToken == ast.KindImportKeyword && node.Text() == "meta" {
+			if ast.IsImportMeta(parent) {
 				return c.getGlobalImportMetaExpressionType().AsObjectType().getMember("meta")
 			}
 			// no other meta properties are valid syntax, thus no others should have symbols
@@ -33266,7 +33271,7 @@ func (c *Checker) containsArgumentsReference(node *ast.Node) bool {
 		}
 		switch node.Kind {
 		case ast.KindIdentifier:
-			return node.Text() == c.argumentsSymbol.Name() && c.IsArgumentsSymbol(c.getResolvedSymbol(node))
+			return ast.GetPseudoKeywordName(node) == c.argumentsSymbol.Name() && c.IsArgumentsSymbol(c.getResolvedSymbol(node))
 		case ast.KindPropertyDeclaration, ast.KindMethodDeclaration, ast.KindGetAccessor, ast.KindSetAccessor:
 			if ast.IsComputedPropertyName(node.Name()) {
 				return visit(node.Name())

@@ -480,7 +480,7 @@ func (tx *JSXTransformer) transformJsxAttributesToProps(attrs []*ast.Node, child
 
 func hasProto(obj *ast.ObjectLiteralExpression) bool {
 	for _, p := range obj.Properties.Nodes {
-		if ast.IsPropertyAssignment(p) && (ast.IsStringLiteral(p.Name()) || ast.IsIdentifier(p.Name())) && p.Name().Text() == "__proto__" {
+		if ast.IsPropertyAssignment(p) && ast.IsProtoSetter(p.Name()) {
 			return true
 		}
 	}

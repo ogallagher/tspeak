@@ -1,0 +1,184 @@
+//// [tests/cases/compiler/sourceDialectArguments.ts] ////
+
+=== spa.ts ===
+//# sourceDialect=ts-spa
+función declaración() {
+>declaración : Symbol(declaración, Decl(spa.ts, 0, 0))
+
+    const flecha = () => argumentos[1];
+>flecha : Symbol(flecha, Decl(spa.ts, 2, 9))
+>argumentos : Symbol(arguments)
+
+    devuelve argumentos.length + flecha();
+>argumentos.length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+>argumentos : Symbol(arguments)
+>length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+>flecha : Symbol(flecha, Decl(spa.ts, 2, 9))
+}
+const expresión = función () { devuelve argumentos[0]; };
+>expresión : Symbol(expresión, Decl(spa.ts, 5, 5))
+>argumentos : Symbol(arguments)
+
+clase Clase {
+>Clase : Symbol(Clase, Decl(spa.ts, 5, 57))
+
+    constructor() { argumentos.length; }
+>argumentos.length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+>argumentos : Symbol(arguments)
+>length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+
+    método() { devuelve argumentos; }
+>método : Symbol(Clase.método, Decl(spa.ts, 7, 40))
+>argumentos : Symbol(arguments)
+
+    lee valor() { devuelve argumentos.length; }
+>valor : Symbol(Clase.valor, Decl(spa.ts, 8, 37))
+>argumentos.length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+>argumentos : Symbol(arguments)
+>length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+}
+
+// A property name is as written.
+función propiedades() {
+>propiedades : Symbol(propiedades, Decl(spa.ts, 10, 1))
+
+    const caja = { argumentos };
+>caja : Symbol(caja, Decl(spa.ts, 14, 9))
+>argumentos : Symbol(argumentos, Decl(spa.ts, 14, 18))
+
+    const largo: number = caja.argumentos.length;
+>largo : Symbol(largo, Decl(spa.ts, 15, 9))
+>caja.argumentos.length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+>caja.argumentos : Symbol(argumentos, Decl(spa.ts, 14, 18))
+>caja : Symbol(caja, Decl(spa.ts, 14, 9))
+>argumentos : Symbol(argumentos, Decl(spa.ts, 14, 18))
+>length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+
+    caja.arguments;
+>caja : Symbol(caja, Decl(spa.ts, 14, 9))
+
+    devuelve { argumentos: 1 }.argumentos + largo;
+>{ argumentos: 1 }.argumentos : Symbol(argumentos, Decl(spa.ts, 17, 14))
+>argumentos : Symbol(argumentos, Decl(spa.ts, 17, 14))
+>argumentos : Symbol(argumentos, Decl(spa.ts, 17, 14))
+>largo : Symbol(largo, Decl(spa.ts, 15, 9))
+}
+
+// The English spelling is an ordinary name.
+función parámetro(arguments: string) {
+>parámetro : Symbol(parámetro, Decl(spa.ts, 18, 1))
+>arguments : Symbol(arguments, Decl(spa.ts, 21, 18))
+
+    devuelve arguments.trim();
+>arguments.trim : Symbol(String.trim, Decl(lib.es5.d.ts, --, --))
+>arguments : Symbol(arguments, Decl(spa.ts, 21, 18))
+>trim : Symbol(String.trim, Decl(lib.es5.d.ts, --, --))
+}
+función local() {
+>local : Symbol(local, Decl(spa.ts, 23, 1))
+
+    const arguments = "a";
+>arguments : Symbol(arguments, Decl(spa.ts, 25, 9))
+
+    devuelve () => arguments.trim();
+>arguments.trim : Symbol(String.trim, Decl(lib.es5.d.ts, --, --))
+>arguments : Symbol(arguments, Decl(spa.ts, 25, 9))
+>trim : Symbol(String.trim, Decl(lib.es5.d.ts, --, --))
+}
+función libre() {
+>libre : Symbol(libre, Decl(spa.ts, 27, 1))
+
+    devuelve arguments;
+}
+
+=== spaErrors.ts ===
+//# sourceDialect=ts-spa
+función parámetroEstricto(argumentos: number) {}
+>parámetroEstricto : Symbol(parámetroEstricto, Decl(spaErrors.ts, 0, 0))
+>argumentos : Symbol(argumentos, Decl(spaErrors.ts, 1, 26))
+
+función evalEstricto(eval: number) {}
+>evalEstricto : Symbol(evalEstricto, Decl(spaErrors.ts, 1, 48))
+>eval : Symbol(eval, Decl(spaErrors.ts, 2, 21))
+
+función asigna() {
+>asigna : Symbol(asigna, Decl(spaErrors.ts, 2, 37))
+
+    argumentos = 1;
+>argumentos : Symbol(arguments)
+
+    argumentos++;
+>argumentos : Symbol(arguments)
+}
+función campo() {
+>campo : Symbol(campo, Decl(spaErrors.ts, 6, 1))
+
+    devuelve clase {
+        x = argumentos;
+>x : Symbol((Anonymous class).x, Decl(spaErrors.ts, 8, 20))
+>argumentos : Symbol(arguments)
+
+    };
+}
+argumentos;
+
+=== spa.js ===
+//# sourceDialect=js-spa
+// A function that uses the arguments object can have a tag for parameters that it does not declare.
+/** @param {...number} valores */
+función variadica() {
+>variadica : Symbol(variadica, Decl(spa.js, 0, 0))
+
+    devuelve argumentos.length;
+>argumentos.length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+>argumentos : Symbol(arguments)
+>length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+}
+/** @param {...number} valores */
+función noVariadica() {
+>noVariadica : Symbol(noVariadica, Decl(spa.js, 5, 1))
+
+    devuelve 1;
+}
+
+=== eng.js ===
+/** @param {...number} values */
+function variadic() {
+>variadic : Symbol(variadic, Decl(eng.js, 0, 0))
+
+    return arguments.length;
+>arguments.length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+>arguments : Symbol(arguments)
+>length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+}
+/** @param {...number} values */
+function notVariadic() {
+>notVariadic : Symbol(notVariadic, Decl(eng.js, 3, 1))
+
+    return 1;
+}
+
+=== eng.ts ===
+function english() {
+>english : Symbol(english, Decl(eng.ts, 0, 0))
+
+    return arguments.length;
+>arguments.length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+>arguments : Symbol(arguments)
+>length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+}
+function spanishName(argumentos: number) {
+>spanishName : Symbol(spanishName, Decl(eng.ts, 2, 1))
+>argumentos : Symbol(argumentos, Decl(eng.ts, 3, 21))
+
+    return argumentos.toFixed();
+>argumentos.toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+>argumentos : Symbol(argumentos, Decl(eng.ts, 3, 21))
+>toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+}
+function free() {
+>free : Symbol(free, Decl(eng.ts, 5, 1))
+
+    return argumentos;
+}
+

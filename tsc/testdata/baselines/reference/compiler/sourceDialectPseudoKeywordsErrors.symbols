@@ -1,0 +1,103 @@
+//// [tests/cases/compiler/sourceDialectPseudoKeywordsErrors.ts] ////
+
+=== datos.json ===
+{ "valor": 1 }
+>"valor" : Symbol("valor", Decl(datos.json, 0, 1))
+
+=== target.ts ===
+//# sourceDialect=ts-spa
+función Objetivo() {
+>Objetivo : Symbol(Objetivo, Decl(target.ts, 0, 0))
+
+    devuelve nuevo.target;
+>nuevo.target : Symbol(Objetivo, Decl(target.ts, 0, 0))
+}
+
+=== targetEng.ts ===
+function Target() {
+>Target : Symbol(Target, Decl(targetEng.ts, 0, 0))
+
+    return new.dest;
+>new.dest : Symbol(Target, Decl(targetEng.ts, 0, 0))
+}
+
+=== meta.ts ===
+//# sourceDialect=ts-spa
+exporta const m = importa.metadatos;
+>m : Symbol(m, Decl(meta.ts, 1, 13))
+
+=== of.ts ===
+//# sourceDialect=ts-spa
+por (const x of [1]) {}
+>x : Symbol(x, Decl(of.ts, 1, 10))
+>of : Symbol(of, Decl(of.ts, 1, 12))
+
+=== from.ts ===
+//# sourceDialect=ts-spa
+importa { valor } from "./datos.json";
+>valor : Symbol(valor, Decl(from.ts, 1, 9))
+
+=== as.ts ===
+//# sourceDialect=ts-spa
+importa { valor as v } desde "./datos.json";
+>valor : Symbol(valor, Decl(as.ts, 1, 9))
+>as : Symbol(as, Decl(as.ts, 1, 15))
+>v : Symbol(v, Decl(as.ts, 1, 18))
+
+=== afirma.ts ===
+//# sourceDialect=ts-spa
+importa datos desde "./datos.json" afirma { type: "json" };
+>datos : Symbol(datos, Decl(afirma.ts, 1, 7))
+
+exporta const dinámico = importa("./datos.json", { afirma: { type: "json" } });
+>dinámico : Symbol(dinámico, Decl(afirma.ts, 2, 13))
+>"./datos.json" : Symbol("datos", Decl(datos.json, 0, 0))
+>afirma : Symbol(afirma, Decl(afirma.ts, 2, 50))
+>type : Symbol(type, Decl(afirma.ts, 2, 60))
+
+// The English spelling is an unknown option, not import assertions.
+exporta const inglés = importa("./datos.json", { assert: { type: "json" } });
+>inglés : Symbol(inglés, Decl(afirma.ts, 4, 13))
+>"./datos.json" : Symbol("datos", Decl(datos.json, 0, 0))
+>assert : Symbol(assert, Decl(afirma.ts, 4, 48))
+>type : Symbol(type, Decl(afirma.ts, 4, 58))
+
+=== assert.ts ===
+//# sourceDialect=ts-spa
+importa datos desde "./datos.json" assert { type: "json" };
+>datos : Symbol(datos, Decl(assert.ts, 1, 7))
+
+=== assertEng.ts ===
+export const dynamic = import("./datos.json", { assert: { type: "json" } });
+>dynamic : Symbol(dynamic, Decl(assertEng.ts, 0, 12))
+>"./datos.json" : Symbol("datos", Decl(datos.json, 0, 0))
+>assert : Symbol(assert, Decl(assertEng.ts, 0, 47))
+>type : Symbol(type, Decl(assertEng.ts, 0, 57))
+
+=== constructor.ts ===
+//# sourceDialect=ts-spa
+clase Generador {
+>Generador : Symbol(Generador, Decl(constructor.ts, 0, 0))
+
+    *constructor() {}
+>constructor : Symbol(Generador.constructor, Decl(constructor.ts, 1, 17))
+}
+clase Accesor {
+>Accesor : Symbol(Accesor, Decl(constructor.ts, 3, 1))
+
+    lee constructor() { devuelve 1; }
+>constructor : Symbol(Accesor.constructor, Decl(constructor.ts, 4, 15))
+}
+clase Campo {
+>Campo : Symbol(Campo, Decl(constructor.ts, 6, 1))
+
+    "constructor" = 1;
+>"constructor" : Symbol(Campo["constructor"], Decl(constructor.ts, 7, 13))
+}
+clase Parametro {
+>Parametro : Symbol(Parametro, Decl(constructor.ts, 9, 1))
+
+    constructor(público constructor: number) {}
+>constructor : Symbol(Parametro.constructor, Decl(constructor.ts, 11, 16))
+}
+

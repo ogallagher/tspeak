@@ -1,0 +1,213 @@
+//// [tests/cases/compiler/sourceDialectPseudoKeywords.ts] ////
+
+=== otro.ts ===
+export const otro = 1;
+>otro : 1
+>1 : 1
+
+export const dos = 2;
+>dos : 2
+>2 : 2
+
+export default 3;
+
+=== pseudo.ts ===
+//# sourceDialect=ts-spa
+importa tres, { otro como uno, dos } desde "./otro";
+>tres : 3
+>otro : 1
+>uno : 1
+>dos : 2
+
+importa * como espacio desde "./otro";
+>espacio : typeof espacio
+
+importa type { otro como tipo } desde "./otro";
+>otro : 1
+>tipo : any
+
+exporta { uno como primero, dos };
+>uno : 1
+>primero : 1
+>dos : 2
+
+exporta { otro como otraVez } desde "./otro";
+>otro : 1
+>otraVez : 1
+
+exporta * desde "./otro";
+exporta * como todo desde "./otro";
+>todo : typeof import("./otro")
+
+const suma: number = uno + dos + tres + espacio.otro;
+>suma : number
+>uno + dos + tres + espacio.otro : number
+>uno + dos + tres : number
+>uno + dos : number
+>uno : 1
+>dos : 2
+>tres : 3
+>espacio.otro : 1
+>espacio : typeof espacio
+>otro : 1
+
+type Uno = tipode tipo;
+>Uno : 1
+>tipo : 1
+
+const url = importa.meta;
+>url : ImportMeta
+>importa.meta : ImportMeta
+>meta : ImportMeta
+
+función Objetivo() {
+>Objetivo : () => boolean
+
+    devuelve nuevo.dest === undefined;
+>nuevo.dest === undefined : boolean
+>nuevo.dest : () => boolean
+>dest : () => boolean
+>undefined : undefined
+}
+por (const x de [1, 2]) { x.toFixed(); }
+>x : number
+>[1, 2] : number[]
+>1 : 1
+>2 : 2
+>x.toFixed() : string
+>x.toFixed : (fractionDigits?: number) => string
+>x : number
+>toFixed : (fractionDigits?: number) => string
+
+asinc función recorre(xs: AsyncIterable<number>) {
+>recorre : (xs: AsyncIterable<number>) => Promise<void>
+>xs : AsyncIterable<number>
+
+    por espera (const x de xs) { x.toFixed(); }
+>x : number
+>xs : AsyncIterable<number>
+>x.toFixed() : string
+>x.toFixed : (fractionDigits?: number) => string
+>x : number
+>toFixed : (fractionDigits?: number) => string
+}
+
+// Outside their grammar positions, they are identifiers and property names.
+const como = 1, desde = 2, de = 3, dest = 4, meta = 5, afirma = 6;
+>como : 1
+>1 : 1
+>desde : 2
+>2 : 2
+>de : 3
+>3 : 3
+>dest : 4
+>4 : 4
+>meta : 5
+>5 : 5
+>afirma : 6
+>6 : 6
+
+const caja = { como, desde, de, dest, meta, afirma, constructor: 7, argumentos: 8 };
+>caja : { como: number; desde: number; de: number; dest: number; meta: number; afirma: number; constructor: number; argumentos: number; }
+>{ como, desde, de, dest, meta, afirma, constructor: 7, argumentos: 8 } : { como: number; desde: number; de: number; dest: number; meta: number; afirma: number; constructor: number; argumentos: number; }
+>como : number
+>desde : number
+>de : number
+>dest : number
+>meta : number
+>afirma : number
+>constructor : number
+>7 : 7
+>argumentos : number
+>8 : 8
+
+const total: number = caja.como + caja.desde + caja.de + caja.dest + caja.meta + caja.afirma + caja.argumentos;
+>total : number
+>caja.como + caja.desde + caja.de + caja.dest + caja.meta + caja.afirma + caja.argumentos : number
+>caja.como + caja.desde + caja.de + caja.dest + caja.meta + caja.afirma : number
+>caja.como + caja.desde + caja.de + caja.dest + caja.meta : number
+>caja.como + caja.desde + caja.de + caja.dest : number
+>caja.como + caja.desde + caja.de : number
+>caja.como + caja.desde : number
+>caja.como : number
+>caja : { como: number; desde: number; de: number; dest: number; meta: number; afirma: number; constructor: number; argumentos: number; }
+>como : number
+>caja.desde : number
+>caja : { como: number; desde: number; de: number; dest: number; meta: number; afirma: number; constructor: number; argumentos: number; }
+>desde : number
+>caja.de : number
+>caja : { como: number; desde: number; de: number; dest: number; meta: number; afirma: number; constructor: number; argumentos: number; }
+>de : number
+>caja.dest : number
+>caja : { como: number; desde: number; de: number; dest: number; meta: number; afirma: number; constructor: number; argumentos: number; }
+>dest : number
+>caja.meta : number
+>caja : { como: number; desde: number; de: number; dest: number; meta: number; afirma: number; constructor: number; argumentos: number; }
+>meta : number
+>caja.afirma : number
+>caja : { como: number; desde: number; de: number; dest: number; meta: number; afirma: number; constructor: number; argumentos: number; }
+>afirma : number
+>caja.argumentos : number
+>caja : { como: number; desde: number; de: number; dest: number; meta: number; afirma: number; constructor: number; argumentos: number; }
+>argumentos : number
+
+// The English spellings are ordinary names.
+const as = 1, from = 2, of = 3, target = 4, assert = 5;
+>as : 1
+>1 : 1
+>from : 2
+>2 : 2
+>of : 3
+>3 : 3
+>target : 4
+>4 : 4
+>assert : 5
+>5 : 5
+
+const box = { as, from, of, target, assert };
+>box : { as: number; from: number; of: number; target: number; assert: number; }
+>{ as, from, of, target, assert } : { as: number; from: number; of: number; target: number; assert: number; }
+>as : number
+>from : number
+>of : number
+>target : number
+>assert : number
+
+clase Base {
+>Base : Base
+
+    "constructor"(público valor: number) {}
+>valor : number
+}
+nuevo Base(1).valor.toFixed();
+>nuevo Base(1).valor.toFixed() : string
+>nuevo Base(1).valor.toFixed : (fractionDigits?: number) => string
+>nuevo Base(1).valor : number
+>nuevo Base(1) : Base
+>Base : typeof Base
+>1 : 1
+>valor : number
+>toFixed : (fractionDigits?: number) => string
+
+=== pseudo.js ===
+//# sourceDialect=js-spa
+importa { otro como uno } desde "./otro";
+>otro : 1
+>uno : 1
+
+exporta { uno como unoJs };
+>uno : 1
+>unoJs : 1
+
+función ObjetivoJs() {
+>ObjetivoJs : () => typeof ObjetivoJs
+
+    devuelve nuevo.dest;
+>nuevo.dest : () => typeof ObjetivoJs
+>dest : () => typeof ObjetivoJs
+}
+const metaJs = importa.meta;
+>metaJs : ImportMeta
+>importa.meta : ImportMeta
+>meta : ImportMeta
+

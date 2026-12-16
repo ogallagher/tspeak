@@ -1,0 +1,80 @@
+//// [tests/cases/compiler/sourceDialectDirectives.ts] ////
+
+=== spa.ts ===
+//# sourceDialect=ts-spa
+función simples(a = 1) {
+>simples : Symbol(simples, Decl(spa.ts, 0, 0))
+>a : Symbol(a, Decl(spa.ts, 1, 16))
+
+    'usa estricto';
+}
+función dobles(...a: number[]) {
+>dobles : Symbol(dobles, Decl(spa.ts, 3, 1))
+>a : Symbol(a, Decl(spa.ts, 4, 15))
+
+    "usa estricto";
+}
+función segunda({ a }: { a: number }) {
+>segunda : Symbol(segunda, Decl(spa.ts, 6, 1))
+>a : Symbol(a, Decl(spa.ts, 7, 17))
+>a : Symbol(a, Decl(spa.ts, 7, 24))
+
+    "otra directiva";
+    "usa estricto";
+}
+función sinParametros() {
+>sinParametros : Symbol(sinParametros, Decl(spa.ts, 10, 1))
+
+    "usa estricto";
+}
+
+// These are ordinary strings.
+función inglés(a = 1) {
+>inglés : Symbol(inglés, Decl(spa.ts, 13, 1))
+>a : Symbol(a, Decl(spa.ts, 16, 15))
+
+    "use strict";
+}
+función escapada(a = 1) {
+>escapada : Symbol(escapada, Decl(spa.ts, 18, 1))
+>a : Symbol(a, Decl(spa.ts, 19, 17))
+
+    "usa \u0065stricto";
+}
+función continuada(a = 1) {
+>continuada : Symbol(continuada, Decl(spa.ts, 21, 1))
+>a : Symbol(a, Decl(spa.ts, 22, 19))
+
+    "usa estricto\
+";
+}
+función tarde(a = 1) {
+>tarde : Symbol(tarde, Decl(spa.ts, 25, 1))
+>a : Symbol(a, Decl(spa.ts, 26, 14))
+
+    a++;
+>a : Symbol(a, Decl(spa.ts, 26, 14))
+
+    "usa estricto";
+}
+
+=== eng.ts ===
+function english(a = 1) {
+>english : Symbol(english, Decl(eng.ts, 0, 0))
+>a : Symbol(a, Decl(eng.ts, 0, 17))
+
+    "use strict";
+}
+function spanish(a = 1) {
+>spanish : Symbol(spanish, Decl(eng.ts, 2, 1))
+>a : Symbol(a, Decl(eng.ts, 3, 17))
+
+    "usa estricto";
+}
+function escaped(a = 1) {
+>escaped : Symbol(escaped, Decl(eng.ts, 5, 1))
+>a : Symbol(a, Decl(eng.ts, 6, 17))
+
+    "use \u0073trict";
+}
+

@@ -1,9 +1,10 @@
 // Command gen-dialect-keywords reads the keyword and pseudokeyword tables of a v8-speak checkout and writes
 // the scanner's dialect keyword tables, dialectkeywords_generated.go, into the scanner package directory.
-// With -ts-out, it also writes the JS API scanner's dialect keyword table, dialectKeywords.generated.ts,
-// into that directory.
+// With -core-out, it also writes the tables of pseudokeywords and directives by English name,
+// dialectnames_generated.go, into that directory, which is the core package's. With -ts-out, it also writes
+// the JS API scanner's dialect keyword table, dialectKeywords.generated.ts, into that directory.
 //
-// Usage: gen-dialect-keywords [-check] [-v8-speak-version <version>] [-ts-out <dir>] -v8-speak <path> <scanner dir>
+// Usage: gen-dialect-keywords [-check] [-v8-speak-version <version>] [-core-out <dir>] [-ts-out <dir>] -v8-speak <path> <scanner dir>
 //
 // The generated files' headers record the v8-speak version, which defaults to `git describe` of the
 // checkout, such as 0.1.0 at that tag. With -check, it writes nothing and fails if a committed file differs
@@ -30,8 +31,9 @@ import (
 )
 
 const (
-	outputFileName   = "dialectkeywords_generated.go"
-	tsOutputFileName = "dialectKeywords.generated.ts"
+	outputFileName     = "dialectkeywords_generated.go"
+	coreOutputFileName = "dialectnames_generated.go"
+	tsOutputFileName   = "dialectKeywords.generated.ts"
 )
 
 // headerPrefix starts the generated file, and is followed by the v8-speak version and headerSuffix.
@@ -157,9 +159,10 @@ func run(args []string) int {
 	check := flags.Bool("check", false, "write nothing, and fail if the committed tables are out of date")
 	v8Speak := flags.String("v8-speak", os.Getenv("V8_SPEAK"), "path to a v8-speak checkout (default $V8_SPEAK)")
 	version := flags.String("v8-speak-version", "", "v8-speak version to record in the generated file (default `git describe` of the checkout)")
+	coreOut := flags.String("core-out", "", "also write the core package's tables of names, "+coreOutputFileName+", into this directory")
 	tsOut := flags.String("ts-out", "", "also write the JS API scanner's table, "+tsOutputFileName+", into this directory")
 	flags.Usage = func() {
-		fmt.Fprintln(flags.Output(), "Usage: gen-dialect-keywords [-check] [-v8-speak-version <version>] [-ts-out <dir>] -v8-speak <path> <scanner dir>")
+		fmt.Fprintln(flags.Output(), "Usage: gen-dialect-keywords [-check] [-v8-speak-version <version>] [-core-out <dir>] [-ts-out <dir>] -v8-speak <path> <scanner dir>")
 		flags.PrintDefaults()
 	}
 	if err := flags.Parse(args); err != nil {
@@ -180,12 +183,15 @@ func run(args []string) int {
 		fmt.Fprintf(os.Stderr, "gen-dialect-keywords: -v8-speak-version %q is empty or contains whitespace\n", *version)
 		return 2
 	}
-	scannerPath := filepath.Join(scannerDir, "scanner.go")
+	scannerFile := filepath.Join(scannerDir, "scanner.go")
 	outputs := []output{{filepath.Join(scannerDir, outputFileName), render}}
+	if *coreOut != "" {
+		outputs = append(outputs, output{filepath.Join(*coreOut, coreOutputFileName), renderNames})
+	}
 	if *tsOut != "" {
 		outputs = append(outputs, output{filepath.Join(*tsOut, tsOutputFileName), renderTS})
 	}
-	tables, err := readTables(*v8Speak, scannerPath)
+	tables, err := readTables(*v8Speak, scannerFile)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "gen-dialect-keywords:", err)
 		return 1
@@ -320,10 +326,10 @@ type entry struct {
 
 // dialectTables holds what one dialect's spellings scan as.
 type dialectTables struct {
-	dialect     dialect
-	keywords    []wordKind // keywords, and pseudokeywords that tspeak scans as keywords
-	identifiers []wordName // pseudokeywords that tspeak scans as identifiers
-	directives  []wordName // directive prologue strings, by English text
+	dialect        dialect
+	keywords       []wordKind // keywords, and pseudokeywords that tspeak scans as keywords
+	pseudoKeywords []wordName // every pseudokeyword other than a directive, by English name
+	directives     []wordName // directive prologue strings, by English text
 }
 
 type wordKind struct{ word, kind string }
@@ -612,11 +618,12 @@ func buildDialectTables(
 				return t, err
 			}
 			t.keywords = append(t.keywords, wordKind{e.word, p.kind})
+			t.pseudoKeywords = append(t.pseudoKeywords, wordName{e.word, english.word})
 		default:
 			if err := add(pseudoKeywordFile, e, english, "identifier "+p.name); err != nil {
 				return t, err
 			}
-			t.identifiers = append(t.identifiers, wordName{e.word, p.name})
+			t.pseudoKeywords = append(t.pseudoKeywords, wordName{e.word, p.name})
 		}
 	}
 	return t, nil
@@ -685,32 +692,40 @@ func render(version string, tables []dialectTables) ([]byte, error) {
 		}
 		b.WriteString("\t},\n")
 	}
-	b.WriteString("}\n\n")
-
-	b.WriteString("// dialectTextToIdentifierName maps each non-English dialect's spellings of the pseudokeywords that are\n")
-	b.WriteString("// identifiers, such as `arguments` and `meta`, to their English names. It is indexed by core.SourceDialect.\n")
-	b.WriteString("var dialectTextToIdentifierName = [...]map[string]string{\n")
-	for _, t := range tables {
-		fmt.Fprintf(&b, "\tcore.%s: {\n", t.dialect.constant)
-		for _, n := range t.identifiers {
-			fmt.Fprintf(&b, "\t\t%s: %s,\n", strconv.Quote(n.word), strconv.Quote(n.name))
-		}
-		b.WriteString("\t},\n")
-	}
-	b.WriteString("}\n\n")
-
-	b.WriteString("// dialectTextToDirective maps each non-English dialect's spellings of directive prologue strings, such as\n")
-	b.WriteString("// `use strict`, to their English text. In a non-English dialect, the English text is an ordinary string.\n")
-	b.WriteString("// It is indexed by core.SourceDialect.\n")
-	b.WriteString("var dialectTextToDirective = [...]map[string]string{\n")
-	for _, t := range tables {
-		fmt.Fprintf(&b, "\tcore.%s: {\n", t.dialect.constant)
-		for _, n := range t.directives {
-			fmt.Fprintf(&b, "\t\t%s: %s,\n", strconv.Quote(n.word), strconv.Quote(n.name))
-		}
-		b.WriteString("\t},\n")
-	}
 	b.WriteString("}\n")
+
+	return format.Source([]byte(b.String()))
+}
+
+// renderNames returns the Go source of the core package's tables of pseudokeywords and directives.
+func renderNames(version string, tables []dialectTables) ([]byte, error) {
+	var b strings.Builder
+	b.WriteString(headerPrefix)
+	b.WriteString(version)
+	b.WriteString(headerSuffix)
+	b.WriteString("\n\n")
+	b.WriteString("package core\n\n")
+
+	writeTable := func(name string, words func(t dialectTables) []wordName) {
+		fmt.Fprintf(&b, "var %s = [...]map[string]string{\n", name)
+		for _, t := range tables {
+			fmt.Fprintf(&b, "\t%s: {\n", t.dialect.constant)
+			for _, n := range words(t) {
+				fmt.Fprintf(&b, "\t\t%s: %s,\n", strconv.Quote(n.word), strconv.Quote(n.name))
+			}
+			b.WriteString("\t},\n")
+		}
+		b.WriteString("}\n")
+	}
+
+	b.WriteString("// dialectTextToPseudoKeyword maps each non-English dialect's spellings of pseudokeywords, the words that\n")
+	b.WriteString("// mean something only in some positions, such as `arguments` and `meta`, to their English names. Some of\n")
+	b.WriteString("// them, such as `constructor`, are also keywords in the scanner's tables. It is indexed by SourceDialect.\n")
+	writeTable("dialectTextToPseudoKeyword", func(t dialectTables) []wordName { return t.pseudoKeywords })
+	b.WriteString("\n// dialectTextToDirective maps each non-English dialect's spellings of directive prologue strings, such as\n")
+	b.WriteString("// `use strict`, to their English text. In a non-English dialect, the English text is an ordinary string.\n")
+	b.WriteString("// It is indexed by SourceDialect.\n")
+	writeTable("dialectTextToDirective", func(t dialectTables) []wordName { return t.directives })
 
 	return format.Source([]byte(b.String()))
 }

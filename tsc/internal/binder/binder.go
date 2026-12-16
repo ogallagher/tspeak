@@ -1379,9 +1379,12 @@ func (b *Binder) getStrictModeIdentifierMessage(node *ast.Node) *diagnostics.Mes
 // Should be called only on prologue directives (ast.IsPrologueDirective(node) should be true)
 func isUseStrictPrologueDirective(sourceFile *ast.SourceFile, node *ast.Node) bool {
 	nodeText := scanner.GetSourceTextOfNodeFromSourceFile(sourceFile, node.Expression(), false /*includeTrivia*/)
-	// Note: the node text must be exactly "use strict" or 'use strict'.  It is not ok for the
-	// string to contain unicode escapes (as per ES5).
-	return nodeText == "\"use strict\"" || nodeText == "'use strict'"
+	// Note: the node text must be exactly "use strict" or 'use strict', in the spelling of the file's
+	// dialect.  It is not ok for the string to contain unicode escapes (as per ES5).
+	if len(nodeText) < 2 || nodeText[0] != nodeText[len(nodeText)-1] {
+		return false // An unterminated string
+	}
+	return sourceFile.SourceDialect.DirectiveText(nodeText[1:len(nodeText)-1]) == "use strict"
 }
 
 func FindUseStrictPrologue(sourceFile *ast.SourceFile, statements []*ast.Node) *ast.Node {
@@ -1473,16 +1476,16 @@ func (b *Binder) checkStrictModeLabeledStatement(node *ast.Node) {
 	}
 }
 
-func isEvalOrArgumentsIdentifier(node *ast.Node) bool {
+func (b *Binder) isEvalOrArgumentsIdentifier(node *ast.Node) bool {
 	if ast.IsIdentifier(node) {
-		text := node.Text()
-		return text == "eval" || text == "arguments"
+		name := b.file.SourceDialect.PseudoKeywordName(node.Text())
+		return name == "eval" || name == "arguments"
 	}
 	return false
 }
 
 func (b *Binder) checkStrictModeEvalOrArguments(contextNode *ast.Node, name *ast.Node) {
-	if name != nil && isEvalOrArgumentsIdentifier(name) {
+	if name != nil && b.isEvalOrArgumentsIdentifier(name) {
 		// We check first if the name is inside class declaration or class expression; if so give explicit message
 		// otherwise report generic error message.
 		b.errorOnNode(name, b.getStrictModeEvalOrArgumentsMessage(contextNode), name.Text())

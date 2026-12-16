@@ -1,0 +1,213 @@
+//// [tests/cases/compiler/sourceDialectArguments.ts] ////
+
+=== spa.ts ===
+//# sourceDialect=ts-spa
+función declaración() {
+>declaración : () => any
+
+    const flecha = () => argumentos[1];
+>flecha : () => any
+>() => argumentos[1] : () => any
+>argumentos[1] : any
+>argumentos : IArguments
+>1 : 1
+
+    devuelve argumentos.length + flecha();
+>argumentos.length + flecha() : any
+>argumentos.length : number
+>argumentos : IArguments
+>length : number
+>flecha() : any
+>flecha : () => any
+}
+const expresión = función () { devuelve argumentos[0]; };
+>expresión : () => any
+>función () { devuelve argumentos[0]; } : () => any
+>argumentos[0] : any
+>argumentos : IArguments
+>0 : 0
+
+clase Clase {
+>Clase : Clase
+
+    constructor() { argumentos.length; }
+>argumentos.length : number
+>argumentos : IArguments
+>length : number
+
+    método() { devuelve argumentos; }
+>método : () => IArguments
+>argumentos : IArguments
+
+    lee valor() { devuelve argumentos.length; }
+>valor : number
+>argumentos.length : number
+>argumentos : IArguments
+>length : number
+}
+
+// A property name is as written.
+función propiedades() {
+>propiedades : () => number
+
+    const caja = { argumentos };
+>caja : { argumentos: IArguments; }
+>{ argumentos } : { argumentos: IArguments; }
+>argumentos : IArguments
+
+    const largo: number = caja.argumentos.length;
+>largo : number
+>caja.argumentos.length : number
+>caja.argumentos : IArguments
+>caja : { argumentos: IArguments; }
+>argumentos : IArguments
+>length : number
+
+    caja.arguments;
+>caja.arguments : any
+>caja : { argumentos: IArguments; }
+>arguments : any
+
+    devuelve { argumentos: 1 }.argumentos + largo;
+>{ argumentos: 1 }.argumentos + largo : number
+>{ argumentos: 1 }.argumentos : number
+>{ argumentos: 1 } : { argumentos: number; }
+>argumentos : number
+>1 : 1
+>argumentos : number
+>largo : number
+}
+
+// The English spelling is an ordinary name.
+función parámetro(arguments: string) {
+>parámetro : (arguments: string) => string
+>arguments : string
+
+    devuelve arguments.trim();
+>arguments.trim() : string
+>arguments.trim : () => string
+>arguments : string
+>trim : () => string
+}
+función local() {
+>local : () => () => string
+
+    const arguments = "a";
+>arguments : "a"
+>"a" : "a"
+
+    devuelve () => arguments.trim();
+>() => arguments.trim() : () => string
+>arguments.trim() : string
+>arguments.trim : () => string
+>arguments : "a"
+>trim : () => string
+}
+función libre() {
+>libre : () => any
+
+    devuelve arguments;
+>arguments : any
+}
+
+=== spaErrors.ts ===
+//# sourceDialect=ts-spa
+función parámetroEstricto(argumentos: number) {}
+>parámetroEstricto : (argumentos: number) => void
+>argumentos : number
+
+función evalEstricto(eval: number) {}
+>evalEstricto : (eval: number) => void
+>eval : number
+
+función asigna() {
+>asigna : () => void
+
+    argumentos = 1;
+>argumentos = 1 : 1
+>argumentos : IArguments
+>1 : 1
+
+    argumentos++;
+>argumentos++ : number
+>argumentos : IArguments
+}
+función campo() {
+>campo : () => typeof (Anonymous class)
+
+    devuelve clase {
+>clase {        x = argumentos;    } : typeof (Anonymous class)
+
+        x = argumentos;
+>x : any
+>argumentos : any
+
+    };
+}
+argumentos;
+>argumentos : any
+
+=== spa.js ===
+//# sourceDialect=js-spa
+// A function that uses the arguments object can have a tag for parameters that it does not declare.
+/** @param {...number} valores */
+función variadica() {
+>variadica : () => number
+
+    devuelve argumentos.length;
+>argumentos.length : number
+>argumentos : IArguments
+>length : number
+}
+/** @param {...number} valores */
+función noVariadica() {
+>noVariadica : () => number
+
+    devuelve 1;
+>1 : 1
+}
+
+=== eng.js ===
+/** @param {...number} values */
+function variadic() {
+>variadic : () => number
+
+    return arguments.length;
+>arguments.length : number
+>arguments : IArguments
+>length : number
+}
+/** @param {...number} values */
+function notVariadic() {
+>notVariadic : () => number
+
+    return 1;
+>1 : 1
+}
+
+=== eng.ts ===
+function english() {
+>english : () => number
+
+    return arguments.length;
+>arguments.length : number
+>arguments : IArguments
+>length : number
+}
+function spanishName(argumentos: number) {
+>spanishName : (argumentos: number) => string
+>argumentos : number
+
+    return argumentos.toFixed();
+>argumentos.toFixed() : string
+>argumentos.toFixed : (fractionDigits?: number) => string
+>argumentos : number
+>toFixed : (fractionDigits?: number) => string
+}
+function free() {
+>free : () => any
+
+    return argumentos;
+>argumentos : any
+}
+

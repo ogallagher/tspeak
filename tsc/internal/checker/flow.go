@@ -760,7 +760,7 @@ func (c *Checker) isMatchingConstructorReference(f *FlowState, expr *ast.Node) b
 	} else if ast.IsElementAccessExpression(expr) && ast.IsStringLiteralLike(expr.AsElementAccessExpression().ArgumentExpression) {
 		name = expr.AsElementAccessExpression().ArgumentExpression
 	}
-	return name != nil && name.Text() == "constructor" && c.isMatchingReference(f.reference, expr.Expression())
+	return name != nil && ast.GetPseudoKeywordName(name) == "constructor" && c.isMatchingReference(f.reference, expr.Expression())
 }
 
 func (c *Checker) narrowTypeByConstructor(t *Type, operator ast.Kind, identifier *ast.Node, assumeTrue bool) *Type {

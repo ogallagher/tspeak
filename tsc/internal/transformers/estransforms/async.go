@@ -5,6 +5,7 @@ import (
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/collections"
+	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/printer"
 	"github.com/microsoft/TypeScript/tsc/internal/transformers"
 )
@@ -109,7 +110,7 @@ func (tx *asyncTransformer) fallbackVisitor(node *ast.Node) *ast.Node {
 		// fall through to visitEachChild
 	case ast.KindIdentifier:
 		if tx.lexicalArguments.binding != nil &&
-			node.Text() == "arguments" &&
+			tx.isArgumentsName(node) &&
 			!ast.IsIdentifierName(node) &&
 			!ast.IsLabelName(node) {
 			tx.lexicalArguments.used = true
@@ -117,6 +118,16 @@ func (tx *asyncTransformer) fallbackVisitor(node *ast.Node) *ast.Node {
 		}
 	}
 	return tx.fallbackNodeVisitor.VisitEachChild(node)
+}
+
+// isArgumentsName reports whether the identifier spells `arguments` in the dialect of the source file that it
+// comes from. An identifier that a transformer made, which comes from no file, is English.
+func (tx *asyncTransformer) isArgumentsName(node *ast.Node) bool {
+	dialect := core.SourceDialectNone
+	if file := ast.GetSourceFileOfNode(tx.EmitContext().MostOriginal(node)); file != nil {
+		dialect = file.SourceDialect
+	}
+	return dialect.PseudoKeywordName(node.Text()) == "arguments"
 }
 
 func (tx *asyncTransformer) visitFallback(node *ast.Node) *ast.Node {

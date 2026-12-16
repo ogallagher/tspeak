@@ -1818,14 +1818,16 @@ func (c *Checker) containerAllowsBlockScopedVariable(parent *ast.Node) bool {
 func (c *Checker) checkGrammarMetaProperty(node *ast.MetaProperty) bool {
 	nodeName := node.Name()
 	nameText := nodeName.Text()
+	dialect := ast.GetSourceFileOfNode(node.AsNode()).SourceDialect
+	metaPropertyName := dialect.PseudoKeywordName(nameText)
 
 	switch node.KeywordToken {
 	case ast.KindNewKeyword:
-		if nameText != "target" {
-			return c.grammarErrorOnNode(nodeName, diagnostics.X_0_is_not_a_valid_meta_property_for_keyword_1_Did_you_mean_2, nameText, scanner.TokenToString(node.KeywordToken), "target")
+		if metaPropertyName != "target" {
+			return c.grammarErrorOnNode(nodeName, diagnostics.X_0_is_not_a_valid_meta_property_for_keyword_1_Did_you_mean_2, nameText, scanner.TokenToString(node.KeywordToken), dialect.PseudoKeywordSpelling("target"))
 		}
 	case ast.KindImportKeyword:
-		if nameText != "meta" {
+		if metaPropertyName != "meta" {
 			isCallee := ast.IsCallExpression(node.Parent) && node.Parent.Expression() == node.AsNode()
 			if ast.IsImportPhaseMetaProperty(node.AsNode()) {
 				if !isCallee {
@@ -1835,7 +1837,7 @@ func (c *Checker) checkGrammarMetaProperty(node *ast.MetaProperty) bool {
 				if isCallee {
 					return c.grammarErrorOnNode(nodeName, diagnostics.X_0_is_not_a_valid_meta_property_for_keyword_import_Did_you_mean_meta_defer_or_source, nameText)
 				}
-				return c.grammarErrorOnNode(nodeName, diagnostics.X_0_is_not_a_valid_meta_property_for_keyword_1_Did_you_mean_2, nameText, scanner.TokenToString(node.KeywordToken), "meta")
+				return c.grammarErrorOnNode(nodeName, diagnostics.X_0_is_not_a_valid_meta_property_for_keyword_1_Did_you_mean_2, nameText, scanner.TokenToString(node.KeywordToken), dialect.PseudoKeywordSpelling("meta"))
 			}
 		}
 	}
@@ -1872,7 +1874,7 @@ func (c *Checker) checkGrammarProperty(node *ast.Node /*Union[PropertyDeclaratio
 		return c.grammarErrorOnNode(node.Parent.Members()[0], diagnostics.A_mapped_type_may_not_declare_properties_or_methods)
 	}
 	if ast.IsClassLike(node.Parent) {
-		if ast.IsStringLiteral(propertyName) && propertyName.Text() == "constructor" {
+		if ast.IsStringLiteral(propertyName) && ast.GetPseudoKeywordName(propertyName) == "constructor" {
 			return c.grammarErrorOnNode(propertyName, diagnostics.Classes_may_not_have_a_field_named_constructor)
 		}
 		if c.checkGrammarForInvalidDynamicName(propertyName, diagnostics.A_computed_property_name_in_a_class_property_declaration_must_have_a_simple_literal_type_or_a_unique_symbol_type) {

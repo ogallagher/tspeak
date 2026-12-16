@@ -1,0 +1,43 @@
+//// [tests/cases/compiler/sourceDialectArgumentsAsync.ts] ////
+
+=== spa.ts ===
+//# sourceDialect=ts-spa
+función captura(...valores: number[]) {
+>captura : Symbol(captura, Decl(spa.ts, 0, 0))
+>valores : Symbol(valores, Decl(spa.ts, 1, 16))
+
+    devuelve asinc () => argumentos.length;
+>argumentos.length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+>argumentos : Symbol(arguments)
+>length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+}
+función ordinario(arguments: number[]) {
+>ordinario : Symbol(ordinario, Decl(spa.ts, 3, 1))
+>arguments : Symbol(arguments, Decl(spa.ts, 4, 18))
+
+    devuelve asinc () => arguments.length;
+>arguments.length : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+>arguments : Symbol(arguments, Decl(spa.ts, 4, 18))
+>length : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+}
+
+=== eng.ts ===
+function capture(...values: number[]) {
+>capture : Symbol(capture, Decl(eng.ts, 0, 0))
+>values : Symbol(values, Decl(eng.ts, 0, 17))
+
+    return async () => arguments.length;
+>arguments.length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+>arguments : Symbol(arguments)
+>length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+}
+function ordinary(argumentos: number[]) {
+>ordinary : Symbol(ordinary, Decl(eng.ts, 2, 1))
+>argumentos : Symbol(argumentos, Decl(eng.ts, 3, 18))
+
+    return async () => argumentos.length;
+>argumentos.length : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+>argumentos : Symbol(argumentos, Decl(eng.ts, 3, 18))
+>length : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+}
+
