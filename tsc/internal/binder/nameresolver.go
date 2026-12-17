@@ -16,6 +16,7 @@ type NameResolver struct {
 	ArgumentsSymbol                  *ast.Symbol
 	RequireSymbol                    *ast.Symbol
 	Lookup                           func(symbols ast.SymbolTable, name string, meaning ast.SymbolFlags) *ast.Symbol
+	LookupGlobal                     func(dialect core.SourceDialect, name string, meaning ast.SymbolFlags) *ast.Symbol // replaces Lookup in Globals; name is as written in the dialect
 	SymbolReferenced                 func(symbol *ast.Symbol, meaning ast.SymbolFlags)
 	SetRequiresScopeChangeCache      func(node *ast.Node, value core.Tristate)
 	GetRequiresScopeChangeCache      func(node *ast.Node) core.Tristate
@@ -50,10 +51,15 @@ loop:
 		isModuleAttributes := ast.IsModuleDeclaration(location) &&
 			location.AsModuleDeclaration().Attributes != nil &&
 			lastLocation == location.AsModuleDeclaration().Attributes
+		scopeName := name
+		if ast.IsGlobalScopeAugmentation(location) {
+			// Its members are globals.
+			scopeName = ast.GetGlobalSymbolName(location, name)
+		}
 		locals := location.Locals()
 		// Locals of a source file are not in scope (because they get merged into the global symbol table)
 		if locals != nil && !ast.IsGlobalSourceFile(location) {
-			result = r.lookup(locals, name, meaning)
+			result = r.lookup(locals, scopeName, meaning)
 			if result != nil {
 				useResult := true
 				if isModuleAttributes {
@@ -145,7 +151,7 @@ loop:
 				}
 			}
 			if name != ast.InternalSymbolNameDefault {
-				if result = r.lookup(moduleExports, name, meaning&ast.SymbolFlagsModuleMember); result != nil {
+				if result = r.lookup(moduleExports, scopeName, meaning&ast.SymbolFlagsModuleMember); result != nil {
 					if ast.IsSourceFile(location) && location.AsSourceFile().CommonJSModuleIndicator != nil && result.Flags()&ast.SymbolFlagsType == 0 {
 						result = nil
 					} else {
@@ -327,7 +333,17 @@ loop:
 		}
 	}
 	if result == nil && !excludeGlobals {
-		result = r.lookup(r.Globals, name, meaning|ast.SymbolFlagsGlobalLookup)
+		// The loop ended at the source file, whose dialect decides which global the name means. Without a location,
+		// the name is canonical.
+		dialect := core.SourceDialectNone
+		if lastLocation != nil && ast.IsSourceFile(lastLocation) {
+			dialect = lastLocation.AsSourceFile().SourceDialect
+		}
+		if r.LookupGlobal != nil {
+			result = r.LookupGlobal(dialect, name, meaning|ast.SymbolFlagsGlobalLookup)
+		} else {
+			result = r.lookup(r.Globals, dialect.GlobalSymbolName(name), meaning|ast.SymbolFlagsGlobalLookup)
+		}
 	}
 	if result == nil {
 		if originalLocation != nil && ast.IsInJSFile(originalLocation) && originalLocation.Parent != nil {

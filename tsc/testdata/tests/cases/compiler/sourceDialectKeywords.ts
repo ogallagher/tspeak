@@ -75,7 +75,7 @@ exporta función calcula(formas: Forma[]): Resultado {
 }
 
 exporta asinc función* genera(): AsyncGenerator<number, vacío, unknown> {
-    cede espera Promise.resolve(1);
+    cede espera Promesa.resolve(1);
 }
 
 const objeto: { clave?: number, función: number, devuelve: number } = { clave: 1, función: 2, devuelve: 3 };

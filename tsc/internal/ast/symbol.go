@@ -441,7 +441,7 @@ func SymbolName(symbol *Symbol) string {
 	if symbol.ValueDeclaration() != nil && IsPrivateIdentifierClassElementDeclaration(symbol.ValueDeclaration()) {
 		return symbol.ValueDeclaration().Name().Text()
 	}
-	return symbol.Name()
+	return core.WithoutCustomNamePrefix(symbol.Name())
 }
 
 // EscapeAllInternalSymbolNames replaces internal symbol name markers ("\xFE") with "__".

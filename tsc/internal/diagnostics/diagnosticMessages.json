@@ -1896,6 +1896,10 @@
         "category": "Error",
         "code": 1902
     },
+    "The builtin global '{0}' collides with a global '{0}' declared in another dialect.": {
+        "category": "Error",
+        "code": 1903
+    },
 
     "The types of '{0}' are incompatible between these types.": {
         "category": "Error",

@@ -950,6 +950,8 @@ var Duplicate_sourceDialect_comment = &Message{code: 1901, category: CategoryErr
 
 var A_sourceDialect_comment_must_come_before_the_first_token_of_the_file = &Message{code: 1902, category: CategoryError, key: "A_sourceDialect_comment_must_come_before_the_first_token_of_the_file_1902", text: "A 'sourceDialect' comment must come before the first token of the file."}
 
+var The_builtin_global_0_collides_with_a_global_0_declared_in_another_dialect = &Message{code: 1903, category: CategoryError, key: "The_builtin_global_0_collides_with_a_global_0_declared_in_another_dialect_1903", text: "The builtin global '{0}' collides with a global '{0}' declared in another dialect."}
+
 var The_types_of_0_are_incompatible_between_these_types = &Message{code: 2200, category: CategoryError, key: "The_types_of_0_are_incompatible_between_these_types_2200", text: "The types of '{0}' are incompatible between these types."}
 
 var The_types_returned_by_0_are_incompatible_between_these_types = &Message{code: 2201, category: CategoryError, key: "The_types_returned_by_0_are_incompatible_between_these_types_2201", text: "The types returned by '{0}' are incompatible between these types."}
@@ -4979,6 +4981,7 @@ var allMessages = [...]**Message{
 	&Unknown_source_dialect_0_Expected_one_of_Colon_1,
 	&Duplicate_sourceDialect_comment,
 	&A_sourceDialect_comment_must_come_before_the_first_token_of_the_file,
+	&The_builtin_global_0_collides_with_a_global_0_declared_in_another_dialect,
 	&The_types_of_0_are_incompatible_between_these_types,
 	&The_types_returned_by_0_are_incompatible_between_these_types,
 	&Call_signature_return_types_0_and_1_are_incompatible,

@@ -91,13 +91,13 @@ func (d SourceDialect) DirectiveText(text string) string {
 	return d.englishText(dialectTextToDirective[:], text)
 }
 
-// isEnglish reports whether d spells everything in English, as files without a dialect do.
-func (d SourceDialect) isEnglish() bool {
+// IsEnglish reports whether d spells everything in English, as files without a dialect do.
+func (d SourceDialect) IsEnglish() bool {
 	return d == SourceDialectNone || d == SourceDialectEng
 }
 
 func (d SourceDialect) englishText(tables []map[string]string, text string) string {
-	if d.isEnglish() {
+	if d.IsEnglish() {
 		return text
 	}
 	if d > 0 && int(d) < len(tables) {
@@ -109,7 +109,7 @@ func (d SourceDialect) englishText(tables []map[string]string, text string) stri
 // PseudoKeywordSpelling returns this dialect's spelling of the pseudokeyword with the given English name,
 // such as "dest" for "target".
 func (d SourceDialect) PseudoKeywordSpelling(name string) string {
-	if d.isEnglish() {
+	if d.IsEnglish() {
 		return name
 	}
 	if d > 0 && int(d) < len(dialectTextToPseudoKeyword) {

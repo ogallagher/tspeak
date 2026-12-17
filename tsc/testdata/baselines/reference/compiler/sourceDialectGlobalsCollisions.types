@@ -1,0 +1,116 @@
+//// [tests/cases/compiler/sourceDialectGlobalsCollisions.ts] ////
+
+=== spa.ts ===
+//# sourceDialect=ts-spa
+var parseInt = 1;
+>parseInt : number
+>1 : 1
+
+var NaN = 1;
+>NaN : number
+>1 : 1
+
+var undefined = 1;
+>undefined : number
+>1 : 1
+
+interfaz Date { propio: number }
+>propio : number
+
+// Reading its own custom global is fine.
+parseInt;
+>parseInt : number
+
+materializaEnt("1");
+>materializaEnt("1") : number
+>materializaEnt : (string: string, radix?: number) => number
+>"1" : "1"
+
+// Declared in English.
+materializaFlot("1");
+>materializaFlot("1") : number
+>materializaFlot : (string: string) => number
+>"1" : "1"
+
+nuevo Fecha();
+>nuevo Fecha() : Date
+>Fecha : DateConstructor
+
+=== eng.ts ===
+var materializaFlot = 1;
+>materializaFlot : number
+>1 : 1
+
+materializaFlot;
+>materializaFlot : number
+
+parseFloat("1");
+>parseFloat("1") : number
+>parseFloat : (string: string) => number
+>"1" : "1"
+
+// Declared in js-spa.
+parseInt("1");
+>parseInt("1") : number
+>parseInt : (string: string, radix?: number) => number
+>"1" : "1"
+
+parseInt = () => 1;
+>parseInt = () => 1 : () => number
+>parseInt : any
+>() => 1 : () => number
+>1 : 1
+
+typeof parseInt;
+>typeof parseInt : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>parseInt : (string: string, radix?: number) => number
+
+// Types do not exist at run time, so they do not collide.
+type T = typeof parseInt;
+>T : (string: string, radix?: number) => number
+>parseInt : (string: string, radix?: number) => number
+
+let date: Date = new Date();
+>date : Date
+>new Date() : Date
+>Date : DateConstructor
+
+NaN;
+>NaN : number
+
+// This is a constant, so it does not collide.
+undefined;
+>undefined : undefined
+
+function local(parseInt: string) {
+>local : (parseInt: string) => string
+>parseInt : string
+
+    return parseInt;
+>parseInt : string
+}
+
+=== módulo.ts ===
+//# sourceDialect=ts-spa
+// Module bindings are not globals.
+exporta const isNaN = 1;
+>isNaN : 1
+>1 : 1
+
+exporta const usa = materializaFlot;
+>usa : (string: string) => number
+>materializaFlot : (string: string) => number
+
+=== module.ts ===
+export const a = isNaN(1);
+>a : boolean
+>isNaN(1) : boolean
+>isNaN : (number: number) => boolean
+>1 : 1
+
+export const b = parseInt("1");
+>b : number
+>parseInt("1") : number
+>parseInt : (string: string, radix?: number) => number
+>"1" : "1"
+

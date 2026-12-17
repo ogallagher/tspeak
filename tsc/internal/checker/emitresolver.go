@@ -291,7 +291,7 @@ func (r *EmitResolver) IsDefinitelyReferenceToGlobalSymbolObject(node *ast.Node)
 		return false
 	}
 	if node.Expression().Kind == ast.KindIdentifier {
-		if node.Expression().Text() != "Symbol" {
+		if r.checker.getGlobalName(node.Expression()) != "Symbol" {
 			return false
 		}
 		r.checkerMu.Lock()
@@ -299,7 +299,7 @@ func (r *EmitResolver) IsDefinitelyReferenceToGlobalSymbolObject(node *ast.Node)
 		// Exactly `Symbol.something` and `Symbol` either does not resolve or definitely resolves to the global Symbol
 		return r.checker.getResolvedSymbol(node.Expression()) == r.checker.getGlobalSymbol("Symbol", ast.SymbolFlagsValue|ast.SymbolFlagsExportValue, nil /*diagnostic*/)
 	}
-	if node.Expression().Expression().Kind != ast.KindIdentifier || node.Expression().Expression().Text() != "globalThis" || node.Expression().Name().Text() != "Symbol" {
+	if node.Expression().Expression().Kind != ast.KindIdentifier || r.checker.getGlobalName(node.Expression().Expression()) != "globalThis" || r.checker.getGlobalName(node.Expression().Name()) != "Symbol" {
 		return false
 	}
 	r.checkerMu.Lock()

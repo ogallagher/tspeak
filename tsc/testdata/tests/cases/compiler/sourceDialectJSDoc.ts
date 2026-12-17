@@ -17,7 +17,7 @@ función llama(retorno, texto) {
 
 // English keywords are identifiers in JSDoc types too.
 /** @type {void} */
-const englishKeyword = undefined;
+const englishKeyword = indefinido;
 
 // The lowercase JSDoc type name `function` is a keyword spelling, so `función` is the Function type here.
 /** @type {función} */

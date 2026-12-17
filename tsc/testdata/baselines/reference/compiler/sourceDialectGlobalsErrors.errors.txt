@@ -1,0 +1,125 @@
+conflicto.ts(2,5): error TS2397: Declaration name conflicts with built-in global identifier 'esteGlobal'.
+conflicto.ts(3,5): error TS2397: Declaration name conflicts with built-in global identifier 'indefinido'.
+eng.ts(1,1): error TS2304: Cannot find name 'materializaEnt'.
+eng.ts(2,12): error TS2304: Cannot find name 'Arreglo'.
+eng.ts(3,1): error TS2552: Cannot find name 'parseIn'. Did you mean 'parseInt'?
+spa.js(2,12): error TS2552: Cannot find name 'Array'. Did you mean 'Arreglo'?
+spa.js(3,23): error TS2552: Cannot find name 'parseFloat'. Did you mean 'materializaFlot'?
+spa.ts(3,1): error TS2552: Cannot find name 'parseInt'. Did you mean 'materializaEnt'?
+spa.ts(4,1): error TS2552: Cannot find name 'undefined'. Did you mean 'indefinido'?
+spa.ts(5,7): error TS2552: Cannot find name 'Array'. Did you mean 'Arreglo'?
+spa.ts(6,12): error TS2552: Cannot find name 'Array'. Did you mean 'Arreglo'?
+spa.ts(7,25): error TS2552: Cannot find name 'Array'. Did you mean 'Arreglo'?
+spa.ts(10,1): error TS2552: Cannot find name 'materializaEn'. Did you mean 'materializaEnt'?
+spa.ts(11,14): error TS2552: Cannot find name 'Arreglos'. Did you mean 'Arreglo'?
+spa.ts(12,7): error TS2552: Cannot find name 'Fech'. Did you mean 'Fecha'?
+spa.ts(16,7): error TS2585: 'Promesa' only refers to a type, but is being used as a value here. Do you need to change your target library? Try changing the 'lib' compiler option to es2015 or later.
+spa.ts(17,7): error TS2583: Cannot find name 'Mapa'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2015' or later.
+spa.ts(18,1): error TS2584: Cannot find name 'consola'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'.
+spa.ts(20,7): error TS2304: Cannot find name 'Map'.
+spa.ts(21,1): error TS2304: Cannot find name 'console'.
+spa.ts(24,1): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+spa.ts(25,1): error TS2304: Cannot find name 'Recor'.
+
+
+==== spa.ts (15 errors) ====
+    //# sourceDialect=ts-spa
+    // The English name of a builtin is not bound.
+    parseInt("1");
+    ~~~~~~~~
+!!! error TS2552: Cannot find name 'parseInt'. Did you mean 'materializaEnt'?
+!!! related TS2728 lib.es5.d.ts:--:--: 'parseInt' is declared here.
+    undefined;
+    ~~~~~~~~~
+!!! error TS2552: Cannot find name 'undefined'. Did you mean 'indefinido'?
+!!! related TS2728 conflicto.ts:3:5: 'indefinido' is declared here.
+    nuevo Array<number>();
+          ~~~~~
+!!! error TS2552: Cannot find name 'Array'. Did you mean 'Arreglo'?
+!!! related TS2728 lib.es5.d.ts:--:--: 'Array' is declared here.
+    sea lista: Array<number>;
+               ~~~~~
+!!! error TS2552: Cannot find name 'Array'. Did you mean 'Arreglo'?
+!!! related TS2728 lib.es5.d.ts:--:--: 'Array' is declared here.
+    clase Derivada extiende Array<number> {}
+                            ~~~~~
+!!! error TS2552: Cannot find name 'Array'. Did you mean 'Arreglo'?
+!!! related TS2728 lib.es5.d.ts:--:--: 'Array' is declared here.
+    
+    // Suggestions use the dialect's spelling.
+    materializaEn("1");
+    ~~~~~~~~~~~~~
+!!! error TS2552: Cannot find name 'materializaEn'. Did you mean 'materializaEnt'?
+!!! related TS2728 lib.es5.d.ts:--:--: 'parseInt' is declared here.
+    sea arreglo: Arreglos<number>;
+                 ~~~~~~~~
+!!! error TS2552: Cannot find name 'Arreglos'. Did you mean 'Arreglo'?
+!!! related TS2728 lib.es5.d.ts:--:--: 'Array' is declared here.
+    nuevo Fech();
+          ~~~~
+!!! error TS2552: Cannot find name 'Fech'. Did you mean 'Fecha'?
+!!! related TS2728 lib.es5.d.ts:--:--: 'Date' is declared here.
+    
+    // So do the checks for names that need another library.
+    sea promesa: Promesa<number>;
+    nuevo Promesa(() => {});
+          ~~~~~~~
+!!! error TS2585: 'Promesa' only refers to a type, but is being used as a value here. Do you need to change your target library? Try changing the 'lib' compiler option to es2015 or later.
+    nuevo Mapa();
+          ~~~~
+!!! error TS2583: Cannot find name 'Mapa'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2015' or later.
+    consola;
+    ~~~~~~~
+!!! error TS2584: Cannot find name 'consola'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'.
+    // These are custom names, which no library has.
+    nuevo Map();
+          ~~~
+!!! error TS2304: Cannot find name 'Map'.
+    console;
+    ~~~~~~~
+!!! error TS2304: Cannot find name 'console'.
+    
+    // Names that are not core identifiers are the same in every dialect.
+    process;
+    ~~~~~~~
+!!! error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+    Recor;
+    ~~~~~
+!!! error TS2304: Cannot find name 'Recor'.
+    exporta {};
+    
+==== spa.js (2 errors) ====
+    //# sourceDialect=js-spa
+    /** @type {Array<number>} */
+               ~~~~~
+!!! error TS2552: Cannot find name 'Array'. Did you mean 'Arreglo'?
+!!! related TS2728 lib.es5.d.ts:--:--: 'Array' is declared here.
+    exporta const lista = parseFloat("1");
+                          ~~~~~~~~~~
+!!! error TS2552: Cannot find name 'parseFloat'. Did you mean 'materializaFlot'?
+!!! related TS2728 lib.es5.d.ts:--:--: 'parseFloat' is declared here.
+    
+==== eng.ts (3 errors) ====
+    materializaEnt("1");
+    ~~~~~~~~~~~~~~
+!!! error TS2304: Cannot find name 'materializaEnt'.
+    let lista: Arreglo<number>;
+               ~~~~~~~
+!!! error TS2304: Cannot find name 'Arreglo'.
+    parseIn("1");
+    ~~~~~~~
+!!! error TS2552: Cannot find name 'parseIn'. Did you mean 'parseInt'?
+!!! related TS2728 lib.es5.d.ts:--:--: 'parseInt' is declared here.
+    export {};
+    
+==== conflicto.ts (2 errors) ====
+    //# sourceDialect=ts-spa
+    var esteGlobal = 1;
+        ~~~~~~~~~~
+!!! error TS2397: Declaration name conflicts with built-in global identifier 'esteGlobal'.
+    var indefinido = 1;
+        ~~~~~~~~~~
+!!! error TS2397: Declaration name conflicts with built-in global identifier 'indefinido'.
+    // This is a custom global.
+    var globalThis = 1;
+    

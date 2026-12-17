@@ -25,7 +25,7 @@ type Uno = tipode tipo;
 const url = importa.meta;
 
 función Objetivo() {
-    devuelve nuevo.dest === undefined;
+    devuelve nuevo.dest === indefinido;
 }
 por (const x de [1, 2]) { x.toFixed(); }
 asinc función recorre(xs: AsyncIterable<number>) {

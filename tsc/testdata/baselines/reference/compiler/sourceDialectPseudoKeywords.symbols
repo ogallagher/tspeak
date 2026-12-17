@@ -58,10 +58,10 @@ const url = importa.meta;
 función Objetivo() {
 >Objetivo : Symbol(Objetivo, Decl(pseudo.ts, 11, 25))
 
-    devuelve nuevo.dest === undefined;
+    devuelve nuevo.dest === indefinido;
 >nuevo.dest : Symbol(Objetivo, Decl(pseudo.ts, 11, 25))
 >dest : Symbol(Objetivo, Decl(pseudo.ts, 11, 25))
->undefined : Symbol(undefined)
+>indefinido : Symbol(undefined)
 }
 por (const x de [1, 2]) { x.toFixed(); }
 >x : Symbol(x, Decl(pseudo.ts, 16, 10))

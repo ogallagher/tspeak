@@ -1,0 +1,346 @@
+//// [tests/cases/compiler/sourceDialectGlobals.ts] ////
+
+=== spa.ts ===
+//# sourceDialect=ts-spa
+exporta const entero: number = materializaEnt("1");
+>entero : Symbol(entero, Decl(spa.ts, 1, 13))
+>materializaEnt : Symbol(parseInt, Decl(lib.es5.d.ts, --, --))
+
+exporta const lista: Arreglo<number> = nuevo Arreglo<number>(3);
+>lista : Symbol(lista, Decl(spa.ts, 2, 13))
+>Arreglo : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 5 more)
+>Arreglo : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 5 more)
+
+exporta const promesa: Promesa<string> = nuevo Promesa<string>(resuelve => resuelve("a"));
+>promesa : Symbol(promesa, Decl(spa.ts, 3, 13))
+>Promesa : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+>Promesa : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+>resuelve : Symbol(resuelve, Decl(spa.ts, 3, 63))
+>resuelve : Symbol(resuelve, Decl(spa.ts, 3, 63))
+
+exporta const mapa = nuevo Mapa<string, Fecha>();
+>mapa : Symbol(mapa, Decl(spa.ts, 4, 13))
+>Mapa : Symbol(Map, Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2026.collection.d.ts, --, --) ... and 1 more)
+>Fecha : Symbol(Date, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2020.date.d.ts, --, --) ... and 1 more)
+
+exporta const nada = indefinido;
+>nada : Symbol(nada, Decl(spa.ts, 5, 13))
+>indefinido : Symbol(undefined)
+
+exporta const global: tipode esteGlobal = esteGlobal;
+>global : Symbol(global, Decl(spa.ts, 6, 13))
+>esteGlobal : Symbol(globalThis)
+>esteGlobal : Symbol(globalThis)
+
+exporta const límites: number[] = [Infinito, NN];
+>límites : Symbol(límites, Decl(spa.ts, 7, 13))
+>Infinito : Symbol(Infinity, Decl(lib.es5.d.ts, --, --))
+>NN : Symbol(NaN, Decl(lib.es5.d.ts, --, --))
+
+exporta enum Enumeración { infinito = Infinito }
+>Enumeración : Symbol(Enumeración, Decl(spa.ts, 7, 49))
+>infinito : Symbol(Enumeración.infinito, Decl(spa.ts, 8, 26))
+>Infinito : Symbol(Infinity, Decl(lib.es5.d.ts, --, --))
+
+exporta const error: Error = nuevo ErrorTipo("a");
+>error : Symbol(error, Decl(spa.ts, 9, 13))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+>ErrorTipo : Symbol(TypeError, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
+
+// Types that are not core identifiers are as written.
+exporta const registro: Record<string, number> = {};
+>registro : Symbol(registro, Decl(spa.ts, 12, 13))
+>Record : Symbol(Record, Decl(lib.es5.d.ts, --, --))
+
+exporta const parcial: Partial<{ a: number }> = {};
+>parcial : Symbol(parcial, Decl(spa.ts, 13, 13))
+>Partial : Symbol(Partial, Decl(lib.es5.d.ts, --, --))
+>a : Symbol(a, Decl(spa.ts, 13, 32))
+
+exporta asinc función aguarda(): Promesa<number> {
+>aguarda : Symbol(aguarda, Decl(spa.ts, 13, 51))
+>Promesa : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+    devuelve espera promesa === "a" ? 1 : 2;
+>promesa : Symbol(promesa, Decl(spa.ts, 3, 13))
+}
+exporta clase MiArreglo<T> extiende Arreglo<T> {}
+>MiArreglo : Symbol(MiArreglo, Decl(spa.ts, 17, 1))
+>T : Symbol(T, Decl(spa.ts, 18, 24))
+>Arreglo : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 5 more)
+>T : Symbol(T, Decl(spa.ts, 18, 24))
+
+exporta clase MiError extiende Error {}
+>MiError : Symbol(MiError, Decl(spa.ts, 18, 49))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+// A call to the global symbol function makes a unique symbol.
+exporta const único: unique symbol = Símbolo();
+>único : Symbol(único, Decl(spa.ts, 22, 13))
+>Símbolo : Symbol(Symbol, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2019.symbol.d.ts, --, --))
+
+// Locals, parameters, module bindings and labels are as written.
+exporta función parámetro(parseInt: string, Array: number) {
+>parámetro : Symbol(parámetro, Decl(spa.ts, 22, 47))
+>parseInt : Symbol(parseInt, Decl(spa.ts, 25, 26))
+>Array : Symbol(Array, Decl(spa.ts, 25, 43))
+
+    const Promise = Array + 1;
+>Promise : Symbol(Promise, Decl(spa.ts, 26, 9))
+>Array : Symbol(Array, Decl(spa.ts, 25, 43))
+
+    parseInt: por (;;) sal parseInt;
+    devuelve parseInt + Promise;
+>parseInt : Symbol(parseInt, Decl(spa.ts, 25, 26))
+>Promise : Symbol(Promise, Decl(spa.ts, 26, 9))
+}
+const Math = { uno: 1 };
+>Math : Symbol(Math, Decl(spa.ts, 30, 5))
+>uno : Symbol(uno, Decl(spa.ts, 30, 14))
+
+exporta const uno: number = Math.uno;
+>uno : Symbol(uno, Decl(spa.ts, 31, 13))
+>Math.uno : Symbol(uno, Decl(spa.ts, 30, 14))
+>Math : Symbol(Math, Decl(spa.ts, 30, 5))
+>uno : Symbol(uno, Decl(spa.ts, 30, 14))
+
+const materializaFlot = "a";
+>materializaFlot : Symbol(materializaFlot, Decl(spa.ts, 32, 5))
+
+exporta const local: string = materializaFlot;
+>local : Symbol(local, Decl(spa.ts, 33, 13))
+>materializaFlot : Symbol(materializaFlot, Decl(spa.ts, 32, 5))
+
+interfaz Set { propio: string }
+>Set : Symbol(Set, Decl(spa.ts, 33, 46))
+>propio : Symbol(Set.propio, Decl(spa.ts, 34, 14))
+
+exporta const conjunto: Set = { propio: "a" };
+>conjunto : Symbol(conjunto, Decl(spa.ts, 35, 13))
+>Set : Symbol(Set, Decl(spa.ts, 33, 46))
+>propio : Symbol(propio, Decl(spa.ts, 35, 31))
+
+namespace Espacio {
+>Espacio : Symbol(Espacio, Decl(spa.ts, 35, 46))
+
+    exporta const Number = "a";
+>Number : Symbol(Number, Decl(spa.ts, 37, 17))
+
+    exporta const número: string = Number;
+>número : Symbol(número, Decl(spa.ts, 38, 17))
+>Number : Symbol(Number, Decl(spa.ts, 37, 17))
+}
+
+=== eng.ts ===
+import { entero, lista, promesa, mapa, conjunto } from "./spa.js";
+>entero : Symbol(entero, Decl(eng.ts, 0, 8))
+>lista : Symbol(lista, Decl(eng.ts, 0, 16))
+>promesa : Symbol(promesa, Decl(eng.ts, 0, 23))
+>mapa : Symbol(mapa, Decl(eng.ts, 0, 32))
+>conjunto : Symbol(conjunto, Decl(eng.ts, 0, 38))
+
+export const integer: typeof entero = parseInt("1");
+>integer : Symbol(integer, Decl(eng.ts, 1, 12))
+>entero : Symbol(entero, Decl(eng.ts, 0, 8))
+>parseInt : Symbol(parseInt, Decl(lib.es5.d.ts, --, --))
+
+export const list: Array<number> = lista;
+>list : Symbol(list, Decl(eng.ts, 2, 12))
+>Array : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 5 more)
+>lista : Symbol(lista, Decl(eng.ts, 0, 16))
+
+export const promise: Promise<string> = promesa;
+>promise : Symbol(promise, Decl(eng.ts, 3, 12))
+>Promise : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+>promesa : Symbol(promesa, Decl(eng.ts, 0, 23))
+
+export const map: Map<string, Date> = mapa;
+>map : Symbol(map, Decl(eng.ts, 4, 12))
+>Map : Symbol(Map, Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2026.collection.d.ts, --, --) ... and 1 more)
+>Date : Symbol(Date, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2020.date.d.ts, --, --) ... and 1 more)
+>mapa : Symbol(mapa, Decl(eng.ts, 0, 32))
+
+// js-spa spellings are ordinary names in English.
+export function materializaEnt(Arreglo: string) {
+>materializaEnt : Symbol(materializaEnt, Decl(eng.ts, 4, 43))
+>Arreglo : Symbol(Arreglo, Decl(eng.ts, 6, 31))
+
+    return Arreglo + "a";
+>Arreglo : Symbol(Arreglo, Decl(eng.ts, 6, 31))
+}
+
+=== spa.js ===
+//# sourceDialect=js-spa
+/** @type {Arreglo<number>} */
+exporta const jsLista = nuevo Arreglo(materializaEnt("3"));
+>jsLista : Symbol(jsLista, Decl(spa.js, 2, 13))
+>Arreglo : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 5 more)
+>materializaEnt : Symbol(parseInt, Decl(lib.es5.d.ts, --, --))
+
+/** @type {Función} */
+exporta const jsFunción = () => {};
+>jsFunción : Symbol(jsFunción, Decl(spa.js, 4, 13))
+
+/** @type {Objeto<string, number>} */
+exporta const jsObjeto = { a: 1 };
+>jsObjeto : Symbol(jsObjeto, Decl(spa.js, 6, 13))
+>a : Symbol(a, Decl(spa.js, 6, 26))
+
+/** @type {Promesa<Mapa<string, number>>} */
+exporta const jsPromesa = nuevo Promesa(resuelve => resuelve(nuevo Mapa()));
+>jsPromesa : Symbol(jsPromesa, Decl(spa.js, 8, 13))
+>Promesa : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+>resuelve : Symbol(resuelve, Decl(spa.js, 8, 40))
+>resuelve : Symbol(resuelve, Decl(spa.js, 8, 40))
+>Mapa : Symbol(Map, Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2026.collection.d.ts, --, --) ... and 1 more)
+
+=== guion.ts ===
+//# sourceDialect=ts-spa
+// Declarations in a script use the names of globals, so these are custom globals, and not the builtins.
+var unescape = { propio: 1 };
+>unescape : Symbol(unescape, Decl(guion.ts, 2, 3))
+>propio : Symbol(propio, Decl(guion.ts, 2, 16))
+
+función decodeURI(a: number) { devuelve a; }
+>decodeURI : Symbol(decodeURI, Decl(guion.ts, 2, 29))
+>a : Symbol(a, Decl(guion.ts, 3, 18))
+>a : Symbol(a, Decl(guion.ts, 3, 18))
+
+decodeURI.agregada = "a";
+>decodeURI.agregada : Symbol(decodeURI.agregada, Decl(guion.ts, 3, 44))
+>decodeURI : Symbol(decodeURI, Decl(guion.ts, 2, 29))
+>agregada : Symbol(decodeURI.agregada, Decl(guion.ts, 3, 44))
+
+const agregada: string = decodeURI.agregada;
+>agregada : Symbol(agregada, Decl(guion.ts, 5, 5))
+>decodeURI.agregada : Symbol(decodeURI.agregada, Decl(guion.ts, 3, 44))
+>decodeURI : Symbol(decodeURI, Decl(guion.ts, 2, 29))
+>agregada : Symbol(decodeURI.agregada, Decl(guion.ts, 3, 44))
+
+clase WeakRef { propio = 1; }
+>WeakRef : Symbol(WeakRef, Decl(guion.ts, 5, 44))
+>propio : Symbol(WeakRef.propio, Decl(guion.ts, 6, 15))
+
+interfaz Symbol { propio: number }
+>Symbol : Symbol(Symbol, Decl(guion.ts, 6, 29))
+>propio : Symbol(Symbol.propio, Decl(guion.ts, 7, 17))
+
+// Other names are the same in every dialect.
+var compartido = 1;
+>compartido : Symbol(compartido, Decl(guion.ts, 10, 3))
+
+// This adds a member to the builtin.
+interfaz Arreglo<T> { agregado: T }
+>Arreglo : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 5 more)
+>T : Symbol(T, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2016.array.include.d.ts, --, --) ... and 4 more)
+>agregado : Symbol(Array.agregado, Decl(guion.ts, 13, 21))
+>T : Symbol(T, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2016.array.include.d.ts, --, --) ... and 4 more)
+
+=== umd.d.ts ===
+//# sourceDialect=ts-spa
+exporta const dato: number;
+>dato : Symbol(dato, Decl(umd.d.ts, 1, 13))
+
+exporta como namespace encodeURI;
+>encodeURI : Symbol(encodeURI, Decl(umd.d.ts, 1, 27))
+
+=== usaUmd.ts ===
+//# sourceDialect=ts-spa
+const datoGlobal: number = encodeURI.dato;
+>datoGlobal : Symbol(datoGlobal, Decl(usaUmd.ts, 1, 5))
+>encodeURI.dato : Symbol(encodeURI.dato, Decl(umd.d.ts, 1, 13))
+>encodeURI : Symbol(encodeURI, Decl(umd.d.ts, 1, 27))
+>dato : Symbol(encodeURI.dato, Decl(umd.d.ts, 1, 13))
+
+const codificado: string = codificaURI("a");
+>codificado : Symbol(codificado, Decl(usaUmd.ts, 2, 5))
+>codificaURI : Symbol(encodeURI, Decl(lib.es5.d.ts, --, --))
+
+=== usaGuion.ts ===
+//# sourceDialect=ts-spa
+exporta const propios: number = unescape.propio + decodeURI(1) + nuevo WeakRef().propio + compartido;
+>propios : Symbol(propios, Decl(usaGuion.ts, 1, 13))
+>unescape.propio : Symbol(propio, Decl(guion.ts, 2, 16))
+>unescape : Symbol(unescape, Decl(guion.ts, 2, 3))
+>propio : Symbol(propio, Decl(guion.ts, 2, 16))
+>decodeURI : Symbol(decodeURI, Decl(guion.ts, 2, 29))
+>nuevo WeakRef().propio : Symbol(WeakRef.propio, Decl(guion.ts, 6, 15))
+>WeakRef : Symbol(WeakRef, Decl(guion.ts, 5, 44))
+>propio : Symbol(WeakRef.propio, Decl(guion.ts, 6, 15))
+>compartido : Symbol(compartido, Decl(guion.ts, 10, 3))
+
+exporta const símbolo: Symbol = { propio: 1 };
+>símbolo : Symbol(símbolo, Decl(usaGuion.ts, 2, 13))
+>Symbol : Symbol(Symbol, Decl(guion.ts, 6, 29))
+>propio : Symbol(propio, Decl(usaGuion.ts, 2, 33))
+
+exporta const agregado: number = [1].agregado;
+>agregado : Symbol(agregado, Decl(usaGuion.ts, 3, 13))
+>[1].agregado : Symbol(Array.agregado, Decl(guion.ts, 13, 21))
+>agregado : Symbol(Array.agregado, Decl(guion.ts, 13, 21))
+
+=== usaGuionEng.ts ===
+export const shared: number = compartido;
+>shared : Symbol(shared, Decl(usaGuionEng.ts, 0, 12))
+>compartido : Symbol(compartido, Decl(guion.ts, 10, 3))
+
+export const added: number = [1].agregado;
+>added : Symbol(added, Decl(usaGuionEng.ts, 1, 12))
+>[1].agregado : Symbol(Array.agregado, Decl(guion.ts, 13, 21))
+>agregado : Symbol(Array.agregado, Decl(guion.ts, 13, 21))
+
+export const builtins: WeakMap<object, number> = new WeakMap();
+>builtins : Symbol(builtins, Decl(usaGuionEng.ts, 2, 12))
+>WeakMap : Symbol(WeakMap, Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2026.collection.d.ts, --, --))
+>WeakMap : Symbol(WeakMap, Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2026.collection.d.ts, --, --))
+
+=== aumenta.ts ===
+//# sourceDialect=ts-spa
+exporta {};
+declare global {
+>global : Symbol(global, Decl(aumenta.ts, 1, 11))
+
+    interfaz Mapa<K, V> { primero: K }
+>Mapa : Symbol(Map, Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2026.collection.d.ts, --, --) ... and 1 more)
+>K : Symbol(K, Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2026.collection.d.ts, --, --), Decl(aumenta.ts, 3, 18))
+>V : Symbol(V, Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2026.collection.d.ts, --, --), Decl(aumenta.ts, 3, 20))
+>primero : Symbol(Map.primero, Decl(aumenta.ts, 3, 25))
+>K : Symbol(K, Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2026.collection.d.ts, --, --), Decl(aumenta.ts, 3, 18))
+
+    var isNaN: { propio: string };
+>isNaN : Symbol(isNaN, Decl(aumenta.ts, 4, 7))
+>propio : Symbol(propio, Decl(aumenta.ts, 4, 16))
+
+    función usa(a: Mapa<string, number>, b: tipode isNaN): tipode esNN;
+>usa : Symbol(usa, Decl(aumenta.ts, 4, 34))
+>a : Symbol(a, Decl(aumenta.ts, 5, 16))
+>Mapa : Symbol(Map, Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2026.collection.d.ts, --, --) ... and 1 more)
+>b : Symbol(b, Decl(aumenta.ts, 5, 40))
+>isNaN : Symbol(isNaN, Decl(aumenta.ts, 4, 7))
+>esNN : Symbol(isNaN, Decl(lib.es5.d.ts, --, --))
+}
+exporta const primero: string = nuevo Mapa<string, number>().primero;
+>primero : Symbol(primero, Decl(aumenta.ts, 7, 13))
+>nuevo Mapa<string, number>().primero : Symbol(Map.primero, Decl(aumenta.ts, 3, 25))
+>Mapa : Symbol(Map, Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2026.collection.d.ts, --, --) ... and 1 more)
+>primero : Symbol(Map.primero, Decl(aumenta.ts, 3, 25))
+
+exporta const propio: string = isNaN.propio;
+>propio : Symbol(propio, Decl(aumenta.ts, 8, 13))
+>isNaN.propio : Symbol(propio, Decl(aumenta.ts, 4, 16))
+>isNaN : Symbol(isNaN, Decl(aumenta.ts, 4, 7))
+>propio : Symbol(propio, Decl(aumenta.ts, 4, 16))
+
+exporta const usada: boolean = usa(nuevo Mapa(), isNaN)(1);
+>usada : Symbol(usada, Decl(aumenta.ts, 9, 13))
+>usa : Symbol(usa, Decl(aumenta.ts, 4, 34))
+>Mapa : Symbol(Map, Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2026.collection.d.ts, --, --) ... and 1 more)
+>isNaN : Symbol(isNaN, Decl(aumenta.ts, 4, 7))
+
+=== aumentaEng.ts ===
+export const first: string = new Map<string, number>().primero;
+>first : Symbol(first, Decl(aumentaEng.ts, 0, 12))
+>new Map<string, number>().primero : Symbol(Map.primero, Decl(aumenta.ts, 3, 25))
+>Map : Symbol(Map, Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2026.collection.d.ts, --, --) ... and 1 more)
+>primero : Symbol(Map.primero, Decl(aumenta.ts, 3, 25))
+

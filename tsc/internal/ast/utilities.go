@@ -1334,6 +1334,23 @@ func GetPseudoKeywordName(node *Node) string {
 	return node.Text()
 }
 
+// GetGlobalSymbolName returns the symbol name of the global that text refers to, as written at the given
+// location: the canonical name of a builtin, such as "parseInt" for `materializaEnt` in a js-spa file; a
+// custom name, if text is the canonical name of a builtin that the file's dialect spells differently; or else
+// text. In English, and outside a source file, it returns text.
+func GetGlobalSymbolName(location *Node, text string) string {
+	if file := GetSourceFileOfNode(location); file != nil {
+		return file.SourceDialect.GlobalSymbolName(text)
+	}
+	return text
+}
+
+// GetGlobalName returns GetGlobalSymbolName of the node's text. Compare it with a canonical name to tell
+// whether the node can refer to that builtin; a local of the same spelling can still shadow it.
+func GetGlobalName(node *Node) string {
+	return GetGlobalSymbolName(node, node.Text())
+}
+
 func IsImportMeta(node *Node) bool {
 	if node.Kind == KindMetaProperty {
 		return node.AsMetaProperty().KeywordToken == KindImportKeyword && GetPseudoKeywordName(node.AsMetaProperty().Name()) == "meta"

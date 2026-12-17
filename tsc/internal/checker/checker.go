@@ -632,6 +632,8 @@ type Checker struct {
 	wasCanceled                                 bool
 	arrayVariances                              []VarianceFlags
 	globals                                     ast.SymbolTable
+	hasDialects                                 bool                            // whether any file is in a dialect other than English
+	globalCollisions                            map[globalInDialect]*ast.Symbol // values of other dialects that collide with a builtin global
 	evaluate                                    evaluator.Evaluator
 	stringLiteralTypes                          map[string]*Type
 	numberLiteralTypes                          map[jsnum.Number]*Type
@@ -956,6 +958,7 @@ func NewChecker(program Program, tracer *Tracer) (*Checker, *sync.Mutex) {
 	c.program = program
 	c.compilerOptions = program.Options()
 	c.files = program.SourceFiles()
+	c.hasDialects = core.Some(c.files, func(file *ast.SourceFile) bool { return !file.SourceDialect.IsEnglish() })
 	c.fileIndexMap = createFileIndexMap(c.files)
 	c.compareSymbols = c.compareSymbolsWorker           // Closure optimization
 	c.compareSymbolChains = c.compareSymbolChainsWorker // Closure optimization
@@ -1352,7 +1355,7 @@ func (c *Checker) initializeChecker() {
 			// It is an error for a non-external-module (i.e. script) to declare its own `globalThis`.
 			if fileGlobalThisSymbol := file.Locals.Get("globalThis"); fileGlobalThisSymbol != nil {
 				for _, d := range fileGlobalThisSymbol.Declarations() {
-					c.addDiagnostic(NewDiagnosticForNode(d, diagnostics.Declaration_name_conflicts_with_built_in_global_identifier_0, "globalThis"))
+					c.addDiagnostic(NewDiagnosticForNode(d, diagnostics.Declaration_name_conflicts_with_built_in_global_identifier_0, declarationNameText(d)))
 				}
 			}
 			for _, symbol := range file.Locals.All() {
@@ -1392,6 +1395,7 @@ func (c *Checker) initializeChecker() {
 		}
 	}
 	c.addUndefinedToGlobalsOrErrorOnRedeclaration()
+	c.initializeGlobalCollisions()
 	c.valueSymbolLinks.Get(c.undefinedSymbol).resolvedType = c.undefinedWideningType
 	c.valueSymbolLinks.Get(c.argumentsSymbol).resolvedType = c.getGlobalType("IArguments", 0 /*arity*/, true /*reportErrors*/)
 	c.valueSymbolLinks.Get(c.unknownSymbol).resolvedType = c.errorType
@@ -1536,7 +1540,7 @@ func (c *Checker) addUndefinedToGlobalsOrErrorOnRedeclaration() {
 	if targetSymbol != nil {
 		for _, declaration := range targetSymbol.Declarations() {
 			if !ast.IsTypeDeclaration(declaration) {
-				c.addDiagnostic(createDiagnosticForNode(declaration, diagnostics.Declaration_name_conflicts_with_built_in_global_identifier_0, name))
+				c.addDiagnostic(createDiagnosticForNode(declaration, diagnostics.Declaration_name_conflicts_with_built_in_global_identifier_0, declarationNameText(declaration)))
 			}
 		}
 	} else {
@@ -1571,6 +1575,7 @@ func (c *Checker) createNameResolverForSuggestion() *binder.NameResolver {
 		ArgumentsSymbol:             c.argumentsSymbol,
 		RequireSymbol:               c.requireSymbol,
 		Lookup:                      c.getSuggestionForSymbolNameLookup,
+		LookupGlobal:                c.getSuggestedGlobal,
 		SymbolReferenced:            c.symbolReferenced,
 		SetRequiresScopeChangeCache: c.setRequiresScopeChangeCache,
 		GetRequiresScopeChangeCache: c.getRequiresScopeChangeCache,
@@ -1663,7 +1668,7 @@ func (c *Checker) onFailedToResolveSymbol(errorLocation *ast.Node, name string, 
 		declarationName = scanner.DeclarationNameToString(errorLocation) // use escape sequences from original file
 	}
 	// Report missing lib first
-	suggestedLib := c.getSuggestedLibForNonExistentName(name)
+	suggestedLib := c.getSuggestedLibForNonExistentName(ast.GetGlobalSymbolName(errorLocation, name))
 	if suggestedLib != "" {
 		c.error(errorLocation, nameNotFoundMessage, declarationName, suggestedLib)
 		return
@@ -1671,13 +1676,14 @@ func (c *Checker) onFailedToResolveSymbol(errorLocation *ast.Node, name string, 
 	// Then spelling suggestions
 	suggestion := c.getSuggestedSymbolForNonexistentSymbol(errorLocation, name, meaning)
 	if suggestion != nil && !(suggestion.ValueDeclaration() != nil && ast.IsAmbientModule(suggestion.ValueDeclaration()) && ast.IsGlobalScopeAugmentation(suggestion.ValueDeclaration())) {
-		suggestionName := c.symbolToString(suggestion)
+		declaredName := c.symbolToString(suggestion)
+		suggestionName := c.getGlobalText(errorLocation, suggestion, declaredName)
 		isUncheckedJS := c.isUncheckedJSSuggestion(errorLocation, suggestion, false /*excludeClasses*/)
 		message := core.IfElse(meaning == ast.SymbolFlagsNamespace, diagnostics.Cannot_find_namespace_0_Did_you_mean_1,
 			core.IfElse(isUncheckedJS, diagnostics.Could_not_find_name_0_Did_you_mean_1, diagnostics.Cannot_find_name_0_Did_you_mean_1))
 		diagnostic := NewDiagnosticForNode(errorLocation, message, declarationName, suggestionName)
 		if suggestion.ValueDeclaration() != nil {
-			diagnostic.AddRelatedInfo(NewDiagnosticForNode(suggestion.ValueDeclaration(), diagnostics.X_0_is_declared_here, suggestionName))
+			diagnostic.AddRelatedInfo(NewDiagnosticForNode(suggestion.ValueDeclaration(), diagnostics.X_0_is_declared_here, declaredName))
 		}
 		c.addErrorOrSuggestion(!isUncheckedJS, diagnostic)
 		return
@@ -1768,7 +1774,7 @@ func (c *Checker) checkAndReportErrorForUsingTypeAsValue(errorLocation *ast.Node
 				if isExportAssignmentExpressionName(errorLocation) {
 					return true
 				}
-				if isES2015OrLaterConstructorName(name) {
+				if isES2015OrLaterConstructorName(ast.GetGlobalSymbolName(errorLocation, name)) {
 					c.error(errorLocation, diagnostics.X_0_only_refers_to_a_type_but_is_being_used_as_a_value_here_Do_you_need_to_change_your_target_library_Try_changing_the_lib_compiler_option_to_es2015_or_later, name)
 				} else if c.maybeMappedType(errorLocation, symbol) {
 					c.error(errorLocation, diagnostics.X_0_only_refers_to_a_type_but_is_being_used_as_a_value_here_Did_you_mean_to_use_1_in_0, name, core.IfElse(name == "K", "P", "K"))
@@ -1858,11 +1864,7 @@ func (c *Checker) getSuggestionForSymbolNameLookup(symbols ast.SymbolTable, name
 	if symbol != nil {
 		return symbol
 	}
-	var extras iter.Seq[*ast.Symbol]
-	if meaning&ast.SymbolFlagsGlobalLookup != 0 {
-		extras = getPrimitiveTypeAliasSuggestions(symbols)
-	}
-	return c.getSpellingSuggestionForName(name, core.ConcatenateSeq(symbols.Values(), extras), meaning)
+	return c.getSpellingSuggestionForName(name, symbols.Values(), meaning)
 }
 
 // Given a name and a list of symbols whose names are *not* equal to the name, return a spelling suggestion if there is
@@ -1879,8 +1881,12 @@ func (c *Checker) getSuggestionForSymbolNameLookup(symbols ast.SymbolTable, name
 //   - Whose levenshtein distance is more than 0.4 of the length of the name (0.4 allows 1 substitution/transposition
 //     for every 5 characters, and 1 insertion/deletion at 3 characters)
 func (c *Checker) getSpellingSuggestionForName(name string, symbols iter.Seq[*ast.Symbol], meaning ast.SymbolFlags) *ast.Symbol {
+	return c.getSpellingSuggestion(name, symbols, meaning, ast.SymbolName)
+}
+
+func (c *Checker) getSpellingSuggestion(name string, symbols iter.Seq[*ast.Symbol], meaning ast.SymbolFlags, getText func(*ast.Symbol) string) *ast.Symbol {
 	getCandidateName := func(candidate *ast.Symbol) string {
-		candidateName := ast.SymbolName(candidate)
+		candidateName := getText(candidate)
 		if len(candidateName) == 0 || candidateName[0] == '"' || candidateName[0] == '\xFE' {
 			return ""
 		}
@@ -1900,6 +1906,7 @@ func (c *Checker) getSpellingSuggestionForName(name string, symbols iter.Seq[*as
 
 func (c *Checker) onSuccessfullyResolvedSymbol(errorLocation *ast.Node, result *ast.Symbol, meaning ast.SymbolFlags, lastLocation *ast.Node, associatedDeclarationForContainingInitializerOrBindingName *ast.Node, withinDeferredContext bool) {
 	name := result.Name()
+	c.checkGlobalCollision(errorLocation, result, meaning)
 	isInExternalModule := lastLocation != nil && ast.IsSourceFile(lastLocation) && ast.IsExternalOrCommonJSModule(lastLocation.AsSourceFile())
 	// Only check for block-scoped variable if we have an error location and are looking for the
 	// name with variable meaning
@@ -1924,7 +1931,7 @@ func (c *Checker) onSuccessfullyResolvedSymbol(errorLocation *ast.Node, result *
 		if len(merged.Declarations()) != 0 && core.Every(merged.Declarations(), func(d *ast.Node) bool {
 			return ast.IsNamespaceExportDeclaration(d) || ast.IsSourceFile(d) && d.AsSourceFile().GlobalExports != nil
 		}) {
-			c.errorOrSuggestion(c.compilerOptions.AllowUmdGlobalAccess != core.TSTrue, errorLocation, diagnostics.X_0_refers_to_a_UMD_global_but_the_current_file_is_a_module_Consider_adding_an_import_instead, name)
+			c.errorOrSuggestion(c.compilerOptions.AllowUmdGlobalAccess != core.TSTrue, errorLocation, diagnostics.X_0_refers_to_a_UMD_global_but_the_current_file_is_a_module_Consider_adding_an_import_instead, c.getGlobalText(errorLocation, result, name))
 		}
 	}
 	// If we're in a parameter initializer or binding name, we can't reference the values of the parameter whose initializer we're within or parameters to the right
@@ -1953,6 +1960,7 @@ func (c *Checker) onSuccessfullyResolvedSymbol(errorLocation *ast.Node, result *
 		isGlobal := c.getSymbol(c.globals, name, meaning) == result
 		var nonValueSymbol *ast.Symbol
 		if isGlobal && ast.IsSourceFile(lastLocation) {
+			name = c.getGlobalText(errorLocation, result, name)
 			nonValueSymbol = c.getSymbol(lastLocation.Locals(), name, ^ast.SymbolFlagsValue)
 		}
 		if nonValueSymbol != nil {
@@ -8630,7 +8638,7 @@ func (c *Checker) isSymbolOrSymbolForCall(node *ast.Node) bool {
 	if ast.IsPropertyAccessExpression(left) && left.Name().Text() == "for" {
 		left = left.Expression()
 	}
-	if !ast.IsIdentifier(left) || left.Text() != "Symbol" {
+	if !ast.IsIdentifier(left) || c.getGlobalName(left) != "Symbol" {
 		return false
 	}
 	// make sure `Symbol` is the global symbol
@@ -8638,7 +8646,7 @@ func (c *Checker) isSymbolOrSymbolForCall(node *ast.Node) bool {
 	if globalESSymbol == nil {
 		return false
 	}
-	return globalESSymbol == c.resolveName(left, "Symbol", ast.SymbolFlagsValue, nil /*nameNotFoundMessage*/, false /*isUse*/, false)
+	return globalESSymbol == c.resolveName(left, left.Text(), ast.SymbolFlagsValue, nil /*nameNotFoundMessage*/, false /*isUse*/, false)
 }
 
 /**
@@ -13133,7 +13141,7 @@ func (c *Checker) checkNaNEquality(errorNode *ast.Node, operator ast.Kind, left 
 }
 
 func (c *Checker) isGlobalNaN(expr *ast.Expression) bool {
-	if ast.IsIdentifier(expr) && expr.Text() == "NaN" {
+	if ast.IsIdentifier(expr) && c.getGlobalName(expr) == "NaN" {
 		globalNaNSymbol := c.getGlobalNaNSymbolOrNil()
 		return globalNaNSymbol != nil && globalNaNSymbol == c.getResolvedSymbol(expr)
 	}
@@ -14222,7 +14230,7 @@ func (c *Checker) getReferencedValueOrAliasSymbol(reference *ast.Node) *ast.Symb
 }
 
 func (c *Checker) getCannotFindNameDiagnosticForName(node *ast.Node) *diagnostics.Message {
-	switch node.Text() {
+	switch c.getGlobalName(node) {
 	case "document", "console":
 		return diagnostics.Cannot_find_name_0_Do_you_need_to_change_your_target_library_Try_changing_the_lib_compiler_option_to_include_dom
 	case "$":
@@ -23960,7 +23968,7 @@ func (c *Checker) getIntendedTypeFromJSDocTypeReference(node *ast.Node) *Type {
 				c.checkNoTypeArguments(node, nil)
 				return c.globalFunctionType
 			}
-			switch typeName.Text() {
+			switch c.getGlobalName(typeName) {
 			case "String":
 				c.checkNoTypeArguments(node, nil)
 				return c.stringType
@@ -24984,11 +24992,11 @@ func (c *Checker) evaluateEntity(expr *ast.Node, location *ast.Node) evaluator.R
 			return evaluator.NewResult(nil, false, false, false)
 		}
 		if expr.Kind == ast.KindIdentifier {
-			if ast.IsInfinityOrNaNString(expr.Text()) && (symbol == c.getGlobalSymbol(expr.Text(), ast.SymbolFlagsValue, nil /*diagnostic*/)) {
+			if name := c.getGlobalName(expr); ast.IsInfinityOrNaNString(name) && (symbol == c.getGlobalSymbol(name, ast.SymbolFlagsValue, nil /*diagnostic*/)) {
 				// Technically we resolved a global lib file here, but the decision to treat this as numeric
 				// is more predicated on the fact that the single-file resolution *didn't* resolve to a
 				// different meaning of `Infinity` or `NaN`. Transpilers handle this no problem.
-				return evaluator.NewResult(jsnum.FromString(expr.Text()), false, false, false)
+				return evaluator.NewResult(jsnum.FromString(name), false, false, false)
 			}
 		}
 		if symbol.Flags()&ast.SymbolFlagsEnumMember != 0 {

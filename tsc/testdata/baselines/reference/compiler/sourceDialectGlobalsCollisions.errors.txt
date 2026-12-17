@@ -1,0 +1,74 @@
+eng.ts(5,1): error TS1903: The builtin global 'parseInt' collides with a global 'parseInt' declared in another dialect.
+eng.ts(6,1): error TS1903: The builtin global 'parseInt' collides with a global 'parseInt' declared in another dialect.
+eng.ts(6,1): error TS2630: Cannot assign to 'parseInt' because it is a function.
+eng.ts(7,8): error TS1903: The builtin global 'parseInt' collides with a global 'parseInt' declared in another dialect.
+eng.ts(11,1): error TS1903: The builtin global 'NaN' collides with a global 'NaN' declared in another dialect.
+module.ts(2,18): error TS1903: The builtin global 'parseInt' collides with a global 'parseInt' declared in another dialect.
+módulo.ts(4,21): error TS1903: The builtin global 'materializaFlot' collides with a global 'materializaFlot' declared in another dialect.
+spa.ts(10,1): error TS1903: The builtin global 'materializaFlot' collides with a global 'materializaFlot' declared in another dialect.
+
+
+==== spa.ts (1 errors) ====
+    //# sourceDialect=ts-spa
+    var parseInt = 1;
+    var NaN = 1;
+    var undefined = 1;
+    interfaz Date { propio: number }
+    // Reading its own custom global is fine.
+    parseInt;
+    materializaEnt("1");
+    // Declared in English.
+    materializaFlot("1");
+    ~~~~~~~~~~~~~~~
+!!! error TS1903: The builtin global 'materializaFlot' collides with a global 'materializaFlot' declared in another dialect.
+!!! related TS2728 eng.ts:1:5: 'materializaFlot' is declared here.
+    nuevo Fecha();
+    
+==== eng.ts (5 errors) ====
+    var materializaFlot = 1;
+    materializaFlot;
+    parseFloat("1");
+    // Declared in js-spa.
+    parseInt("1");
+    ~~~~~~~~
+!!! error TS1903: The builtin global 'parseInt' collides with a global 'parseInt' declared in another dialect.
+!!! related TS2728 spa.ts:2:5: 'parseInt' is declared here.
+    parseInt = () => 1;
+    ~~~~~~~~
+!!! error TS1903: The builtin global 'parseInt' collides with a global 'parseInt' declared in another dialect.
+!!! related TS2728 spa.ts:2:5: 'parseInt' is declared here.
+    ~~~~~~~~
+!!! error TS2630: Cannot assign to 'parseInt' because it is a function.
+    typeof parseInt;
+           ~~~~~~~~
+!!! error TS1903: The builtin global 'parseInt' collides with a global 'parseInt' declared in another dialect.
+!!! related TS2728 spa.ts:2:5: 'parseInt' is declared here.
+    // Types do not exist at run time, so they do not collide.
+    type T = typeof parseInt;
+    let date: Date = new Date();
+    NaN;
+    ~~~
+!!! error TS1903: The builtin global 'NaN' collides with a global 'NaN' declared in another dialect.
+!!! related TS2728 spa.ts:3:5: 'NaN' is declared here.
+    // This is a constant, so it does not collide.
+    undefined;
+    function local(parseInt: string) {
+        return parseInt;
+    }
+    
+==== módulo.ts (1 errors) ====
+    //# sourceDialect=ts-spa
+    // Module bindings are not globals.
+    exporta const isNaN = 1;
+    exporta const usa = materializaFlot;
+                        ~~~~~~~~~~~~~~~
+!!! error TS1903: The builtin global 'materializaFlot' collides with a global 'materializaFlot' declared in another dialect.
+!!! related TS2728 eng.ts:1:5: 'materializaFlot' is declared here.
+    
+==== module.ts (1 errors) ====
+    export const a = isNaN(1);
+    export const b = parseInt("1");
+                     ~~~~~~~~
+!!! error TS1903: The builtin global 'parseInt' collides with a global 'parseInt' declared in another dialect.
+!!! related TS2728 spa.ts:2:5: 'parseInt' is declared here.
+    

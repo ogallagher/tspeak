@@ -1,6 +1,9 @@
 package core
 
-import "strings"
+import (
+	"iter"
+	"strings"
+)
 
 // CoreIdentifierCategory says where a core identifier is core regardless of the object it is used on. A core
 // identifier without a category is core only on objects that have it as a builtin property.
@@ -61,7 +64,7 @@ func BuiltinCoreIdentifiers() *CoreIdentifiers {
 // Name returns the canonical name of the core identifier that text spells in the given dialect, such as
 // "parseInt" for "materializaEnt", or "" if it spells none. In English, every text is returned as is.
 func (c *CoreIdentifiers) Name(dialect SourceDialect, text string) string {
-	if dialect.isEnglish() {
+	if dialect.IsEnglish() {
 		return text
 	}
 	if dialect > 0 && int(dialect) < len(c.textToName) {
@@ -87,6 +90,17 @@ func (c *CoreIdentifiers) IsRespelled(dialect SourceDialect, text string) bool {
 	return c.Spelling(dialect, text) != text
 }
 
+// Names returns the canonical names that have any of the given categories, in no particular order.
+func (c *CoreIdentifiers) Names(categories CoreIdentifierCategory) iter.Seq[string] {
+	return func(yield func(string) bool) {
+		for name, nameCategories := range c.categories {
+			if nameCategories&categories != 0 && !yield(name) {
+				return
+			}
+		}
+	}
+}
+
 // Categories returns the categories of the core identifier with the given canonical name.
 func (c *CoreIdentifiers) Categories(name string) CoreIdentifierCategory {
 	return c.categories[name]
@@ -96,7 +110,7 @@ func (c *CoreIdentifiers) Categories(name string) CoreIdentifierCategory {
 // identifiers of the given categories are core: the canonical name of such an identifier, a custom name, or
 // else text.
 func (c *CoreIdentifiers) SymbolName(dialect SourceDialect, text string, categories CoreIdentifierCategory) string {
-	if dialect.isEnglish() || categories == CoreIdentifierCategoryNone {
+	if dialect.IsEnglish() || categories == CoreIdentifierCategoryNone {
 		return text
 	}
 	if name := c.Name(dialect, text); name != "" && c.categories[name]&categories != 0 {
@@ -106,4 +120,24 @@ func (c *CoreIdentifiers) SymbolName(dialect SourceDialect, text string, categor
 		return CustomName(text)
 	}
 	return text
+}
+
+// GlobalSymbolName returns the symbol name of the global that text means in this dialect: the canonical name of
+// a builtin, a custom name, or else text.
+func (d SourceDialect) GlobalSymbolName(text string) string {
+	if d.IsEnglish() {
+		return text
+	}
+	return BuiltinCoreIdentifiers().SymbolName(d, text, CoreIdentifierCategoryGlobal)
+}
+
+// GlobalText returns how this dialect writes the global with the given symbol name, the inverse of
+// GlobalSymbolName.
+func (d SourceDialect) GlobalText(symbolName string) string {
+	if !d.IsEnglish() {
+		if c := BuiltinCoreIdentifiers(); c.Categories(symbolName)&CoreIdentifierCategoryGlobal != 0 {
+			return c.Spelling(d, symbolName)
+		}
+	}
+	return WithoutCustomNamePrefix(symbolName)
 }

@@ -1,0 +1,110 @@
+//// [tests/cases/compiler/sourceDialectGlobalsErrors.ts] ////
+
+=== spa.ts ===
+//# sourceDialect=ts-spa
+// The English name of a builtin is not bound.
+parseInt("1");
+>parseInt("1") : any
+>parseInt : any
+>"1" : "1"
+
+undefined;
+>undefined : any
+
+nuevo Array<number>();
+>nuevo Array<number>() : any
+>Array : any
+
+sea lista: Array<number>;
+>lista : Array<number>
+
+clase Derivada extiende Array<number> {}
+>Derivada : Derivada
+>Array : any
+
+// Suggestions use the dialect's spelling.
+materializaEn("1");
+>materializaEn("1") : any
+>materializaEn : any
+>"1" : "1"
+
+sea arreglo: Arreglos<number>;
+>arreglo : Arreglos<number>
+
+nuevo Fech();
+>nuevo Fech() : any
+>Fech : any
+
+// So do the checks for names that need another library.
+sea promesa: Promesa<number>;
+>promesa : Promise<number>
+
+nuevo Promesa(() => {});
+>nuevo Promesa(() => {}) : any
+>Promesa : any
+>() => {} : () => void
+
+nuevo Mapa();
+>nuevo Mapa() : any
+>Mapa : any
+
+consola;
+>consola : any
+
+// These are custom names, which no library has.
+nuevo Map();
+>nuevo Map() : any
+>Map : any
+
+console;
+>console : any
+
+// Names that are not core identifiers are the same in every dialect.
+process;
+>process : any
+
+Recor;
+>Recor : any
+
+exporta {};
+
+=== spa.js ===
+//# sourceDialect=js-spa
+/** @type {Array<number>} */
+exporta const lista = parseFloat("1");
+>lista : Array<number>
+>parseFloat("1") : any
+>parseFloat : any
+>"1" : "1"
+
+=== eng.ts ===
+materializaEnt("1");
+>materializaEnt("1") : any
+>materializaEnt : any
+>"1" : "1"
+
+let lista: Arreglo<number>;
+>lista : Arreglo<number>
+
+parseIn("1");
+>parseIn("1") : any
+>parseIn : any
+>"1" : "1"
+
+export {};
+
+=== conflicto.ts ===
+//# sourceDialect=ts-spa
+var esteGlobal = 1;
+>esteGlobal : number
+>1 : 1
+
+var indefinido = 1;
+>indefinido : number
+>1 : 1
+
+// This is a custom global.
+var globalThis = 1;
+>globalThis : number
+>1 : 1
+

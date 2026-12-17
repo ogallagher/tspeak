@@ -1,0 +1,67 @@
+//// [tests/cases/compiler/sourceDialectGlobalsErrors.ts] ////
+
+=== spa.ts ===
+//# sourceDialect=ts-spa
+// The English name of a builtin is not bound.
+parseInt("1");
+undefined;
+nuevo Array<number>();
+sea lista: Array<number>;
+>lista : Symbol(lista, Decl(spa.ts, 5, 3))
+>Array : Symbol(Array)
+
+clase Derivada extiende Array<number> {}
+>Derivada : Symbol(Derivada, Decl(spa.ts, 5, 25))
+
+// Suggestions use the dialect's spelling.
+materializaEn("1");
+sea arreglo: Arreglos<number>;
+>arreglo : Symbol(arreglo, Decl(spa.ts, 10, 3))
+>Arreglos : Symbol(Arreglos)
+
+nuevo Fech();
+
+// So do the checks for names that need another library.
+sea promesa: Promesa<number>;
+>promesa : Symbol(promesa, Decl(spa.ts, 14, 3))
+>Promesa : Symbol(Promise, Decl(lib.es5.d.ts, --, --))
+
+nuevo Promesa(() => {});
+nuevo Mapa();
+consola;
+// These are custom names, which no library has.
+nuevo Map();
+console;
+
+// Names that are not core identifiers are the same in every dialect.
+process;
+Recor;
+exporta {};
+
+=== spa.js ===
+//# sourceDialect=js-spa
+/** @type {Array<number>} */
+exporta const lista = parseFloat("1");
+>lista : Symbol(lista, Decl(spa.js, 2, 13))
+
+=== eng.ts ===
+materializaEnt("1");
+let lista: Arreglo<number>;
+>lista : Symbol(lista, Decl(eng.ts, 1, 3))
+>Arreglo : Symbol(Arreglo)
+
+parseIn("1");
+export {};
+
+=== conflicto.ts ===
+//# sourceDialect=ts-spa
+var esteGlobal = 1;
+>esteGlobal : Symbol(esteGlobal, Decl(conflicto.ts, 1, 3))
+
+var indefinido = 1;
+>indefinido : Symbol(indefinido, Decl(conflicto.ts, 2, 3))
+
+// This is a custom global.
+var globalThis = 1;
+>globalThis : Symbol(globalThis, Decl(conflicto.ts, 4, 3))
+

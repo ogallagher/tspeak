@@ -1,0 +1,95 @@
+//// [tests/cases/compiler/sourceDialectGlobalsCollisions.ts] ////
+
+=== spa.ts ===
+//# sourceDialect=ts-spa
+var parseInt = 1;
+>parseInt : Symbol(parseInt, Decl(spa.ts, 1, 3))
+
+var NaN = 1;
+>NaN : Symbol(NaN, Decl(spa.ts, 2, 3))
+
+var undefined = 1;
+>undefined : Symbol(undefined, Decl(spa.ts, 3, 3))
+
+interfaz Date { propio: number }
+>Date : Symbol(Date, Decl(spa.ts, 3, 18))
+>propio : Symbol(Date.propio, Decl(spa.ts, 4, 15))
+
+// Reading its own custom global is fine.
+parseInt;
+>parseInt : Symbol(parseInt, Decl(spa.ts, 1, 3))
+
+materializaEnt("1");
+>materializaEnt : Symbol(parseInt, Decl(lib.es5.d.ts, --, --))
+
+// Declared in English.
+materializaFlot("1");
+>materializaFlot : Symbol(parseFloat, Decl(lib.es5.d.ts, --, --))
+
+nuevo Fecha();
+>Fecha : Symbol(Date, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.scripthost.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 2 more)
+
+=== eng.ts ===
+var materializaFlot = 1;
+>materializaFlot : Symbol(materializaFlot, Decl(eng.ts, 0, 3))
+
+materializaFlot;
+>materializaFlot : Symbol(materializaFlot, Decl(eng.ts, 0, 3))
+
+parseFloat("1");
+>parseFloat : Symbol(parseFloat, Decl(lib.es5.d.ts, --, --))
+
+// Declared in js-spa.
+parseInt("1");
+>parseInt : Symbol(parseInt, Decl(lib.es5.d.ts, --, --))
+
+parseInt = () => 1;
+>parseInt : Symbol(parseInt, Decl(lib.es5.d.ts, --, --))
+
+typeof parseInt;
+>parseInt : Symbol(parseInt, Decl(lib.es5.d.ts, --, --))
+
+// Types do not exist at run time, so they do not collide.
+type T = typeof parseInt;
+>T : Symbol(T, Decl(eng.ts, 6, 16))
+>parseInt : Symbol(parseInt, Decl(lib.es5.d.ts, --, --))
+
+let date: Date = new Date();
+>date : Symbol(date, Decl(eng.ts, 9, 3))
+>Date : Symbol(Date, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.scripthost.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 2 more)
+>Date : Symbol(Date, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.scripthost.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 2 more)
+
+NaN;
+>NaN : Symbol(NaN, Decl(lib.es5.d.ts, --, --))
+
+// This is a constant, so it does not collide.
+undefined;
+>undefined : Symbol(undefined)
+
+function local(parseInt: string) {
+>local : Symbol(local, Decl(eng.ts, 12, 10))
+>parseInt : Symbol(parseInt, Decl(eng.ts, 13, 15))
+
+    return parseInt;
+>parseInt : Symbol(parseInt, Decl(eng.ts, 13, 15))
+}
+
+=== módulo.ts ===
+//# sourceDialect=ts-spa
+// Module bindings are not globals.
+exporta const isNaN = 1;
+>isNaN : Symbol(isNaN, Decl(módulo.ts, 2, 13))
+
+exporta const usa = materializaFlot;
+>usa : Symbol(usa, Decl(módulo.ts, 3, 13))
+>materializaFlot : Symbol(parseFloat, Decl(lib.es5.d.ts, --, --))
+
+=== module.ts ===
+export const a = isNaN(1);
+>a : Symbol(a, Decl(module.ts, 0, 12))
+>isNaN : Symbol(isNaN, Decl(lib.es5.d.ts, --, --))
+
+export const b = parseInt("1");
+>b : Symbol(b, Decl(module.ts, 1, 12))
+>parseInt : Symbol(parseInt, Decl(lib.es5.d.ts, --, --))
+

@@ -1,6 +1,7 @@
 package core
 
 import (
+	"slices"
 	"testing"
 
 	"gotest.tools/v3/assert"
@@ -75,7 +76,7 @@ func TestCoreIdentifiersTables(t *testing.T) {
 	identifiers := BuiltinCoreIdentifiers()
 	for i := range sourceDialectSuffixes {
 		dialect := SourceDialect(i)
-		if dialect.isEnglish() {
+		if dialect.IsEnglish() {
 			continue
 		}
 		assert.Assert(t, i < len(identifiers.nameToText), "dialect %d is missing a table", dialect)
@@ -91,5 +92,40 @@ func TestCoreIdentifiersTables(t *testing.T) {
 		for _, name := range []string{"arguments", "assert", "constructor", "eval", "__proto__"} {
 			assert.Equal(t, identifiers.Spelling(dialect, name), dialect.PseudoKeywordSpelling(name))
 		}
+	}
+}
+
+func TestGlobalSymbolName(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		dialect    SourceDialect
+		text       string
+		symbolName string
+	}{
+		{SourceDialectNone, "parseInt", "parseInt"},
+		{SourceDialectEng, "materializaEnt", "materializaEnt"},
+		{SourceDialectSpa, "materializaEnt", "parseInt"},
+		{SourceDialectSpa, "parseInt", CustomName("parseInt")},
+		{SourceDialectSpa, "Error", "Error"},
+		{SourceDialectSpa, "Record", "Record"},
+		// A core identifier, but not a global.
+		{SourceDialectSpa, "longitud", "longitud"},
+		{SourceDialectSpa, "length", "length"},
+	}
+	for _, test := range tests {
+		if got := test.dialect.GlobalSymbolName(test.text); got != test.symbolName {
+			t.Errorf("GlobalSymbolName(%v, %q) = %q, expected %q", test.dialect, test.text, got, test.symbolName)
+		}
+		if got := test.dialect.GlobalText(test.symbolName); got != test.text {
+			t.Errorf("GlobalText(%v, %q) = %q, expected %q", test.dialect, test.symbolName, got, test.text)
+		}
+	}
+}
+
+func TestCoreIdentifierNames(t *testing.T) {
+	t.Parallel()
+	names := slices.Collect(BuiltinCoreIdentifiers().Names(CoreIdentifierCategoryGlobal))
+	if !slices.Contains(names, "parseInt") || slices.Contains(names, "then") {
+		t.Errorf("got globals %v", names)
 	}
 }

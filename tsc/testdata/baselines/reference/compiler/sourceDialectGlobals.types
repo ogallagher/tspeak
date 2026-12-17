@@ -1,0 +1,394 @@
+//// [tests/cases/compiler/sourceDialectGlobals.ts] ////
+
+=== spa.ts ===
+//# sourceDialect=ts-spa
+exporta const entero: number = materializaEnt("1");
+>entero : number
+>materializaEnt("1") : number
+>materializaEnt : (string: string, radix?: number) => number
+>"1" : "1"
+
+exporta const lista: Arreglo<number> = nuevo Arreglo<number>(3);
+>lista : number[]
+>nuevo Arreglo<number>(3) : number[]
+>Arreglo : ArrayConstructor
+>3 : 3
+
+exporta const promesa: Promesa<string> = nuevo Promesa<string>(resuelve => resuelve("a"));
+>promesa : Promise<string>
+>nuevo Promesa<string>(resuelve => resuelve("a")) : Promise<string>
+>Promesa : PromiseConstructor
+>resuelve => resuelve("a") : (resuelve: (value: string | PromiseLike<string>) => void) => void
+>resuelve : (value: string | PromiseLike<string>) => void
+>resuelve("a") : void
+>resuelve : (value: string | PromiseLike<string>) => void
+>"a" : "a"
+
+exporta const mapa = nuevo Mapa<string, Fecha>();
+>mapa : Map<string, Date>
+>nuevo Mapa<string, Fecha>() : Map<string, Date>
+>Mapa : MapConstructor
+
+exporta const nada = indefinido;
+>nada : undefined
+>indefinido : undefined
+
+exporta const global: tipode esteGlobal = esteGlobal;
+>global : typeof globalThis
+>esteGlobal : typeof globalThis
+>esteGlobal : typeof globalThis
+
+exporta const límites: number[] = [Infinito, NN];
+>límites : number[]
+>[Infinito, NN] : number[]
+>Infinito : number
+>NN : number
+
+exporta enum Enumeración { infinito = Infinito }
+>Enumeración : Enumeración
+>infinito : Enumeración.infinito
+>Infinito : number
+
+exporta const error: Error = nuevo ErrorTipo("a");
+>error : Error
+>nuevo ErrorTipo("a") : TypeError
+>ErrorTipo : TypeErrorConstructor
+>"a" : "a"
+
+// Types that are not core identifiers are as written.
+exporta const registro: Record<string, number> = {};
+>registro : Record<string, number>
+>{} : {}
+
+exporta const parcial: Partial<{ a: number }> = {};
+>parcial : Partial<{ a: number; }>
+>a : number
+>{} : {}
+
+exporta asinc función aguarda(): Promesa<number> {
+>aguarda : () => Promesa<number>
+
+    devuelve espera promesa === "a" ? 1 : 2;
+>espera promesa === "a" ? 1 : 2 : 1 | 2
+>espera promesa === "a" : boolean
+>espera promesa : string
+>promesa : Promise<string>
+>"a" : "a"
+>1 : 1
+>2 : 2
+}
+exporta clase MiArreglo<T> extiende Arreglo<T> {}
+>MiArreglo : MiArreglo<T>
+>Arreglo : T[]
+
+exporta clase MiError extiende Error {}
+>MiError : MiError
+>Error : Error
+
+// A call to the global symbol function makes a unique symbol.
+exporta const único: unique symbol = Símbolo();
+>único : unique symbol
+>Símbolo() : unique symbol
+>Símbolo : SymbolConstructor
+
+// Locals, parameters, module bindings and labels are as written.
+exporta función parámetro(parseInt: string, Array: number) {
+>parámetro : (parseInt: string, Array: number) => string
+>parseInt : string
+>Array : number
+
+    const Promise = Array + 1;
+>Promise : number
+>Array + 1 : number
+>Array : number
+>1 : 1
+
+    parseInt: por (;;) sal parseInt;
+>parseInt : any
+>parseInt : any
+
+    devuelve parseInt + Promise;
+>parseInt + Promise : string
+>parseInt : string
+>Promise : number
+}
+const Math = { uno: 1 };
+>Math : { uno: number; }
+>{ uno: 1 } : { uno: number; }
+>uno : number
+>1 : 1
+
+exporta const uno: number = Math.uno;
+>uno : number
+>Math.uno : number
+>Math : { uno: number; }
+>uno : number
+
+const materializaFlot = "a";
+>materializaFlot : "a"
+>"a" : "a"
+
+exporta const local: string = materializaFlot;
+>local : string
+>materializaFlot : "a"
+
+interfaz Set { propio: string }
+>propio : string
+
+exporta const conjunto: Set = { propio: "a" };
+>conjunto : Set
+>{ propio: "a" } : { propio: string; }
+>propio : string
+>"a" : "a"
+
+namespace Espacio {
+>Espacio : typeof Espacio
+
+    exporta const Number = "a";
+>Number : "a"
+>"a" : "a"
+
+    exporta const número: string = Number;
+>número : string
+>Number : "a"
+}
+
+=== eng.ts ===
+import { entero, lista, promesa, mapa, conjunto } from "./spa.js";
+>entero : number
+>lista : number[]
+>promesa : Promise<string>
+>mapa : Map<string, Date>
+>conjunto : Set
+
+export const integer: typeof entero = parseInt("1");
+>integer : number
+>entero : number
+>parseInt("1") : number
+>parseInt : (string: string, radix?: number) => number
+>"1" : "1"
+
+export const list: Array<number> = lista;
+>list : number[]
+>lista : number[]
+
+export const promise: Promise<string> = promesa;
+>promise : Promise<string>
+>promesa : Promise<string>
+
+export const map: Map<string, Date> = mapa;
+>map : Map<string, Date>
+>mapa : Map<string, Date>
+
+// js-spa spellings are ordinary names in English.
+export function materializaEnt(Arreglo: string) {
+>materializaEnt : (Arreglo: string) => string
+>Arreglo : string
+
+    return Arreglo + "a";
+>Arreglo + "a" : string
+>Arreglo : string
+>"a" : "a"
+}
+
+=== spa.js ===
+//# sourceDialect=js-spa
+/** @type {Arreglo<number>} */
+exporta const jsLista = nuevo Arreglo(materializaEnt("3"));
+>jsLista : number[]
+>nuevo Arreglo(materializaEnt("3")) : any[]
+>Arreglo : ArrayConstructor
+>materializaEnt("3") : number
+>materializaEnt : (string: string, radix?: number) => number
+>"3" : "3"
+
+/** @type {Función} */
+exporta const jsFunción = () => {};
+>jsFunción : Function
+>() => {} : () => void
+
+/** @type {Objeto<string, number>} */
+exporta const jsObjeto = { a: 1 };
+>jsObjeto : Record<string, number>
+>{ a: 1 } : { a: number; }
+>a : number
+>1 : 1
+
+/** @type {Promesa<Mapa<string, number>>} */
+exporta const jsPromesa = nuevo Promesa(resuelve => resuelve(nuevo Mapa()));
+>jsPromesa : Promise<Map<string, number>>
+>nuevo Promesa(resuelve => resuelve(nuevo Mapa())) : Promise<Map<string, number>>
+>Promesa : PromiseConstructor
+>resuelve => resuelve(nuevo Mapa()) : (resuelve: (value: Map<string, number> | PromiseLike<Map<string, number>>) => void) => void
+>resuelve : (value: Map<string, number> | PromiseLike<Map<string, number>>) => void
+>resuelve(nuevo Mapa()) : void
+>resuelve : (value: Map<string, number> | PromiseLike<Map<string, number>>) => void
+>nuevo Mapa() : Map<any, any>
+>Mapa : MapConstructor
+
+=== guion.ts ===
+//# sourceDialect=ts-spa
+// Declarations in a script use the names of globals, so these are custom globals, and not the builtins.
+var unescape = { propio: 1 };
+>unescape : { propio: number; }
+>{ propio: 1 } : { propio: number; }
+>propio : number
+>1 : 1
+
+función decodeURI(a: number) { devuelve a; }
+>decodeURI : { (a: number): number; agregada: string; }
+>a : number
+>a : number
+
+decodeURI.agregada = "a";
+>decodeURI.agregada = "a" : "a"
+>decodeURI.agregada : string
+>decodeURI : { (a: number): number; agregada: string; }
+>agregada : string
+>"a" : "a"
+
+const agregada: string = decodeURI.agregada;
+>agregada : string
+>decodeURI.agregada : string
+>decodeURI : { (a: number): number; agregada: string; }
+>agregada : string
+
+clase WeakRef { propio = 1; }
+>WeakRef : WeakRef
+>propio : number
+>1 : 1
+
+interfaz Symbol { propio: number }
+>propio : number
+
+// Other names are the same in every dialect.
+var compartido = 1;
+>compartido : number
+>1 : 1
+
+// This adds a member to the builtin.
+interfaz Arreglo<T> { agregado: T }
+>agregado : T
+
+=== umd.d.ts ===
+//# sourceDialect=ts-spa
+exporta const dato: number;
+>dato : number
+
+exporta como namespace encodeURI;
+>encodeURI : typeof import("./umd")
+
+=== usaUmd.ts ===
+//# sourceDialect=ts-spa
+const datoGlobal: number = encodeURI.dato;
+>datoGlobal : number
+>encodeURI.dato : number
+>encodeURI : typeof encodeURI
+>dato : number
+
+const codificado: string = codificaURI("a");
+>codificado : string
+>codificaURI("a") : string
+>codificaURI : (uri: string) => string
+>"a" : "a"
+
+=== usaGuion.ts ===
+//# sourceDialect=ts-spa
+exporta const propios: number = unescape.propio + decodeURI(1) + nuevo WeakRef().propio + compartido;
+>propios : number
+>unescape.propio + decodeURI(1) + nuevo WeakRef().propio + compartido : number
+>unescape.propio + decodeURI(1) + nuevo WeakRef().propio : number
+>unescape.propio + decodeURI(1) : number
+>unescape.propio : number
+>unescape : { propio: number; }
+>propio : number
+>decodeURI(1) : number
+>decodeURI : { (a: number): number; agregada: string; }
+>1 : 1
+>nuevo WeakRef().propio : number
+>nuevo WeakRef() : WeakRef
+>WeakRef : typeof WeakRef
+>propio : number
+>compartido : number
+
+exporta const símbolo: Symbol = { propio: 1 };
+>símbolo : Symbol
+>{ propio: 1 } : { propio: number; }
+>propio : number
+>1 : 1
+
+exporta const agregado: number = [1].agregado;
+>agregado : number
+>[1].agregado : number
+>[1] : number[]
+>1 : 1
+>agregado : number
+
+=== usaGuionEng.ts ===
+export const shared: number = compartido;
+>shared : number
+>compartido : number
+
+export const added: number = [1].agregado;
+>added : number
+>[1].agregado : number
+>[1] : number[]
+>1 : 1
+>agregado : number
+
+export const builtins: WeakMap<object, number> = new WeakMap();
+>builtins : WeakMap<object, number>
+>new WeakMap() : WeakMap<object, number>
+>WeakMap : WeakMapConstructor
+
+=== aumenta.ts ===
+//# sourceDialect=ts-spa
+exporta {};
+declare global {
+>global : typeof global
+
+    interfaz Mapa<K, V> { primero: K }
+>primero : K
+
+    var isNaN: { propio: string };
+>isNaN : { propio: string; }
+>propio : string
+
+    función usa(a: Mapa<string, number>, b: tipode isNaN): tipode esNN;
+>usa : (a: Mapa<string, number>, b: typeof isNaN) => typeof esNN
+>a : Map<string, number>
+>b : { propio: string; }
+>isNaN : { propio: string; }
+>esNN : (number: number) => boolean
+}
+exporta const primero: string = nuevo Mapa<string, number>().primero;
+>primero : string
+>nuevo Mapa<string, number>().primero : string
+>nuevo Mapa<string, number>() : Map<string, number>
+>Mapa : MapConstructor
+>primero : string
+
+exporta const propio: string = isNaN.propio;
+>propio : string
+>isNaN.propio : string
+>isNaN : { propio: string; }
+>propio : string
+
+exporta const usada: boolean = usa(nuevo Mapa(), isNaN)(1);
+>usada : boolean
+>usa(nuevo Mapa(), isNaN)(1) : boolean
+>usa(nuevo Mapa(), isNaN) : (number: number) => boolean
+>usa : (a: Mapa<string, number>, b: typeof isNaN) => typeof esNN
+>nuevo Mapa() : Map<any, any>
+>Mapa : MapConstructor
+>isNaN : { propio: string; }
+>1 : 1
+
+=== aumentaEng.ts ===
+export const first: string = new Map<string, number>().primero;
+>first : string
+>new Map<string, number>().primero : string
+>new Map<string, number>() : Map<string, number>
+>Map : MapConstructor
+>primero : string
+

@@ -63,11 +63,11 @@ const url = importa.meta;
 función Objetivo() {
 >Objetivo : () => boolean
 
-    devuelve nuevo.dest === undefined;
->nuevo.dest === undefined : boolean
+    devuelve nuevo.dest === indefinido;
+>nuevo.dest === indefinido : boolean
 >nuevo.dest : () => boolean
 >dest : () => boolean
->undefined : undefined
+>indefinido : undefined
 }
 por (const x de [1, 2]) { x.toFixed(); }
 >x : number

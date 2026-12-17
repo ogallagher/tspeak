@@ -165,6 +165,9 @@ func (b *Binder) declareSymbolEx(symbolTable ast.SymbolTable, parent *ast.Symbol
 		name = ast.InternalSymbolNameDefault
 	default:
 		name = b.getDeclarationName(node)
+		if !b.file.SourceDialect.IsEnglish() && b.isGlobalSymbolTable(symbolTable) {
+			name = b.file.SourceDialect.GlobalSymbolName(name)
+		}
 	}
 	var symbol *ast.Symbol
 	if name == ast.InternalSymbolNameMissing {
@@ -298,6 +301,16 @@ func (b *Binder) declareSymbolEx(symbolTable ast.SymbolTable, parent *ast.Symbol
 		panic("Existing symbol parent should match new one")
 	}
 	return symbol
+}
+
+// isGlobalSymbolTable reports whether the declarations in symbolTable are globals: those of a script, of
+// `declare global`, and of `export as namespace`.
+func (b *Binder) isGlobalSymbolTable(symbolTable ast.SymbolTable) bool {
+	if symbolTable == b.file.GlobalExports || symbolTable == b.file.Locals && !ast.IsExternalOrCommonJSModule(b.file) {
+		return true
+	}
+	return ast.IsGlobalScopeAugmentation(b.container) &&
+		(symbolTable == b.container.Locals() || symbolTable == b.container.Symbol().Exports())
 }
 
 // Should not be called on a declaration with a computed property name,
@@ -1313,13 +1326,17 @@ func (b *Binder) lookupEntity(node *ast.Node, container *ast.Node) *ast.Symbol {
 
 func (b *Binder) lookupName(name string, container *ast.Node) *ast.Symbol {
 	for ; container != nil; container = container.Parent {
+		scopeName := name
+		if ast.IsGlobalSourceFile(container) || ast.IsGlobalScopeAugmentation(container) {
+			scopeName = b.file.SourceDialect.GlobalSymbolName(name)
+		}
 		if localsContainer := container.LocalsContainerData(); localsContainer != nil {
-			if local := localsContainer.Locals.Get(name); local != nil && local.Flags()&(ast.SymbolFlagsValue|ast.SymbolFlagsExportValue|ast.SymbolFlagsAlias) != 0 {
+			if local := localsContainer.Locals.Get(scopeName); local != nil && local.Flags()&(ast.SymbolFlagsValue|ast.SymbolFlagsExportValue|ast.SymbolFlagsAlias) != 0 {
 				return core.OrElse(local.ExportSymbol(), local)
 			}
 		}
 		if declaration := container.DeclarationData(); declaration != nil && declaration.Symbol != nil {
-			if symbol := declaration.Symbol.Exports().Get(name); symbol != nil {
+			if symbol := declaration.Symbol.Exports().Get(scopeName); symbol != nil {
 				return symbol
 			}
 		}
