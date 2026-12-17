@@ -129,9 +129,9 @@ type UserPreferences struct {
 	// Indicates whether upper case or lower case should sort first.
 	//
 	// This permission is ignored if:
-	// 	- organizeImportsCollation is not `unicode`
-	// 	- organizeImportsIgnoreCase is `true`
-	// 	- organizeImportsIgnoreCase is `auto` and the auto-detected case sensitivity is case-insensitive.
+	//   - organizeImportsCollation is not `unicode`
+	//   - organizeImportsIgnoreCase is `true`
+	//   - organizeImportsIgnoreCase is `auto` and the auto-detected case sensitivity is case-insensitive.
 	//
 	// Default: `false`
 	OrganizeImportsCaseFirst OrganizeImportsCaseFirst `json:"organizeImportsCaseFirst,omitempty"`

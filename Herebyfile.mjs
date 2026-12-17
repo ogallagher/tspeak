@@ -760,8 +760,8 @@ async function runDialectKeywordsGenerator(check) {
 
 export const generateDialectKeywords = task({
     name: "generate:dialect-keywords",
-    description: "Generates the compiler's and JS API scanner's dialect keyword tables from the v8-speak checkout in V8_SPEAK.",
-    outputs: ["tsc/internal/scanner/dialectkeywords_generated.go", "tsc/internal/core/dialectnames_generated.go", "packages/typescript/src/ast/dialectKeywords.generated.ts"],
+    description: "Generates the compiler's dialect keyword and core identifier tables and the JS API scanner's dialect keyword table from the v8-speak checkout in V8_SPEAK.",
+    outputs: ["tsc/internal/scanner/dialectkeywords_generated.go", "tsc/internal/core/dialectnames_generated.go", "tsc/internal/core/dialectidentifiers_generated.go", "packages/typescript/src/ast/dialectKeywords.generated.ts"],
     run: () => runDialectKeywordsGenerator(/*check*/ false),
 });
 
@@ -771,7 +771,7 @@ async function runCheckDialectKeywords() {
 
 export const checkDialectKeywords = task({
     name: "check:dialect-keywords",
-    description: "Checks that the compiler's and JS API scanner's dialect keyword tables match the v8-speak checkout in V8_SPEAK. Skipped when V8_SPEAK is not set.",
+    description: "Checks that the compiler's dialect keyword and core identifier tables and the JS API scanner's dialect keyword table match the v8-speak checkout in V8_SPEAK. Skipped when V8_SPEAK is not set.",
     run: runCheckDialectKeywords,
 });
 

@@ -77,6 +77,9 @@ func writeV8Speak(t *testing.T, engKeywords, spaKeywords, engPseudoKeywords, spa
 	write("keywords", "keywords-spa.txt", spaKeywords)
 	write("pseudokeywords", "pseudokeywords-eng.txt", engPseudoKeywords)
 	write("pseudokeywords", "pseudokeywords-spa.txt", spaPseudoKeywords)
+	for name, lines := range testIdentifiers {
+		write("identifiers", name, lines)
+	}
 	return dir
 }
 
@@ -436,6 +439,21 @@ func TestRunCheck(t *testing.T) {
 		t.Errorf("-check after editing the core tables: got exit code %d, expected 1", code)
 	}
 	if err = os.WriteFile(corePath, coreOutput, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// So does an edit to the table of core identifiers.
+	identifiersPath := filepath.Join(coreDir, identifiersOutputFileName)
+	identifiersOutput, err := os.ReadFile(identifiersPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(identifiersPath, []byte(strings.Replace(string(identifiersOutput), "longitud", "otro", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code := run(checkArgs); code != 1 {
+		t.Errorf("-check after editing the core identifiers: got exit code %d, expected 1", code)
+	}
+	if err = os.WriteFile(identifiersPath, identifiersOutput, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	// An edit to the TS table alone makes -check fail.
