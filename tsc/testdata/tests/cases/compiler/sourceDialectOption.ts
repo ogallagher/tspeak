@@ -31,9 +31,9 @@ export function double() {
 
 // @filename: commentSpa.ts
 //# sourceDialect=ts-spa
-importa { value } desde "pkg";
+importa { valor } desde "pkg";
 exporta función doble() {
-    devuelve value * 2;
+    devuelve valor * 2;
 }
 
 // @filename: node_modules/pkg/package.json

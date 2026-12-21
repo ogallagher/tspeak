@@ -106,9 +106,9 @@ tsFile.ts(2,14): error TS2304: Cannot find name 'valor'.
     
 ==== commentSpa.ts (0 errors) ====
     //# sourceDialect=ts-spa
-    importa { value } desde "pkg";
+    importa { valor } desde "pkg";
     exporta función doble() {
-        devuelve value * 2;
+        devuelve valor * 2;
     }
     
 ==== node_modules/pkg/package.json (0 errors) ====

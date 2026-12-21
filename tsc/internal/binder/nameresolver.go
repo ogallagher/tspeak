@@ -123,13 +123,18 @@ loop:
 				break
 			}
 			moduleExports := moduleSymbol.Exports()
+			// Export names are keys, which the file's dialect can spell differently from locals.
+			exportName := scopeName
+			if categories := ast.GetExportKeyCategories(location); categories != core.CoreIdentifierCategoryNone {
+				exportName = ast.GetPropertyKeyName(location, name, categories)
+			}
 			if ast.IsSourceFile(location) || (ast.IsModuleDeclaration(location) && location.Flags&ast.NodeFlagsAmbient != 0 && !ast.IsGlobalScopeAugmentation(location)) {
 				// It's an external module. First see if the module has an export default and if the local
 				// name of that export default matches.
 				result = moduleExports.Get(ast.InternalSymbolNameDefault)
 				if result != nil {
 					localSymbol := GetLocalSymbolForExportDefault(result)
-					if localSymbol != nil && result.Flags()&meaning != 0 && localSymbol.Name() == name {
+					if localSymbol != nil && result.Flags()&meaning != 0 && localSymbol.Name() == scopeName {
 						break loop
 					}
 					result = nil
@@ -145,13 +150,13 @@ loop:
 				//     2. We check === SymbolFlags.Alias in order to check that the symbol is *purely*
 				//        an alias. If we used &, we'd be throwing out symbols that have non alias aspects,
 				//        which is not the desired behavior.
-				moduleExport := moduleExports.Get(name)
+				moduleExport := moduleExports.Get(exportName)
 				if moduleExport != nil && moduleExport.Flags() == ast.SymbolFlagsAlias && (ast.GetDeclarationOfKind(moduleExport, ast.KindExportSpecifier) != nil || ast.GetDeclarationOfKind(moduleExport, ast.KindNamespaceExport) != nil) {
 					break
 				}
 			}
 			if name != ast.InternalSymbolNameDefault {
-				if result = r.lookup(moduleExports, scopeName, meaning&ast.SymbolFlagsModuleMember); result != nil {
+				if result = r.lookup(moduleExports, exportName, meaning&ast.SymbolFlagsModuleMember); result != nil {
 					if ast.IsSourceFile(location) && location.AsSourceFile().CommonJSModuleIndicator != nil && result.Flags()&ast.SymbolFlagsType == 0 {
 						result = nil
 					} else {
@@ -164,7 +169,7 @@ loop:
 			if enumSymbol == nil {
 				break
 			}
-			result = r.lookup(enumSymbol.Exports(), name, meaning&ast.SymbolFlagsEnumMember)
+			result = r.lookup(enumSymbol.Exports(), ast.GetPropertyKeyName(location, name, core.CoreIdentifierCategoriesLiteralKey), meaning&ast.SymbolFlagsEnumMember)
 			if result != nil {
 				if nameNotFoundMessage != nil && r.CompilerOptions.GetIsolatedModules() && location.Flags&ast.NodeFlagsAmbient == 0 && ast.GetSourceFileOfNode(location) != ast.GetSourceFileOfNode(result.ValueDeclaration()) {
 					isolatedModulesLikeFlagName := core.IfElse(r.CompilerOptions.VerbatimModuleSyntax == core.TSTrue, "verbatimModuleSyntax", "isolatedModules")

@@ -1,0 +1,56 @@
+//// [tests/cases/compiler/sourceDialectCustomNames.ts] ////
+
+=== globales.ts ===
+//# sourceDialect=js-spa
+var parseInt = (texto: string) => texto;
+>parseInt : Symbol(parseInt, Decl(globales.ts, 1, 3))
+>texto : Symbol(texto, Decl(globales.ts, 1, 16))
+>texto : Symbol(texto, Decl(globales.ts, 1, 16))
+
+declare var Promise: { propia: cierto };
+>Promise : Symbol(Promise, Decl(globales.ts, 2, 11))
+>propia : Symbol(propia, Decl(globales.ts, 2, 22))
+
+const usos = [parseInt("1"), Promise.propia, materializaEnt("2")];
+>usos : Symbol(usos, Decl(globales.ts, 3, 5))
+>parseInt : Symbol(parseInt, Decl(globales.ts, 1, 3))
+>Promise.propia : Symbol(propia, Decl(globales.ts, 2, 22))
+>Promise : Symbol(Promise, Decl(globales.ts, 2, 11))
+>propia : Symbol(propia, Decl(globales.ts, 2, 22))
+>materializaEnt : Symbol(parseInt, Decl(lib.es5.d.ts, --, --))
+
+// `valor` is the protocol name `value`, and `aCadena` is `toString`; `value` and `toString`
+// are custom keys, and `nombre` is as written.
+const claves = { value: 1, valor: "dos", aCadena() { devuelve "tres"; }, toString: 4, nombre: 5 };
+>claves : Symbol(claves, Decl(globales.ts, 7, 5))
+>value : Symbol(value, Decl(globales.ts, 7, 16))
+>valor : Symbol(valor, Decl(globales.ts, 7, 26))
+>aCadena : Symbol(aCadena, Decl(globales.ts, 7, 40))
+>toString : Symbol(toString, Decl(globales.ts, 7, 72))
+>nombre : Symbol(nombre, Decl(globales.ts, 7, 85))
+
+const paso: { hecho: boolean; valor: number } = { hecho: falso, valor: 1 };
+>paso : Symbol(paso, Decl(globales.ts, 8, 5))
+>hecho : Symbol(hecho, Decl(globales.ts, 8, 13))
+>valor : Symbol(valor, Decl(globales.ts, 8, 29))
+>hecho : Symbol(hecho, Decl(globales.ts, 8, 49))
+>valor : Symbol(valor, Decl(globales.ts, 8, 63))
+
+const copia = { ...paso };
+>copia : Symbol(copia, Decl(globales.ts, 9, 5))
+>paso : Symbol(paso, Decl(globales.ts, 8, 5))
+
+=== ingles.ts ===
+// js-eng reads the canonical keys by their names.
+const fromSpanish = claves.value;
+>fromSpanish : Symbol(fromSpanish, Decl(ingles.ts, 1, 5))
+>claves.value : Symbol(valor, Decl(globales.ts, 7, 26))
+>claves : Symbol(claves, Decl(globales.ts, 7, 5))
+>value : Symbol(valor, Decl(globales.ts, 7, 26))
+
+const done = paso.done;
+>done : Symbol(done, Decl(ingles.ts, 2, 5))
+>paso.done : Symbol(hecho, Decl(globales.ts, 8, 13))
+>paso : Symbol(paso, Decl(globales.ts, 8, 5))
+>done : Symbol(hecho, Decl(globales.ts, 8, 13))
+

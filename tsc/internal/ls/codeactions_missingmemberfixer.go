@@ -327,7 +327,7 @@ func (f *missingMemberFixer) createSignatureDeclarationFromSignatures(signatures
 	maxNonRestArgs := len(maxArgsSignature.Parameters()) - core.IfElse(maxArgsSignature.HasRestParameter(), 1, 0)
 	parameterNames := make([]string, 0, len(maxArgsSignature.Parameters()))
 	for _, symbol := range maxArgsSignature.Parameters() {
-		parameterNames = append(parameterNames, symbol.Name())
+		parameterNames = append(parameterNames, ast.SymbolName(symbol))
 	}
 	parameters := createDummyParameters(f.changeTracker.NodeFactory, maxNonRestArgs, parameterNames, nil /*types*/, minArgumentCount, ast.IsInJSFile(enclosingDeclaration))
 
@@ -507,7 +507,7 @@ func createDeclarationName(factory *ast.NodeFactory, typeChecker *checker.Checke
 		return declaration.Name().Clone(factory)
 	}
 	if symbol != nil {
-		return createPropertyNameFromText(factory, symbol.Name(), quotePreference)
+		return createPropertyNameFromText(factory, ast.SymbolName(symbol), quotePreference)
 	}
 	return nil
 }

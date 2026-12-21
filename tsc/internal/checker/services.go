@@ -518,7 +518,9 @@ func (c *Checker) GetSymbolsOfParameterPropertyDeclaration(parameter *ast.Node /
 	classDeclaration := parameter.Parent.Parent
 
 	parameterSymbol := c.getSymbol(constructorDeclaration.Locals(), parameterName, ast.SymbolFlagsValue)
-	propertySymbol := c.getSymbol(c.getMembersOfSymbol(classDeclaration.Symbol()), parameterName, ast.SymbolFlagsValue)
+	// The property's key can differ from the parameter's name in a dialect.
+	propertyKey := c.getKeyOfPropertyNameNode(parameter.Name(), parameterName, core.CoreIdentifierCategoriesLiteralKey)
+	propertySymbol := c.getSymbol(c.getMembersOfSymbol(classDeclaration.Symbol()), propertyKey, ast.SymbolFlagsValue)
 
 	if parameterSymbol != nil && propertySymbol != nil {
 		return parameterSymbol, propertySymbol

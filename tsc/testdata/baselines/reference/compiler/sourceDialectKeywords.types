@@ -53,7 +53,7 @@ exporta clase Cuadrado extiende Base implementa Forma {
 >Cuadrado : typeof Cuadrado
 >cuenta : number
     }
-    lee doble(): number {
+    ten doble(): number {
 >doble : number
 
         devuelve este.lado * 2;
@@ -137,7 +137,7 @@ exporta función calcula(formas: Forma[]): Resultado {
     mientras (cierto) {
 >cierto : true
 
-        sal;
+        rompe;
     }
     haz {
         total--;
@@ -154,7 +154,7 @@ exporta función calcula(formas: Forma[]): Resultado {
         caso "number":
 >"number" : "number"
 
-            sal;
+            rompe;
         defecto:
             lanza nuevo Error("no es un número");
 >nuevo Error("no es un número") : Error

@@ -39,7 +39,7 @@ clase Clase {
 >método : () => IArguments
 >argumentos : IArguments
 
-    lee valor() { devuelve argumentos.length; }
+    ten valor() { devuelve argumentos.length; }
 >valor : number
 >argumentos.length : number
 >argumentos : IArguments

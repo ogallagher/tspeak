@@ -1,0 +1,247 @@
+//// [tests/cases/compiler/sourceDialectProtocols.ts] ////
+
+=== tipos.ts ===
+export interface Step { done: boolean; value: number }
+>done : boolean
+>value : number
+
+export interface Serializable { toJSON(): string }
+>toJSON : () => string
+
+export interface Printable { toString(): string; name: string }
+>toString : () => string
+>name : string
+
+=== protocolos.ts ===
+//# sourceDialect=js-spa
+importa type { Step, Serializable, Printable } desde "./tipos";
+>Step : Step
+>Serializable : Serializable
+>Printable : Printable
+
+// Object literal keys.
+const paso: Step = { hecho: cierto, valor: 2 };
+>paso : Step
+>{ hecho: cierto, valor: 2 } : { hecho: true; valor: number; }
+>hecho : true
+>cierto : true
+>valor : number
+>2 : 2
+
+const serializable: Serializable = { aJSON() { devuelve "x"; } };
+>serializable : Serializable
+>{ aJSON() { devuelve "x"; } } : { aJSON(): string; }
+>aJSON : () => string
+>"x" : "x"
+
+const imprimible: Printable = { aCadena() { devuelve "x"; }, name: "como se escribe" };
+>imprimible : Printable
+>{ aCadena() { devuelve "x"; }, name: "como se escribe" } : { aCadena(): string; name: string; }
+>aCadena : () => string
+>"x" : "x"
+>name : string
+>"como se escribe" : "como se escribe"
+
+const conComillas: Step = { 'hecho': falso, ['valor']: 3 };
+>conComillas : Step
+>{ 'hecho': falso, ['valor']: 3 } : { hecho: false; valor: number; }
+>'hecho' : false
+>falso : false
+>['valor'] : number
+>'valor' : "valor"
+>3 : 3
+
+const propio = { value: 1, nombre: "a" };
+>propio : { value: number; nombre: string; }
+>{ value: 1, nombre: "a" } : { value: number; nombre: string; }
+>value : number
+>1 : 1
+>nombre : string
+>"a" : "a"
+
+const leido: number = propio.value;
+>leido : number
+>propio.value : number
+>propio : { value: number; nombre: string; }
+>value : number
+
+// Member access, constant string keys and `in`.
+const hecho: boolean = paso.hecho;
+>hecho : boolean
+>paso.hecho : boolean
+>paso : Step
+>hecho : boolean
+
+const valor: number = paso['valor'];
+>valor : number
+>paso['valor'] : number
+>paso : Step
+>'valor' : "valor"
+
+const tieneValor = 'valor' en paso;
+>tieneValor : boolean
+>'valor' en paso : boolean
+>'valor' : "valor"
+>paso : Step
+
+// Destructuring.
+const { valor: v, hecho: h } = paso;
+>valor : any
+>v : number
+>hecho : any
+>h : boolean
+>paso : Step
+
+const { valor: otroValor } = { valor: 1 };
+>valor : any
+>otroValor : number
+>{ valor: 1 } : { valor: number; }
+>valor : number
+>1 : 1
+
+// Thenables.
+const luegoPropio = { luego(resuelve: (v: number) => vacío) { resuelve(1); } };
+>luegoPropio : { luego(resuelve: (v: number) => void): void; }
+>{ luego(resuelve: (v: number) => vacío) { resuelve(1); } } : { luego(resuelve: (v: number) => void): void; }
+>luego : (resuelve: (v: number) => void) => void
+>resuelve : (v: number) => void
+>v : number
+>resuelve(1) : void
+>resuelve : (v: number) => void
+>1 : 1
+
+asinc función esperaLuego(): Promesa<number> {
+>esperaLuego : () => Promesa<number>
+
+    devuelve espera luegoPropio;
+>espera luegoPropio : number
+>luegoPropio : { luego(resuelve: (v: number) => void): void; }
+}
+
+// Descriptors.
+const descriptor: PropertyDescriptor = { valor: 1, escribible: cierto, configurable: falso };
+>descriptor : PropertyDescriptor
+>{ valor: 1, escribible: cierto, configurable: falso } : { valor: number; escribible: true; configurable: false; }
+>valor : number
+>1 : 1
+>escribible : true
+>cierto : true
+>configurable : false
+>falso : false
+
+const escribible: boolean | undefined = descriptor.escribible;
+>escribible : boolean | undefined
+>descriptor.escribible : boolean | undefined
+>descriptor : PropertyDescriptor
+>escribible : boolean | undefined
+
+// Classes, parameter properties and interfaces.
+clase Paso implementa Step {
+>Paso : Paso
+
+    hecho = falso;
+>hecho : boolean
+>falso : false
+
+    constructor(público valor: number) {}
+>valor : number
+}
+const desdeClase: number = nuevo Paso(1).valor;
+>desdeClase : number
+>nuevo Paso(1).valor : number
+>nuevo Paso(1) : Paso
+>Paso : typeof Paso
+>1 : 1
+>valor : number
+
+interfaz Iterado { hecho: boolean; siguiente(): Iterado }
+>hecho : boolean
+>siguiente : () => Iterado
+
+const iterado: Iterado = { hecho: cierto, siguiente() { devuelve iterado; } };
+>iterado : Iterado
+>{ hecho: cierto, siguiente() { devuelve iterado; } } : { hecho: true; siguiente(): Iterado; }
+>hecho : true
+>cierto : true
+>siguiente : () => Iterado
+>iterado : Iterado
+
+// Enums and namespaces are objects, whose keys follow the same rules.
+enum Orden { valor = 1, despues = valor + 1 }
+>Orden : Orden
+>valor : Orden.valor
+>1 : 1
+>despues : Orden.despues
+>valor + 1 : number
+>valor : Orden.valor
+>1 : 1
+
+const orden: Orden = Orden.valor;
+>orden : Orden
+>Orden.valor : Orden.valor
+>Orden : typeof Orden
+>valor : Orden.valor
+
+namespace Espacio {
+>Espacio : typeof Espacio
+
+    exporta const valor = 1;
+>valor : 1
+>1 : 1
+
+    exporta const doble = valor * 2;
+>doble : number
+>valor * 2 : number
+>valor : 1
+>2 : 2
+}
+const deEspacio: number = Espacio.valor;
+>deEspacio : number
+>Espacio.valor : 1
+>Espacio : typeof Espacio
+>valor : 1
+
+// Properties assigned to a function.
+función ayuda() {}
+>ayuda : { (): void; valor: number; }
+
+ayuda.valor = 1;
+>ayuda.valor = 1 : 1
+>ayuda.valor : number
+>ayuda : { (): void; valor: number; }
+>valor : number
+>1 : 1
+
+const deFuncion: number = ayuda.valor;
+>deFuncion : number
+>ayuda.valor : number
+>ayuda : { (): void; valor: number; }
+>valor : number
+
+exporta const literal = { hecho: cierto, valor: 2, value: "propio" };
+>literal : { hecho: boolean; valor: number; value: string; }
+>{ hecho: cierto, valor: 2, value: "propio" } : { hecho: boolean; valor: number; value: string; }
+>hecho : boolean
+>cierto : true
+>valor : number
+>2 : 2
+>value : string
+>"propio" : "propio"
+
+=== ingles.ts ===
+// js-eng reads the same keys by their canonical names.
+import { literal } from "./protocolos";
+>literal : { done: boolean; value: number; value: string; }
+
+const done: boolean = literal.done;
+>done : boolean
+>literal.done : boolean
+>literal : { done: boolean; value: number; value: string; }
+>done : boolean
+
+const value: number = literal.value;
+>value : number
+>literal.value : number
+>literal : { done: boolean; value: number; value: string; }
+>value : number
+

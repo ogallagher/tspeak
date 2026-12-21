@@ -27,7 +27,7 @@ exporta clase Cuadrado extiende Base implementa Forma {
         super("cuadrado");
         Cuadrado.cuenta++;
     }
-    lee doble(): number {
+    ten doble(): number {
         devuelve este.lado * 2;
     }
     pon doble(valor: number) {
@@ -53,14 +53,14 @@ exporta función calcula(formas: Forma[]): Resultado {
         total += clave.length;
     }
     mientras (cierto) {
-        sal;
+        rompe;
     }
     haz {
         total--;
     } mientras (falso);
     cambio (tipode total) {
         caso "number":
-            sal;
+            rompe;
         defecto:
             lanza nuevo Error("no es un número");
     }

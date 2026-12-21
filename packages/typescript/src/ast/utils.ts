@@ -95,10 +95,18 @@ export function unescapeLeadingUnderscores(identifier: __String): string {
         : id;
 }
 
+/**
+ * Starts the symbol-table key of a custom name: the canonical name of a core identifier, written where it would
+ * be core in a dialect that spells that identifier differently, such as `parseInt` in js-spa.
+ */
+const customNamePrefix = "\uFDD0";
+
 /** Gets a symbol's display name from its escaped symbol-table key. */
 export function symbolName(symbol: { readonly escapedName: __String; }): string {
     const privateName = /^__#\d+@(#.*)$/.exec(symbol.escapedName);
-    return privateName ? privateName[1] : unescapeLeadingUnderscores(symbol.escapedName);
+    if (privateName) return privateName[1];
+    const name = unescapeLeadingUnderscores(symbol.escapedName);
+    return name.startsWith(customNamePrefix) ? name.slice(customNamePrefix.length) : name;
 }
 
 /**

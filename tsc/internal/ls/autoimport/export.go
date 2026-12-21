@@ -113,14 +113,15 @@ type Export struct {
 	PackageName string
 }
 
+// Name returns the name to import the export by, as code writes it.
 func (e *Export) Name() string {
 	if e.localName != "" {
 		return e.localName
 	}
 	if e.ExportName == ast.InternalSymbolNameExportEquals {
-		return e.Target.ExportName
+		return core.WithoutCustomNamePrefix(e.Target.ExportName)
 	}
-	return e.ExportName
+	return core.WithoutCustomNamePrefix(e.ExportName)
 }
 
 func (e *Export) IsRenameable() bool {

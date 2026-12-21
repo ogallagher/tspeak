@@ -792,6 +792,9 @@ func (b *NodeBuilderImpl) createAccessFromSymbolChain(chain []*ast.Symbol, index
 						symbolName = results[resultSymbols[0]]
 					}
 				}
+				if symbolName != "" {
+					symbolName = b.getExportKeyText(parent, symbolName)
+				}
 			}
 		}
 	}
@@ -816,7 +819,7 @@ func (b *NodeBuilderImpl) createAccessFromSymbolChain(chain []*ast.Symbol, index
 			return lhs
 		}
 		symbolName = b.getNameOfSymbolAsWritten(symbol)
-		exportName = symbol.Name()
+		exportName = b.getExportKeyText(parent, symbol.Name())
 	}
 	b.ctx.approximateLength += len(symbolName) + 1
 
@@ -1041,7 +1044,7 @@ func (b *NodeBuilderImpl) getNameOfSymbolAsWritten(symbol *ast.Symbol) string {
 	if len(name) > 0 {
 		return name
 	}
-	return ast.EscapeInternalSymbolName(symbol.Name())
+	return ast.EscapeInternalSymbolName(core.WithoutCustomNamePrefix(symbol.Name()))
 }
 
 // The full set of type parameters for a generic class or interface type consists of its outer type parameters plus
@@ -2550,7 +2553,7 @@ func (b *NodeBuilderImpl) getPropertyNameNodeForSymbol(symbol *ast.Symbol, enclo
 		return fromNameType
 	}
 
-	name := symbol.Name()
+	name := b.getPropertyKeyText(symbol)
 	const privateNamePrefix = ast.InternalSymbolNamePrefix + "#"
 	if strings.HasPrefix(name, privateNamePrefix) {
 		// symbol IDs are unstable - replace #nnn# with #private#
@@ -2560,6 +2563,26 @@ func (b *NodeBuilderImpl) getPropertyNameNodeForSymbol(symbol *ast.Symbol, enclo
 	}
 
 	return b.createPropertyNameNodeForIdentifierOrLiteral(name, singleQuote, stringNamed, isMethod, symbol)
+}
+
+// getPropertyKeyText returns the key of a property as the enclosing file's dialect writes it in a type
+// literal, so that a declaration file reads back as the same key: a custom name without its prefix, and a
+// language protocol or Object.prototype name in the dialect's spelling.
+func (b *NodeBuilderImpl) getPropertyKeyText(symbol *ast.Symbol) string {
+	dialect := core.SourceDialectNone
+	if b.ctx.enclosingFile != nil {
+		dialect = b.ctx.enclosingFile.SourceDialect
+	}
+	return core.BuiltinCoreIdentifiers().Text(dialect, symbol.Name(), core.CoreIdentifierCategoriesLiteralKey)
+}
+
+// getExportKeyText returns the key of an export of parent as the enclosing file's dialect writes it, as
+// getPropertyKeyText does for properties.
+func (b *NodeBuilderImpl) getExportKeyText(parent *ast.Symbol, key string) string {
+	if parent == nil || b.ctx.enclosingFile == nil {
+		return core.WithoutCustomNamePrefix(key)
+	}
+	return core.BuiltinCoreIdentifiers().Text(b.ctx.enclosingFile.SourceDialect, key, getExportKeyCategoriesOfSymbol(parent))
 }
 
 // See getNameForSymbolFromNameType for a stringy equivalent
@@ -3456,7 +3479,7 @@ func (b *NodeBuilderImpl) typeToTypeNode(t *Type) *ast.TypeNode {
 			if b.ch.getDeclaredTypeOfSymbol(parentSymbol) == t {
 				return parentName
 			}
-			memberName := ast.SymbolName(t.symbol)
+			memberName := b.getExportKeyText(parentSymbol, t.symbol.Name())
 			if scanner.IsIdentifierText(memberName, core.LanguageVariantStandard) {
 				return b.appendReferenceToType(parentName /* as TypeReference | ImportTypeNode */, b.f.NewTypeReferenceNode(b.f.NewIdentifier(memberName), nil /*typeArguments*/))
 			}

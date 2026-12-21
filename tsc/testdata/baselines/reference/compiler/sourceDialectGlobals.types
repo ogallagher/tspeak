@@ -103,7 +103,7 @@ exporta función parámetro(parseInt: string, Array: number) {
 >Array : number
 >1 : 1
 
-    parseInt: por (;;) sal parseInt;
+    parseInt: por (;;) rompe parseInt;
 >parseInt : any
 >parseInt : any
 

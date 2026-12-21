@@ -89,7 +89,7 @@ exporta función parámetro(parseInt: string, Array: number) {
 >Promise : Symbol(Promise, Decl(spa.ts, 26, 9))
 >Array : Symbol(Array, Decl(spa.ts, 25, 43))
 
-    parseInt: por (;;) sal parseInt;
+    parseInt: por (;;) rompe parseInt;
     devuelve parseInt + Promise;
 >parseInt : Symbol(parseInt, Decl(spa.ts, 25, 26))
 >Promise : Symbol(Promise, Decl(spa.ts, 26, 9))

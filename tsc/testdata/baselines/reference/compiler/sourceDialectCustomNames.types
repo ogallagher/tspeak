@@ -1,0 +1,73 @@
+//// [tests/cases/compiler/sourceDialectCustomNames.ts] ////
+
+=== globales.ts ===
+//# sourceDialect=js-spa
+var parseInt = (texto: string) => texto;
+>parseInt : (texto: string) => string
+>(texto: string) => texto : (texto: string) => string
+>texto : string
+>texto : string
+
+declare var Promise: { propia: cierto };
+>Promise : { propia: true; }
+>propia : true
+>cierto : true
+
+const usos = [parseInt("1"), Promise.propia, materializaEnt("2")];
+>usos : (string | number | true)[]
+>[parseInt("1"), Promise.propia, materializaEnt("2")] : (string | number | true)[]
+>parseInt("1") : string
+>parseInt : (texto: string) => string
+>"1" : "1"
+>Promise.propia : true
+>Promise : { propia: true; }
+>propia : true
+>materializaEnt("2") : number
+>materializaEnt : (string: string, radix?: number) => number
+>"2" : "2"
+
+// `valor` is the protocol name `value`, and `aCadena` is `toString`; `value` and `toString`
+// are custom keys, and `nombre` is as written.
+const claves = { value: 1, valor: "dos", aCadena() { devuelve "tres"; }, toString: 4, nombre: 5 };
+>claves : { value: number; valor: string; aCadena(): string; toString: number; nombre: number; }
+>{ value: 1, valor: "dos", aCadena() { devuelve "tres"; }, toString: 4, nombre: 5 } : { value: number; valor: string; aCadena(): string; toString: number; nombre: number; }
+>value : number
+>1 : 1
+>valor : string
+>"dos" : "dos"
+>aCadena : () => string
+>"tres" : "tres"
+>toString : number
+>4 : 4
+>nombre : number
+>5 : 5
+
+const paso: { hecho: boolean; valor: number } = { hecho: falso, valor: 1 };
+>paso : { hecho: boolean; valor: number; }
+>hecho : boolean
+>valor : number
+>{ hecho: falso, valor: 1 } : { hecho: false; valor: number; }
+>hecho : false
+>falso : false
+>valor : number
+>1 : 1
+
+const copia = { ...paso };
+>copia : { hecho: boolean; valor: number; }
+>{ ...paso } : { hecho: boolean; valor: number; }
+>paso : { hecho: boolean; valor: number; }
+
+=== ingles.ts ===
+// js-eng reads the canonical keys by their names.
+const fromSpanish = claves.value;
+>fromSpanish : string
+>claves.value : string
+>claves : { value: number; value: string; toString(): string; toString: number; nombre: number; }
+>value : string
+
+const done = paso.done;
+>done : boolean
+>paso.done : boolean
+>paso : { done: boolean; value: number; }
+>done : boolean
+

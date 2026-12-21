@@ -357,8 +357,24 @@ func IsIdentifierName(node *Node) bool {
 }
 
 func IsPushOrUnshiftIdentifier(node *Node) bool {
+	return IsCoreIdentifierText(node, "push") || IsCoreIdentifierText(node, "unshift")
+}
+
+// IsCoreIdentifierText reports whether the node's text is how its file's dialect spells the core identifier with
+// the given canonical name, such as `pega` for "push" in js-spa, where `push` is a custom name. Outside a source
+// file, as in the parser, the text must be name. It does not say whether the identifier is core where the node
+// is: compare the symbol that the node refers to for that.
+func IsCoreIdentifierText(node *Node, name string) bool {
 	text := node.Text()
-	return text == "push" || text == "unshift"
+	identifiers := core.BuiltinCoreIdentifiers()
+	if text != name && !identifiers.IsSpellingInAnyDialect(text, name) {
+		return false
+	}
+	dialect := core.SourceDialectNone
+	if file := GetSourceFileOfNode(node); file != nil {
+		dialect = file.SourceDialect
+	}
+	return identifiers.Spelling(dialect, name) == text
 }
 
 func IsBooleanLiteral(node *Node) bool {
@@ -1345,6 +1361,30 @@ func GetGlobalSymbolName(location *Node, text string) string {
 	return text
 }
 
+// GetPropertyKeyName returns the symbol name of a property key written as text at the given location, where the
+// core identifiers of the given categories are core: the canonical name of such an identifier, as for `valor`
+// ("value") in a js-spa file; a custom name; or else text. In English, and outside a source file, it returns
+// text.
+func GetPropertyKeyName(location *Node, text string, categories core.CoreIdentifierCategory) string {
+	if file := GetSourceFileOfNode(location); file != nil && !file.SourceDialect.IsEnglish() {
+		return core.BuiltinCoreIdentifiers().SymbolName(file.SourceDialect, text, categories)
+	}
+	return text
+}
+
+// GetExportKeyCategories returns the categories of core identifiers that are core for the names of the exports of
+// a container: a module's exports are keys of its namespace object, and a namespace's or an enum's are keys of an
+// ordinary object.
+func GetExportKeyCategories(container *Node) core.CoreIdentifierCategory {
+	switch {
+	case IsSourceFile(container) || IsModuleWithStringLiteralName(container):
+		return core.CoreIdentifierCategoriesModuleExport
+	case IsModuleDeclaration(container) && !IsGlobalScopeAugmentation(container) || IsEnumDeclaration(container):
+		return core.CoreIdentifierCategoriesLiteralKey
+	}
+	return core.CoreIdentifierCategoryNone
+}
+
 // GetGlobalName returns GetGlobalSymbolName of the node's text. Compare it with a canonical name to tell
 // whether the node can refer to that builtin; a local of the same spelling can still shadow it.
 func GetGlobalName(node *Node) string {
@@ -1463,7 +1503,7 @@ func IsBindableStaticElementAccessExpression(node *Node, excludeThisKeyword bool
 func IsPrototypeAccess(node *Node) bool {
 	if IsBindableStaticAccessExpression(node, false /*excludeThisKeyword*/) {
 		if name := GetElementOrPropertyAccessName(node); name != nil {
-			return name.Text() == "prototype"
+			return IsCoreIdentifierText(name, "prototype")
 		}
 	}
 	return false
@@ -1656,8 +1696,8 @@ func GetAssignmentDeclarationKind(node *Node) JSDeclarationKind {
 func IsBindableObjectDefinePropertyCall(node *Node) bool {
 	if args := node.Arguments(); len(args) == 3 {
 		if expr := node.Expression(); IsPropertyAccessExpression(expr) &&
-			IsIdentifier(expr.Expression()) && expr.Expression().Text() == "Object" &&
-			expr.Name().Text() == "defineProperty" &&
+			IsIdentifier(expr.Expression()) && IsCoreIdentifierText(expr.Expression(), "Object") &&
+			IsCoreIdentifierText(expr.Name(), "defineProperty") &&
 			IsStringOrNumericLiteralLike(args[1]) &&
 			IsBindableStaticNameExpression(args[0] /*excludeThisKeyword*/, true) {
 			return true
@@ -2679,8 +2719,15 @@ func GetNamespaceDeclarationNode(node *Node) *Node {
 	return nil
 }
 
+// ModuleExportNameIsDefault reports whether a module export name is `default`, as its file's dialect spells it.
 func ModuleExportNameIsDefault(node *Node) bool {
-	return node.Text() == InternalSymbolNameDefault
+	return GetModuleExportName(node) == InternalSymbolNameDefault
+}
+
+// GetModuleExportName returns the symbol name of a module export name, such as "default" for `defecto` in a
+// js-spa file. Export names are as written, except `default` and language protocol names.
+func GetModuleExportName(node *Node) string {
+	return GetPropertyKeyName(node, node.Text(), core.CoreIdentifierCategoriesModuleExport)
 }
 
 func IsDefaultImport(node *Node /*ImportDeclaration | ImportEqualsDeclaration | ExportDeclaration*/) bool {

@@ -1,9 +1,9 @@
 //// [tests/cases/compiler/sourceDialectPseudoKeywordsErrors.ts] ////
 
 === datos.json ===
-{ "valor": 1 }
->{ "valor": 1 } : { valor: number; }
->"valor" : number
+{ "value": 1 }
+>{ "value": 1 } : { value: number; }
+>"value" : number
 >1 : 1
 
 === target.ts ===
@@ -92,8 +92,8 @@ importa datos desde "./datos.json" assert { type: "json" };
 
 === assertEng.ts ===
 export const dynamic = import("./datos.json", { assert: { type: "json" } });
->dynamic : Promise<{ valor: number; default: { valor: number; }; }>
->import("./datos.json", { assert: { type: "json" } }) : Promise<{ valor: number; default: { valor: number; }; }>
+>dynamic : Promise<{ value: number; default: { value: number; }; }>
+>import("./datos.json", { assert: { type: "json" } }) : Promise<{ value: number; default: { value: number; }; }>
 >"./datos.json" : "./datos.json"
 >{ assert: { type: "json" } } : { assert: { type: string; }; }
 >assert : { type: string; }
@@ -112,7 +112,7 @@ clase Generador {
 clase Accesor {
 >Accesor : Accesor
 
-    lee constructor() { devuelve 1; }
+    ten constructor() { devuelve 1; }
 >constructor : number
 >1 : 1
 }

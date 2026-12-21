@@ -1,8 +1,8 @@
 //// [tests/cases/compiler/sourceDialectPseudoKeywordsErrors.ts] ////
 
 === datos.json ===
-{ "valor": 1 }
->"valor" : Symbol("valor", Decl(datos.json, 0, 1))
+{ "value": 1 }
+>"value" : Symbol("value", Decl(datos.json, 0, 1))
 
 === target.ts ===
 //# sourceDialect=ts-spa
@@ -85,7 +85,7 @@ clase Generador {
 clase Accesor {
 >Accesor : Symbol(Accesor, Decl(constructor.ts, 3, 1))
 
-    lee constructor() { devuelve 1; }
+    ten constructor() { devuelve 1; }
 >constructor : Symbol(Accesor.constructor, Decl(constructor.ts, 4, 15))
 }
 clase Campo {

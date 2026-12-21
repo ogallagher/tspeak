@@ -26,6 +26,12 @@ const (
 	CoreIdentifierCategoryWrapperParameter
 
 	CoreIdentifierCategoryNone CoreIdentifierCategory = 0
+	// CoreIdentifierCategoriesLiteralKey are core for the keys of object and class literals, and of type members:
+	// language protocol names and the properties of Object.prototype, which nearly every object inherits.
+	CoreIdentifierCategoriesLiteralKey = CoreIdentifierCategoryProtocol | CoreIdentifierCategoryObjectPrototype
+	// CoreIdentifierCategoriesModuleExport are core for module export names, which are keys of namespace objects:
+	// `default` and language protocol names. Namespace objects have no prototype.
+	CoreIdentifierCategoriesModuleExport = CoreIdentifierCategoryModule | CoreIdentifierCategoryProtocol
 )
 
 // customNamePrefix starts the symbol name of a custom name. It is a noncharacter, so no identifier has it.
@@ -90,6 +96,17 @@ func (c *CoreIdentifiers) IsRespelled(dialect SourceDialect, text string) bool {
 	return c.Spelling(dialect, text) != text
 }
 
+// IsSpellingInAnyDialect reports whether text is how some dialect other than English spells the core identifier
+// with the given canonical name.
+func (c *CoreIdentifiers) IsSpellingInAnyDialect(text string, name string) bool {
+	for _, nameToText := range c.nameToText {
+		if spelling, ok := nameToText[name]; ok && spelling == text {
+			return true
+		}
+	}
+	return false
+}
+
 // Names returns the canonical names that have any of the given categories, in no particular order.
 func (c *CoreIdentifiers) Names(categories CoreIdentifierCategory) iter.Seq[string] {
 	return func(yield func(string) bool) {
@@ -122,6 +139,16 @@ func (c *CoreIdentifiers) SymbolName(dialect SourceDialect, text string, categor
 	return text
 }
 
+// Text returns how the given dialect writes the symbol name of a key, in a place where the core identifiers of
+// the given categories are core. It is the inverse of SymbolName: a canonical name of such an identifier is
+// spelled in the dialect, a custom name loses its prefix, and any other name is as is.
+func (c *CoreIdentifiers) Text(dialect SourceDialect, symbolName string, categories CoreIdentifierCategory) string {
+	if !dialect.IsEnglish() && c.categories[symbolName]&categories != 0 {
+		return c.Spelling(dialect, symbolName)
+	}
+	return WithoutCustomNamePrefix(symbolName)
+}
+
 // GlobalSymbolName returns the symbol name of the global that text means in this dialect: the canonical name of
 // a builtin, a custom name, or else text.
 func (d SourceDialect) GlobalSymbolName(text string) string {
@@ -134,10 +161,5 @@ func (d SourceDialect) GlobalSymbolName(text string) string {
 // GlobalText returns how this dialect writes the global with the given symbol name, the inverse of
 // GlobalSymbolName.
 func (d SourceDialect) GlobalText(symbolName string) string {
-	if !d.IsEnglish() {
-		if c := BuiltinCoreIdentifiers(); c.Categories(symbolName)&CoreIdentifierCategoryGlobal != 0 {
-			return c.Spelling(d, symbolName)
-		}
-	}
-	return WithoutCustomNamePrefix(symbolName)
+	return BuiltinCoreIdentifiers().Text(d, symbolName, CoreIdentifierCategoryGlobal)
 }

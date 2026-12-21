@@ -28,7 +28,7 @@ targetEng.ts(2,16): error TS17012: 'dest' is not a valid meta-property for keywo
 
 
 ==== datos.json (0 errors) ====
-    { "valor": 1 }
+    { "value": 1 }
     
 ==== target.ts (1 errors) ====
     //# sourceDialect=ts-spa
@@ -125,7 +125,7 @@ targetEng.ts(2,16): error TS17012: 'dest' is not a valid meta-property for keywo
 !!! error TS1368: Class constructor may not be a generator.
     }
     clase Accesor {
-        lee constructor() { devuelve 1; }
+        ten constructor() { devuelve 1; }
             ~~~~~~~~~~~
 !!! error TS1341: Class constructor may not be an accessor.
     }

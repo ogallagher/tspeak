@@ -3,6 +3,7 @@ package binder
 import (
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
@@ -165,8 +166,12 @@ func (b *Binder) declareSymbolEx(symbolTable ast.SymbolTable, parent *ast.Symbol
 		name = ast.InternalSymbolNameDefault
 	default:
 		name = b.getDeclarationName(node)
-		if !b.file.SourceDialect.IsEnglish() && b.isGlobalSymbolTable(symbolTable) {
-			name = b.file.SourceDialect.GlobalSymbolName(name)
+		if !b.file.SourceDialect.IsEnglish() && !strings.HasPrefix(name, ast.InternalSymbolNamePrefix) {
+			if b.isGlobalSymbolTable(symbolTable) {
+				name = b.file.SourceDialect.GlobalSymbolName(name)
+			} else if categories := getKeyCategories(symbolTable, parent, node); categories != core.CoreIdentifierCategoryNone {
+				name = core.BuiltinCoreIdentifiers().SymbolName(b.file.SourceDialect, name, categories)
+			}
 		}
 	}
 	var symbol *ast.Symbol
@@ -311,6 +316,46 @@ func (b *Binder) isGlobalSymbolTable(symbolTable ast.SymbolTable) bool {
 	}
 	return ast.IsGlobalScopeAugmentation(b.container) &&
 		(symbolTable == b.container.Locals() || symbolTable == b.container.Symbol().Exports())
+}
+
+// getKeyCategories returns the categories of core identifiers that are core for the name of node, declared in a
+// symbol table of parent: the members of an object, a class or a type, or the exports of a module, a namespace, an
+// enum or a function. See "Core identifiers" in v8-speak's README.
+func getKeyCategories(symbolTable ast.SymbolTable, parent *ast.Symbol, node *ast.Node) core.CoreIdentifierCategory {
+	switch {
+	case parent == nil:
+		return core.CoreIdentifierCategoryNone
+	case symbolTable == parent.Members():
+		return core.CoreIdentifierCategoriesLiteralKey
+	case symbolTable != parent.Exports():
+		return core.CoreIdentifierCategoryNone
+	case parent.Flags()&(ast.SymbolFlagsClass|ast.SymbolFlagsFunction) != 0 || isFunctionVariable(parent):
+		// Static members, and properties assigned to functions.
+		return core.CoreIdentifierCategoriesLiteralKey | core.CoreIdentifierCategoryFunction
+	}
+	declaration := parent.ValueDeclaration()
+	if declaration == nil && len(parent.Declarations()) != 0 {
+		declaration = parent.Declarations()[0]
+	}
+	if declaration != nil && (ast.IsSourceFile(declaration) || ast.IsModuleWithStringLiteralName(declaration)) {
+		if ast.IsBinaryExpression(node) || ast.IsAccessExpression(node) || ast.IsCallExpression(node) {
+			// CommonJS exports are properties of an ordinary object.
+			return core.CoreIdentifierCategoriesLiteralKey
+		}
+		return core.CoreIdentifierCategoriesModuleExport
+	}
+	// Namespaces, enums and objects that properties are assigned to.
+	return core.CoreIdentifierCategoriesLiteralKey
+}
+
+// isFunctionVariable reports whether symbol is a variable that a function or class initializes.
+func isFunctionVariable(symbol *ast.Symbol) bool {
+	declaration := symbol.ValueDeclaration()
+	if symbol.Flags()&ast.SymbolFlagsVariable == 0 || declaration == nil || !ast.IsVariableDeclaration(declaration) {
+		return false
+	}
+	initializer := declaration.Initializer()
+	return initializer != nil && (ast.IsFunctionExpressionOrArrowFunction(initializer) || ast.IsClassExpression(initializer))
 }
 
 // Should not be called on a declaration with a computed property name,
@@ -1336,7 +1381,11 @@ func (b *Binder) lookupName(name string, container *ast.Node) *ast.Symbol {
 			}
 		}
 		if declaration := container.DeclarationData(); declaration != nil && declaration.Symbol != nil {
-			if symbol := declaration.Symbol.Exports().Get(scopeName); symbol != nil {
+			exportName := scopeName
+			if categories := ast.GetExportKeyCategories(container); categories != core.CoreIdentifierCategoryNone {
+				exportName = ast.GetPropertyKeyName(container, name, categories)
+			}
+			if symbol := declaration.Symbol.Exports().Get(exportName); symbol != nil {
 				return symbol
 			}
 		}

@@ -6,7 +6,7 @@
 // @noEmit: true
 
 // @filename: datos.json
-{ "valor": 1 }
+{ "value": 1 }
 
 // @filename: target.ts
 //# sourceDialect=ts-spa
@@ -55,7 +55,7 @@ clase Generador {
     *constructor() {}
 }
 clase Accesor {
-    lee constructor() { devuelve 1; }
+    ten constructor() { devuelve 1; }
 }
 clase Campo {
     "constructor" = 1;

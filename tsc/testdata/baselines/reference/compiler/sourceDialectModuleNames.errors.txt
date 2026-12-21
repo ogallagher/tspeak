@@ -1,0 +1,55 @@
+errores.ts(3,11): error TS2614: Module '"./english"' has no exported member 'value'. Did you mean to use 'import value from "./english"' instead?
+errores.ts(4,11): error TS2614: Module '"./english"' has no exported member 'default'. Did you mean to use 'import default from "./english"' instead?
+errores.ts(6,9): error TS2339: Property 'value' does not exist on type 'typeof import("english")'.
+errores.ts(7,9): error TS2339: Property 'default' does not exist on type 'typeof import("english")'.
+
+
+==== english.ts (0 errors) ====
+    export const value = 1;
+    export const length = 2;
+    export const longitud = 3;
+    export default function english() { return "default"; }
+    
+==== datos.json (0 errors) ====
+    { "value": 1, "valor": 2 }
+    
+==== espanol.ts (0 errors) ====
+    //# sourceDialect=js-spa
+    importa { valor, length, longitud } desde "./english";
+    importa porDefecto, { defecto como tambienPorDefecto } desde "./english";
+    importa * como espacio desde "./english";
+    importa datos desde "./datos.json";
+    
+    const usos = [valor, length, longitud, porDefecto(), tambienPorDefecto()];
+    const desdeEspacio = [espacio.valor, espacio.length, espacio.defecto()];
+    const deJSON: number = datos.valor;
+    
+    exporta const siguiente = 1;
+    exporta const nombre = "como se escribe";
+    const hechoLocal = cierto;
+    exporta { hechoLocal como hecho };
+    exporta defecto función espanol() { devuelve "defecto"; }
+    exporta { valor como reexportado } desde "./english";
+    
+==== errores.ts (4 errors) ====
+    //# sourceDialect=js-spa
+    // `value` and `default` are custom names in js-spa.
+    importa { value } desde "./english";
+              ~~~~~
+!!! error TS2614: Module '"./english"' has no exported member 'value'. Did you mean to use 'import value from "./english"' instead?
+    importa { default como d } desde "./english";
+              ~~~~~~~
+!!! error TS2614: Module '"./english"' has no exported member 'default'. Did you mean to use 'import default from "./english"' instead?
+    importa * como espacio desde "./english";
+    espacio.value;
+            ~~~~~
+!!! error TS2339: Property 'value' does not exist on type 'typeof import("english")'.
+    espacio.default;
+            ~~~~~~~
+!!! error TS2339: Property 'default' does not exist on type 'typeof import("english")'.
+    
+==== back.ts (0 errors) ====
+    import espanol, { next, done, nombre, reexportado } from "./espanol";
+    import * as ns from "./espanol";
+    const fromSpanish = [espanol(), next, done, nombre, reexportado, ns.default(), ns.next];
+    

@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
+	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/repo"
 	"github.com/microsoft/TypeScript/tsc/internal/stringutil"
 	"github.com/peter-evans/patience"
@@ -25,6 +27,10 @@ func Run(t *testing.T, fileName string, actual string, opts Options) {
 	localPath := filepath.Join(localRoot, subfolder, fileName)
 	referencePath := filepath.Join(referenceRoot, subfolder, fileName)
 	recordBaseline(t, filepath.Join(subfolder, fileName))
+	if strings.Contains(actual, core.CustomName("")) {
+		// Custom names are symbol keys, which output shows without their prefix.
+		t.Errorf("baseline %s contains a custom name's prefix U+FDD0", filepath.Join(subfolder, fileName))
+	}
 	writeComparison(t, actual, localPath, referencePath)
 }
 

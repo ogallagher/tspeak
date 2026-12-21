@@ -1,0 +1,127 @@
+//// [tests/cases/compiler/sourceDialectModuleNames.ts] ////
+
+=== english.ts ===
+export const value = 1;
+>value : Symbol(value, Decl(english.ts, 0, 12))
+
+export const length = 2;
+>length : Symbol(length, Decl(english.ts, 1, 12))
+
+export const longitud = 3;
+>longitud : Symbol(longitud, Decl(english.ts, 2, 12))
+
+export default function english() { return "default"; }
+>english : Symbol(english, Decl(english.ts, 2, 26))
+
+=== datos.json ===
+{ "value": 1, "valor": 2 }
+>"value" : Symbol("value", Decl(datos.json, 0, 1))
+>"valor" : Symbol("valor", Decl(datos.json, 0, 13))
+
+=== espanol.ts ===
+//# sourceDialect=js-spa
+importa { valor, length, longitud } desde "./english";
+>valor : Symbol(valor, Decl(espanol.ts, 1, 9))
+>length : Symbol(length, Decl(espanol.ts, 1, 16))
+>longitud : Symbol(longitud, Decl(espanol.ts, 1, 24))
+
+importa porDefecto, { defecto como tambienPorDefecto } desde "./english";
+>porDefecto : Symbol(porDefecto, Decl(espanol.ts, 2, 7))
+>defecto : Symbol(porDefecto, Decl(english.ts, 2, 26))
+>tambienPorDefecto : Symbol(tambienPorDefecto, Decl(espanol.ts, 2, 21))
+
+importa * como espacio desde "./english";
+>espacio : Symbol(espacio, Decl(espanol.ts, 3, 7))
+
+importa datos desde "./datos.json";
+>datos : Symbol(datos, Decl(espanol.ts, 4, 7))
+
+const usos = [valor, length, longitud, porDefecto(), tambienPorDefecto()];
+>usos : Symbol(usos, Decl(espanol.ts, 6, 5))
+>valor : Symbol(valor, Decl(espanol.ts, 1, 9))
+>length : Symbol(length, Decl(espanol.ts, 1, 16))
+>longitud : Symbol(longitud, Decl(espanol.ts, 1, 24))
+>porDefecto : Symbol(porDefecto, Decl(espanol.ts, 2, 7))
+>tambienPorDefecto : Symbol(tambienPorDefecto, Decl(espanol.ts, 2, 21))
+
+const desdeEspacio = [espacio.valor, espacio.length, espacio.defecto()];
+>desdeEspacio : Symbol(desdeEspacio, Decl(espanol.ts, 7, 5))
+>espacio.valor : Symbol(valor, Decl(english.ts, 0, 12))
+>espacio : Symbol(espacio, Decl(espanol.ts, 3, 7))
+>valor : Symbol(valor, Decl(english.ts, 0, 12))
+>espacio.length : Symbol(length, Decl(english.ts, 1, 12))
+>espacio : Symbol(espacio, Decl(espanol.ts, 3, 7))
+>length : Symbol(length, Decl(english.ts, 1, 12))
+>espacio.defecto : Symbol(porDefecto, Decl(english.ts, 2, 26))
+>espacio : Symbol(espacio, Decl(espanol.ts, 3, 7))
+>defecto : Symbol(porDefecto, Decl(english.ts, 2, 26))
+
+const deJSON: number = datos.valor;
+>deJSON : Symbol(deJSON, Decl(espanol.ts, 8, 5))
+>datos.valor : Symbol("value", Decl(datos.json, 0, 1))
+>datos : Symbol(datos, Decl(espanol.ts, 4, 7))
+>valor : Symbol("value", Decl(datos.json, 0, 1))
+
+exporta const siguiente = 1;
+>siguiente : Symbol(siguiente, Decl(espanol.ts, 10, 13))
+
+exporta const nombre = "como se escribe";
+>nombre : Symbol(nombre, Decl(espanol.ts, 11, 13))
+
+const hechoLocal = cierto;
+>hechoLocal : Symbol(hechoLocal, Decl(espanol.ts, 12, 5))
+
+exporta { hechoLocal como hecho };
+>hechoLocal : Symbol(hechoLocal, Decl(espanol.ts, 12, 5))
+>hecho : Symbol(hecho, Decl(espanol.ts, 13, 9))
+
+exporta defecto función espanol() { devuelve "defecto"; }
+>espanol : Symbol(espanol, Decl(espanol.ts, 13, 34))
+
+exporta { valor como reexportado } desde "./english";
+>valor : Symbol(valor, Decl(english.ts, 0, 12))
+>reexportado : Symbol(reexportado, Decl(espanol.ts, 15, 9))
+
+=== errores.ts ===
+//# sourceDialect=js-spa
+// `value` and `default` are custom names in js-spa.
+importa { value } desde "./english";
+>value : Symbol(value, Decl(errores.ts, 2, 9))
+
+importa { default como d } desde "./english";
+>d : Symbol(d, Decl(errores.ts, 3, 9))
+
+importa * como espacio desde "./english";
+>espacio : Symbol(espacio, Decl(errores.ts, 4, 7))
+
+espacio.value;
+>espacio : Symbol(espacio, Decl(errores.ts, 4, 7))
+
+espacio.default;
+>espacio : Symbol(espacio, Decl(errores.ts, 4, 7))
+
+=== back.ts ===
+import espanol, { next, done, nombre, reexportado } from "./espanol";
+>espanol : Symbol(espanol, Decl(back.ts, 0, 6))
+>next : Symbol(next, Decl(back.ts, 0, 17))
+>done : Symbol(done, Decl(back.ts, 0, 23))
+>nombre : Symbol(nombre, Decl(back.ts, 0, 29))
+>reexportado : Symbol(reexportado, Decl(back.ts, 0, 37))
+
+import * as ns from "./espanol";
+>ns : Symbol(ns, Decl(back.ts, 1, 6))
+
+const fromSpanish = [espanol(), next, done, nombre, reexportado, ns.default(), ns.next];
+>fromSpanish : Symbol(fromSpanish, Decl(back.ts, 2, 5))
+>espanol : Symbol(espanol, Decl(back.ts, 0, 6))
+>next : Symbol(next, Decl(back.ts, 0, 17))
+>done : Symbol(done, Decl(back.ts, 0, 23))
+>nombre : Symbol(nombre, Decl(back.ts, 0, 29))
+>reexportado : Symbol(reexportado, Decl(back.ts, 0, 37))
+>ns.default : Symbol(espanol, Decl(espanol.ts, 13, 34))
+>ns : Symbol(ns, Decl(back.ts, 1, 6))
+>default : Symbol(espanol, Decl(espanol.ts, 13, 34))
+>ns.next : Symbol(next, Decl(espanol.ts, 10, 13))
+>ns : Symbol(ns, Decl(back.ts, 1, 6))
+>next : Symbol(next, Decl(espanol.ts, 10, 13))
+

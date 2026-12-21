@@ -35,7 +35,7 @@ exporta const único: unique symbol = Símbolo();
 // Locals, parameters, module bindings and labels are as written.
 exporta función parámetro(parseInt: string, Array: number) {
     const Promise = Array + 1;
-    parseInt: por (;;) sal parseInt;
+    parseInt: por (;;) rompe parseInt;
     devuelve parseInt + Promise;
 }
 const Math = { uno: 1 };

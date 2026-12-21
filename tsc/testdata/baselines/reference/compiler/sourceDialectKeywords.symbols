@@ -52,7 +52,7 @@ exporta clase Cuadrado extiende Base implementa Forma {
 >Cuadrado : Symbol(Cuadrado, Decl(keywords.ts, 13, 1))
 >cuenta : Symbol(Cuadrado.cuenta, Decl(keywords.ts, 15, 55))
     }
-    lee doble(): number {
+    ten doble(): number {
 >doble : Symbol(Cuadrado.doble, Decl(keywords.ts, 20, 5), Decl(keywords.ts, 23, 5))
 
         devuelve este.lado * 2;
@@ -124,7 +124,7 @@ exporta función calcula(formas: Forma[]): Resultado {
 >length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
     }
     mientras (cierto) {
-        sal;
+        rompe;
     }
     haz {
         total--;
@@ -135,7 +135,7 @@ exporta función calcula(formas: Forma[]): Resultado {
 >total : Symbol(total, Decl(keywords.ts, 35, 7))
 
         caso "number":
-            sal;
+            rompe;
         defecto:
             lanza nuevo Error("no es un número");
 >Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))

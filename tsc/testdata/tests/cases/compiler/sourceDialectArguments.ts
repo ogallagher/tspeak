@@ -14,7 +14,7 @@ const expresión = función () { devuelve argumentos[0]; };
 clase Clase {
     constructor() { argumentos.length; }
     método() { devuelve argumentos; }
-    lee valor() { devuelve argumentos.length; }
+    ten valor() { devuelve argumentos.length; }
 }
 
 // A property name is as written.

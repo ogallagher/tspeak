@@ -22,9 +22,9 @@ export function double() {
 
 //// [commentSpa.ts]
 //# sourceDialect=ts-spa
-importa { value } desde "pkg";
+importa { valor } desde "pkg";
 exporta función doble() {
-    devuelve value * 2;
+    devuelve valor * 2;
 }
 
 //// [package.json]
@@ -77,5 +77,5 @@ exports.doble = doble;
 //# sourceDialect=ts-spa
 const pkg_1 = require("pkg");
 function doble() {
-    return pkg_1.value * 2;
+    return pkg_1.valor * 2;
 }

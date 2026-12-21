@@ -37,7 +37,7 @@ func TestCoreIdentifiersSymbolName(t *testing.T) {
 		{SourceDialectSpa, "Arreglo", memberKey, "Arreglo"},
 		// Names that are English keywords take the spelling of the keyword.
 		{SourceDialectSpa, "devuelve", propertyKey, "return"},
-		{SourceDialectSpa, "lee", propertyKey, "get"},
+		{SourceDialectSpa, "ten", propertyKey, "get"},
 		{SourceDialectSpa, "defecto", CoreIdentifierCategoryModule, "default"},
 		{SourceDialectSpa, "default", CoreIdentifierCategoryModule, CustomName("default")},
 		{SourceDialectSpa, "valor", CoreIdentifierCategoryNone, "valor"},
@@ -50,6 +50,8 @@ func TestCoreIdentifiersSymbolName(t *testing.T) {
 	identifiers := BuiltinCoreIdentifiers()
 	for _, test := range tests {
 		assert.Equal(t, identifiers.SymbolName(test.dialect, test.text, test.categories), test.expected, "dialect %d, %q", test.dialect, test.text)
+		// Text is the inverse, so that printed keys read back as the same symbol names.
+		assert.Equal(t, identifiers.Text(test.dialect, test.expected, test.categories), test.text, "Text of dialect %d, %q", test.dialect, test.expected)
 	}
 	assert.Equal(t, WithoutCustomNamePrefix(CustomName("parseInt")), "parseInt")
 	assert.Equal(t, WithoutCustomNamePrefix("parseInt"), "parseInt")
@@ -118,6 +120,26 @@ func TestGlobalSymbolName(t *testing.T) {
 		}
 		if got := test.dialect.GlobalText(test.symbolName); got != test.text {
 			t.Errorf("GlobalText(%v, %q) = %q, expected %q", test.dialect, test.symbolName, got, test.text)
+		}
+	}
+}
+
+// TestCoreIdentifiersTextRoundTrip checks that every core identifier, in each place where it can be core,
+// reads back from the text that Text gives for it, also when it is a custom name.
+func TestCoreIdentifiersTextRoundTrip(t *testing.T) {
+	t.Parallel()
+	identifiers := BuiltinCoreIdentifiers()
+	allCategories := CoreIdentifierCategoryGlobal | CoreIdentifierCategoryProtocol | CoreIdentifierCategoryObjectPrototype | CoreIdentifierCategoryFunction | CoreIdentifierCategoryModule
+	for name := range identifiers.Names(allCategories) {
+		categories := identifiers.Categories(name)
+		for _, symbolName := range []string{name, CustomName(name)} {
+			if symbolName != name && !identifiers.IsRespelled(SourceDialectSpa, name) {
+				continue
+			}
+			text := identifiers.Text(SourceDialectSpa, symbolName, categories)
+			if got := identifiers.SymbolName(SourceDialectSpa, text, categories); got != symbolName {
+				t.Errorf("SymbolName(spa, Text(spa, %q) = %q) = %q", symbolName, text, got)
+			}
 		}
 	}
 }

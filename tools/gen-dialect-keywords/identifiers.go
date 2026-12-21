@@ -164,8 +164,10 @@ func readCanonicalNames(path string) (names []string, globals []string, err erro
 
 // readSpellings reads a dialect's identifier list, which has one `spelling, canonical` entry per canonical
 // name that is not a js-eng keyword, in the order of the English list. It returns the spelling of every
-// canonical name, and makes the same checks as v8-speak's gen-identifiers-gen-h.py.
-func readSpellings(path string, suffix string, names []string, words *dialectWords) (map[string]string, error) {
+// canonical name, and makes the same checks as v8-speak's gen-identifiers-gen-h.py. Code refers to the names in
+// bindingNames without an object, so a keyword of the dialect cannot spell them; it can spell any other name,
+// as `o.if` is a property in js-eng.
+func readSpellings(path string, suffix string, names []string, bindingNames map[string]bool, words *dialectWords) (map[string]string, error) {
 	pairs, err := readPairs(path)
 	if err != nil {
 		return nil, err
@@ -213,8 +215,8 @@ func readSpellings(path string, suffix string, names []string, words *dialectWor
 			return nil, fmt.Errorf("%s: %q spells both %q and %q", path, spelling, previous, name)
 		case spelling != name && isName[spelling]:
 			return nil, fmt.Errorf("%s: %q (for %q) is the canonical name of another core identifier", path, spelling, name)
-		case !isKeyword && words.reserved[spelling]:
-			return nil, fmt.Errorf("%s: %q (for %q) is a keyword in %s", path, spelling, name, suffix)
+		case bindingNames[name] && !isKeyword && words.reserved[spelling]:
+			return nil, fmt.Errorf("%s: %q (for %q) is a keyword in %s, which can only spell a property", path, spelling, name, suffix)
 		}
 		seen[spelling] = name
 	}
@@ -258,12 +260,17 @@ func readIdentifiers(v8Speak string) (*identifierTables, error) {
 			return nil, fmt.Errorf("%s:%d: duplicate `%s, %s`", categoriesPath, p.line, p.first, p.second)
 		}
 	}
+	// Pseudokeywords also have a meaning without an object, as syntax.
+	bindingNames := make(map[string]bool, len(globals)+len(coreNamePseudoKeywords))
+	for _, name := range slices.Concat(globals, coreNamePseudoKeywords) {
+		bindingNames[name] = true
+	}
 	for _, d := range dialects {
 		words, err := readDialectWords(v8Speak, d.suffix)
 		if err != nil {
 			return nil, err
 		}
-		spellings, err := readSpellings(filepath.Join(dir, identifiersFileName(d.suffix)), d.suffix, names, words)
+		spellings, err := readSpellings(filepath.Join(dir, identifiersFileName(d.suffix)), d.suffix, names, bindingNames, words)
 		if err != nil {
 			return nil, err
 		}

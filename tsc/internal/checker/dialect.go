@@ -107,6 +107,89 @@ func (c *Checker) getSuggestedGlobal(dialect core.SourceDialect, name string, me
 	})
 }
 
+// getPropertyKey returns the key that a property name written as text at node means, where the core identifiers
+// of the given categories are core. See ast.GetPropertyKeyName.
+func (c *Checker) getPropertyKey(node *ast.Node, text string, categories core.CoreIdentifierCategory) string {
+	if !c.hasDialects {
+		return text
+	}
+	return ast.GetPropertyKeyName(node, text, categories)
+}
+
+// getKeyOfPropertyNameNode returns the key of a property name as written, if the name is known when parsing:
+// an identifier, a string literal, or a computed name of a string literal. Other names are returned as text.
+func (c *Checker) getKeyOfPropertyNameNode(name *ast.Node, text string, categories core.CoreIdentifierCategory) string {
+	if !c.hasDialects {
+		return text
+	}
+	expression := name
+	if ast.IsComputedPropertyName(name) {
+		expression = name.Expression()
+	}
+	if ast.IsIdentifier(expression) && expression == name || ast.IsStringLiteralLike(expression) {
+		return ast.GetPropertyKeyName(name, text, categories)
+	}
+	return text
+}
+
+// getAccessKeyCategories returns the categories of core identifiers that are core for the name in a member
+// access on leftType, before the receiver is known: language protocol names, and on the namespace object of a
+// module also `default`.
+func (c *Checker) getAccessKeyCategories(leftType *Type) core.CoreIdentifierCategory {
+	if leftType.symbol != nil && IsExternalModuleSymbol(leftType.symbol) {
+		return core.CoreIdentifierCategoriesModuleExport
+	}
+	return core.CoreIdentifierCategoryProtocol
+}
+
+// getKeyOfIndex returns the key of a property name that is known when parsing, written as the index of an access:
+// a string literal in an element access or an indexed access type, which converts language protocol names, or
+// a property name in a destructuring pattern, which converts them as an object literal does.
+func (c *Checker) getKeyOfIndex(name string, accessNode *ast.Node) string {
+	if !c.hasDialects || accessNode == nil {
+		return name
+	}
+	switch {
+	case ast.IsElementAccessExpression(accessNode):
+		if argument := accessNode.AsElementAccessExpression().ArgumentExpression; ast.IsStringLiteralLike(argument) {
+			return ast.GetPropertyKeyName(argument, name, core.CoreIdentifierCategoryProtocol)
+		}
+	case ast.IsIndexedAccessTypeNode(accessNode):
+		if index := accessNode.AsIndexedAccessTypeNode().IndexType; ast.IsLiteralTypeNode(index) && ast.IsStringLiteralLike(index.AsLiteralTypeNode().Literal) {
+			return ast.GetPropertyKeyName(index, name, core.CoreIdentifierCategoryProtocol)
+		}
+	case ast.IsPropertyName(accessNode) && accessNode.Parent != nil && ast.IsBindingElement(accessNode.Parent):
+		return c.getKeyOfPropertyNameNode(accessNode, name, core.CoreIdentifierCategoriesLiteralKey)
+	}
+	return name
+}
+
+// getExportKeyCategoriesOfSymbol returns the categories of core identifiers that are core for the names of the
+// exports of symbol, as the binder declares them: a module's export names, or the keys of a namespace, an enum,
+// a class or a function.
+func getExportKeyCategoriesOfSymbol(symbol *ast.Symbol) core.CoreIdentifierCategory {
+	switch {
+	case IsExternalModuleSymbol(symbol):
+		return core.CoreIdentifierCategoriesModuleExport
+	case symbol.Flags()&(ast.SymbolFlagsClass|ast.SymbolFlagsFunction) != 0:
+		return core.CoreIdentifierCategoriesLiteralKey | core.CoreIdentifierCategoryFunction
+	}
+	return core.CoreIdentifierCategoriesLiteralKey
+}
+
+// getKeyTypeOfInOperand returns the type of the key that the left operand of `in` names: a string literal is a
+// constant key, which converts language protocol names. Other operands are keys at run time.
+func (c *Checker) getKeyTypeOfInOperand(left *ast.Node, leftType *Type) *Type {
+	if !c.hasDialects || !ast.IsStringLiteralLike(left) || leftType.flags&TypeFlagsStringLiteral == 0 {
+		return leftType
+	}
+	text := getPropertyNameFromType(leftType)
+	if key := ast.GetPropertyKeyName(left, text, core.CoreIdentifierCategoryProtocol); key != text {
+		return c.getStringLiteralType(key)
+	}
+	return leftType
+}
+
 // declarationNameText returns the name of a declaration as written.
 func declarationNameText(declaration *ast.Node) string {
 	return scanner.DeclarationNameToString(ast.GetNameOfDeclaration(declaration))

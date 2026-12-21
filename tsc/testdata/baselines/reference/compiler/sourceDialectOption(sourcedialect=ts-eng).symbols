@@ -30,14 +30,14 @@ export function double() {
 
 === commentSpa.ts ===
 //# sourceDialect=ts-spa
-importa { value } desde "pkg";
->value : Symbol(value, Decl(commentSpa.ts, 1, 9))
+importa { valor } desde "pkg";
+>valor : Symbol(valor, Decl(commentSpa.ts, 1, 9))
 
 exporta función doble() {
 >doble : Symbol(doble, Decl(commentSpa.ts, 1, 30))
 
-    devuelve value * 2;
->value : Symbol(value, Decl(commentSpa.ts, 1, 9))
+    devuelve valor * 2;
+>valor : Symbol(valor, Decl(commentSpa.ts, 1, 9))
 }
 
 === node_modules/pkg/index.d.ts ===

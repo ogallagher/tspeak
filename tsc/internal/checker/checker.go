@@ -3751,7 +3751,7 @@ func (c *Checker) checkFunctionOrConstructorSymbolWorker(symbol *ast.Symbol) {
 				diagnostic = diagnostics.Function_with_bodies_can_only_merge_with_classes_that_are_ambient
 			}
 			if diagnostic != nil {
-				c.error(core.OrElse(ast.GetNameOfDeclaration(declaration), declaration), diagnostic, symbol.Name()).SetRelatedInfo(relatedDiagnostics)
+				c.error(core.OrElse(ast.GetNameOfDeclaration(declaration), declaration), diagnostic, ast.SymbolName(symbol)).SetRelatedInfo(relatedDiagnostics)
 			}
 		}
 	}
@@ -6988,7 +6988,7 @@ func (c *Checker) checkAliasSymbol(node *ast.Node) {
 			if sourceSymbol := ast.GetSourceFileOfNode(node).AsNode().Symbol(); sourceSymbol != nil {
 				if alreadyExportedSymbol := sourceSymbol.Exports().Get(node.PropertyNameOrName().Text()); alreadyExportedSymbol == target {
 					if exportingDeclaration := core.Find(alreadyExportedSymbol.Declarations(), ast.IsJSTypeAliasDeclaration); exportingDeclaration != nil {
-						diag.AddRelatedInfo(NewDiagnosticForNode(exportingDeclaration, diagnostics.X_0_is_automatically_exported_here, alreadyExportedSymbol.Name()))
+						diag.AddRelatedInfo(NewDiagnosticForNode(exportingDeclaration, diagnostics.X_0_is_automatically_exported_here, ast.SymbolName(alreadyExportedSymbol)))
 					}
 				}
 			}
@@ -8635,7 +8635,7 @@ func (c *Checker) isSymbolOrSymbolForCall(node *ast.Node) bool {
 		return false
 	}
 	left := node.Expression()
-	if ast.IsPropertyAccessExpression(left) && left.Name().Text() == "for" {
+	if ast.IsPropertyAccessExpression(left) && ast.IsCoreIdentifierText(left.Name(), "for") {
 		left = left.Expression()
 	}
 	if !ast.IsIdentifier(left) || c.getGlobalName(left) != "Symbol" {
@@ -10886,7 +10886,7 @@ func (c *Checker) checkReflectCollision(node *ast.Node) {
 }
 
 func (c *Checker) checkClassNameCollisionWithObject(name *ast.Node) {
-	if name.Text() == "Object" && c.program.GetEmitModuleFormatOfFile(ast.GetSourceFileOfNode(name)) < core.ModuleKindES2015 {
+	if c.getGlobalName(name) == "Object" && c.program.GetEmitModuleFormatOfFile(ast.GetSourceFileOfNode(name)) < core.ModuleKindES2015 {
 		c.error(name, diagnostics.Class_name_cannot_be_Object_when_targeting_ES5_and_above_with_module_0, c.moduleKind.String())
 	}
 }
@@ -11602,14 +11602,14 @@ func (c *Checker) checkPropertyAccessExpressionOrQualifiedName(node *ast.Node, l
 			}
 			return apparentType
 		}
-		prop = c.getPropertyOfTypeEx(apparentType, right.Text(), isConstEnumObjectType(apparentType) /*skipObjectFunctionPropertyAugment*/, node.Kind == ast.KindQualifiedName /*includeTypeOnlyMembers*/)
+		prop = c.getPropertyOfTypeEx(apparentType, c.getPropertyKey(right, right.Text(), c.getAccessKeyCategories(leftType)), isConstEnumObjectType(apparentType) /*skipObjectFunctionPropertyAugment*/, node.Kind == ast.KindQualifiedName /*includeTypeOnlyMembers*/)
 	}
 	c.markLinkedReferences(node, ReferenceHintProperty, prop, leftType)
 	var propType *Type
 	if prop == nil {
 		var indexInfo *IndexInfo
 		if !ast.IsPrivateIdentifier(right) && (assignmentKind == AssignmentKindNone || !c.isGenericObjectType(leftType) || isThisTypeParameter(leftType)) {
-			indexInfo = c.getApplicableIndexInfoForName(apparentType, right.Text())
+			indexInfo = c.getApplicableIndexInfoForName(apparentType, c.getPropertyKey(right, right.Text(), c.getAccessKeyCategories(leftType)))
 		}
 		if indexInfo == nil {
 			isUncheckedJS := c.isUncheckedJSSuggestion(node, leftType.symbol, true /*excludeClasses*/)
@@ -13528,7 +13528,9 @@ func (c *Checker) checkObjectLiteral(node *ast.Node, checkMode CheckMode) *Type 
 			}
 			var prop *ast.Symbol
 			if nameType != nil {
-				prop = c.newSymbolEx(ast.SymbolFlagsProperty|member.Flags(), getPropertyNameFromType(nameType), checkFlags|ast.CheckFlagsLate)
+				// A computed name of a string literal is a key known when parsing, as without brackets.
+				key := c.getKeyOfPropertyNameNode(memberDecl.Name(), getPropertyNameFromType(nameType), core.CoreIdentifierCategoriesLiteralKey)
+				prop = c.newSymbolEx(ast.SymbolFlagsProperty|member.Flags(), key, checkFlags|ast.CheckFlagsLate)
 			} else {
 				prop = c.newSymbolEx(ast.SymbolFlagsProperty|member.Flags(), member.Name(), checkFlags)
 			}
@@ -13672,7 +13674,7 @@ func (c *Checker) checkSpreadPropOverrides(t *Type, props ast.SymbolTable, sprea
 	for _, right := range c.getPropertiesOfType(t) {
 		if right.Flags()&ast.SymbolFlagsOptional == 0 && right.CheckFlags()&ast.CheckFlagsPartial == 0 {
 			if left := props.Get(right.Name()); left != nil {
-				diagnostic := c.error(left.ValueDeclaration(), diagnostics.X_0_is_specified_more_than_once_so_this_usage_will_be_overwritten, left.Name())
+				diagnostic := c.error(left.ValueDeclaration(), diagnostics.X_0_is_specified_more_than_once_so_this_usage_will_be_overwritten, ast.SymbolName(left))
 				diagnostic.AddRelatedInfo(NewDiagnosticForNode(spread, diagnostics.This_spread_always_overwrites_this_property))
 			}
 		}
@@ -15029,7 +15031,7 @@ func (c *Checker) getExternalModuleMember(node *ast.Node, specifier *ast.Node, d
 	if !ast.IsIdentifier(name) && !ast.IsStringLiteral(name) {
 		return nil
 	}
-	nameText := name.Text()
+	nameText := c.getPropertyKey(name, name.Text(), core.CoreIdentifierCategoriesModuleExport)
 	targetSymbol := c.resolveESModuleSymbol(moduleSymbol, specifier, moduleSpecifier, false /*dontRecursivelyResolve*/)
 	if targetSymbol != nil {
 		// Note: The empty string is a valid module export name:
@@ -16358,7 +16360,7 @@ func (c *Checker) resolveQualifiedName(name *ast.Node, left *ast.Node, right *as
 			}
 		}
 	}
-	text := right.Text()
+	text := c.getPropertyKey(right, right.Text(), getExportKeyCategoriesOfSymbol(namespace))
 	symbol := c.getMergedSymbol(c.getSymbol(c.getExportsOfSymbol(namespace), text, meaning))
 	if symbol == nil && namespace.Flags()&ast.SymbolFlagsAlias != 0 {
 		// `namespace` can be resolved further if there was a symbol merge with a re-export
@@ -18466,7 +18468,7 @@ func (c *Checker) getTypeFromObjectBindingPattern(pattern *ast.Node, includePatt
 			objectFlags |= ObjectFlagsObjectLiteralPatternWithComputedProperties
 			continue
 		}
-		text := getPropertyNameFromType(exprType)
+		text := c.getKeyOfPropertyNameNode(name, getPropertyNameFromType(exprType), core.CoreIdentifierCategoriesLiteralKey)
 		flags := ast.SymbolFlagsProperty | core.IfElse(e.Initializer() != nil, ast.SymbolFlagsOptional, 0)
 		symbol := c.newSymbol(flags, text)
 		c.valueSymbolLinks.Get(symbol).resolvedType = c.getTypeFromBindingElement(e, includePatternInType, reportErrors)
@@ -20587,7 +20589,8 @@ func (c *Checker) getSignatureFromDeclaration(declaration *ast.Node) *Signature 
 		typeNode := param.Type()
 		// Include parameter symbol instead of property symbol in the signature
 		if paramSymbol != nil && paramSymbol.Flags()&ast.SymbolFlagsProperty != 0 && !ast.IsBindingPattern(param.Name()) {
-			resolvedSymbol := c.resolveName(param, paramSymbol.Name(), ast.SymbolFlagsValue, nil /*nameNotFoundMessage*/, false /*isUse*/, false /*excludeGlobals*/)
+			// The parameter has the name as written, which can differ from the property's key in a dialect.
+			resolvedSymbol := c.resolveName(param, param.Name().Text(), ast.SymbolFlagsValue, nil /*nameNotFoundMessage*/, false /*isUse*/, false /*excludeGlobals*/)
 			paramSymbol = resolvedSymbol
 		}
 		if i == 0 && paramSymbol.Name() == ast.InternalSymbolNameThis {
@@ -28418,7 +28421,7 @@ func (c *Checker) getDeclaringConstructor(symbol *ast.Symbol) *ast.Node {
 
 func (c *Checker) getPropertyNameFromIndex(indexType *Type, accessNode *ast.Node) string {
 	if isTypeUsableAsPropertyName(indexType) {
-		return getPropertyNameFromType(indexType)
+		return c.getKeyOfIndex(getPropertyNameFromType(indexType), accessNode)
 	}
 	if accessNode != nil && ast.IsPropertyName(accessNode) {
 		return ast.GetPropertyNameForPropertyNameNode(accessNode)
@@ -32766,7 +32769,7 @@ func (c *Checker) getSymbolAtLocation(node *ast.Node, ignoreErrors bool) *ast.Sy
 			return c.getSymbolOfNameOrPropertyAccessExpression(node)
 		} else if ast.IsBindingElement(parent) && ast.IsObjectBindingPattern(grandParent) && node == parent.PropertyName() {
 			typeOfPattern := c.getTypeOfNode(grandParent)
-			if propertyDeclaration := c.getPropertyOfType(typeOfPattern, node.Text()); propertyDeclaration != nil {
+			if propertyDeclaration := c.getPropertyOfType(typeOfPattern, c.getKeyOfPropertyNameNode(node, node.Text(), core.CoreIdentifierCategoriesLiteralKey)); propertyDeclaration != nil {
 				return propertyDeclaration
 			}
 		} else if ast.IsMetaProperty(parent) && parent.Name() == node {

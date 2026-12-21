@@ -365,6 +365,27 @@ describe("Checker - getSymbolsOfParameterPropertyDeclaration", { concurrency }, 
     });
 });
 
+describe("Symbol - custom names in dialects", { concurrency }, () => {
+    test("shows a custom name without its prefix, and keeps its key apart from the builtin's", () => {
+        using api = spawnAPI({
+            "/tsconfig.json": "{}",
+            "/index.ts": `//# sourceDialect=js-spa\nvar parseInt = 1;\nparseInt;\nmaterializaEnt;\n`,
+        });
+        const snapshot = api.createSnapshot({ openProjects: ["/tsconfig.json"] });
+        const project = snapshot.getConfiguredProject("/tsconfig.json")!;
+        const file = project.program.getSourceFile("/index.ts");
+        assert.ok(file);
+        const custom = project.checker.getSymbolAtPosition("/index.ts", file.text.indexOf("parseInt;"));
+        const builtin = project.checker.getSymbolAtPosition("/index.ts", file.text.indexOf("materializaEnt;"));
+        assert.ok(custom);
+        assert.ok(builtin);
+        assert.notStrictEqual(custom, builtin);
+        assert.equal(custom.name, "parseInt");
+        assert.equal(builtin.name, "parseInt");
+        assert.notEqual(custom.escapedName, builtin.escapedName);
+    });
+});
+
 describe("Checker - isValidPropertyAccess", { concurrency }, () => {
     test("checks existence and private/protected accessibility without changing the accessed name", () => {
         using api = spawnAPI({

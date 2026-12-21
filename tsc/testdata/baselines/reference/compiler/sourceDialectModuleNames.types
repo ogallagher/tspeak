@@ -1,0 +1,151 @@
+//// [tests/cases/compiler/sourceDialectModuleNames.ts] ////
+
+=== english.ts ===
+export const value = 1;
+>value : 1
+>1 : 1
+
+export const length = 2;
+>length : 2
+>2 : 2
+
+export const longitud = 3;
+>longitud : 3
+>3 : 3
+
+export default function english() { return "default"; }
+>english : () => string
+>"default" : "default"
+
+=== datos.json ===
+{ "value": 1, "valor": 2 }
+>{ "value": 1, "valor": 2 } : { value: number; valor: number; }
+>"value" : number
+>1 : 1
+>"valor" : number
+>2 : 2
+
+=== espanol.ts ===
+//# sourceDialect=js-spa
+importa { valor, length, longitud } desde "./english";
+>valor : 1
+>length : 2
+>longitud : 3
+
+importa porDefecto, { defecto como tambienPorDefecto } desde "./english";
+>porDefecto : () => string
+>defecto : () => string
+>tambienPorDefecto : () => string
+
+importa * como espacio desde "./english";
+>espacio : typeof espacio
+
+importa datos desde "./datos.json";
+>datos : { valor: number; valor: number; }
+
+const usos = [valor, length, longitud, porDefecto(), tambienPorDefecto()];
+>usos : (string | number)[]
+>[valor, length, longitud, porDefecto(), tambienPorDefecto()] : (string | number)[]
+>valor : 1
+>length : 2
+>longitud : 3
+>porDefecto() : string
+>porDefecto : () => string
+>tambienPorDefecto() : string
+>tambienPorDefecto : () => string
+
+const desdeEspacio = [espacio.valor, espacio.length, espacio.defecto()];
+>desdeEspacio : (string | number)[]
+>[espacio.valor, espacio.length, espacio.defecto()] : (string | number)[]
+>espacio.valor : 1
+>espacio : typeof espacio
+>valor : 1
+>espacio.length : 2
+>espacio : typeof espacio
+>length : 2
+>espacio.defecto() : string
+>espacio.defecto : () => string
+>espacio : typeof espacio
+>defecto : () => string
+
+const deJSON: number = datos.valor;
+>deJSON : number
+>datos.valor : number
+>datos : { valor: number; valor: number; }
+>valor : number
+
+exporta const siguiente = 1;
+>siguiente : 1
+>1 : 1
+
+exporta const nombre = "como se escribe";
+>nombre : "como se escribe"
+>"como se escribe" : "como se escribe"
+
+const hechoLocal = cierto;
+>hechoLocal : true
+>cierto : true
+
+exporta { hechoLocal como hecho };
+>hechoLocal : true
+>hecho : true
+
+exporta defecto función espanol() { devuelve "defecto"; }
+>espanol : () => string
+>"defecto" : "defecto"
+
+exporta { valor como reexportado } desde "./english";
+>valor : 1
+>reexportado : 1
+
+=== errores.ts ===
+//# sourceDialect=js-spa
+// `value` and `default` are custom names in js-spa.
+importa { value } desde "./english";
+>value : any
+
+importa { default como d } desde "./english";
+>default : any
+>d : any
+
+importa * como espacio desde "./english";
+>espacio : typeof espacio
+
+espacio.value;
+>espacio.value : any
+>espacio : typeof espacio
+>value : any
+
+espacio.default;
+>espacio.default : any
+>espacio : typeof espacio
+>default : any
+
+=== back.ts ===
+import espanol, { next, done, nombre, reexportado } from "./espanol";
+>espanol : () => string
+>next : 1
+>done : true
+>nombre : "como se escribe"
+>reexportado : 1
+
+import * as ns from "./espanol";
+>ns : typeof ns
+
+const fromSpanish = [espanol(), next, done, nombre, reexportado, ns.default(), ns.next];
+>fromSpanish : (string | number | boolean)[]
+>[espanol(), next, done, nombre, reexportado, ns.default(), ns.next] : (string | number | boolean)[]
+>espanol() : string
+>espanol : () => string
+>next : 1
+>done : true
+>nombre : "como se escribe"
+>reexportado : 1
+>ns.default() : string
+>ns.default : () => string
+>ns : typeof ns
+>default : () => string
+>ns.next : 1
+>ns : typeof ns
+>next : 1
+

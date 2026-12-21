@@ -103,6 +103,20 @@ func TestRenderIdentifiers(t *testing.T) {
 	})
 }
 
+// TestReadIdentifiersKeywordProperty checks that a keyword of the dialect can spell a name that is not a global,
+// as `o.if` is a property in js-eng.
+func TestReadIdentifiersKeywordProperty(t *testing.T) {
+	t.Parallel()
+	spa := testIdentifiers["identifiers-spa.txt"]
+	identifiers, err := readIdentifiers(writeIdentifierV8Speak(t, map[string][]string{"identifiers-spa.txt": replaceLine(t, spa, "longitud, length", "if_es, length")}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if spelling := identifiers.spellings["spa"]["length"]; spelling != "if_es" {
+		t.Errorf("spelling of length: got %q, expected %q", spelling, "if_es")
+	}
+}
+
 func TestReadIdentifiersErrors(t *testing.T) {
 	t.Parallel()
 	eng, spa, categories := testIdentifiers["identifiers-eng.txt"], testIdentifiers["identifiers-spa.txt"], testIdentifiers["categories.txt"]
@@ -124,7 +138,7 @@ func TestReadIdentifiersErrors(t *testing.T) {
 		{"too long in UTF-8", map[string][]string{"identifiers-spa.txt": replaceLine(t, spa, "longitud, length", long+", length")}, "is longer than 64 bytes"},
 		{"word with two meanings", map[string][]string{"identifiers-spa.txt": replaceLine(t, spa, "longitud, length", "Arreglo, length")}, `"Arreglo" spells both "Array" and "length"`},
 		{"canonical name of another identifier", map[string][]string{"identifiers-spa.txt": replaceLine(t, spa, "longitud, length", "Array, length")}, "is the canonical name of another core identifier"},
-		{"keyword of the dialect", map[string][]string{"identifiers-spa.txt": replaceLine(t, spa, "longitud, length", "if_es, length")}, "is a keyword in spa"},
+		{"keyword of the dialect for a global", map[string][]string{"identifiers-spa.txt": replaceLine(t, spa, "Arreglo, Array", "if_es, Array")}, `"if_es" (for "Array") is a keyword in spa, which can only spell a property`},
 		{"differs from the pseudokeyword", map[string][]string{"identifiers-spa.txt": replaceLine(t, spa, "eval, eval", "evalúa, eval")}, "must match the pseudokeyword spelling"},
 		{"unknown category", map[string][]string{"categories.txt": append(slices.Clone(categories), "global, Array")}, `unknown category "global"`},
 		{"category of an unknown name", map[string][]string{"categories.txt": append(slices.Clone(categories), "protocol, then")}, `"then" is not a canonical name`},

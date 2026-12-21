@@ -31,7 +31,7 @@ clase Clase {
 >método : Symbol(Clase.método, Decl(spa.ts, 7, 40))
 >argumentos : Symbol(arguments)
 
-    lee valor() { devuelve argumentos.length; }
+    ten valor() { devuelve argumentos.length; }
 >valor : Symbol(Clase.valor, Decl(spa.ts, 8, 37))
 >argumentos.length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
 >argumentos : Symbol(arguments)

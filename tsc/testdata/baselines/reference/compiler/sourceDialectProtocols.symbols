@@ -1,0 +1,216 @@
+//// [tests/cases/compiler/sourceDialectProtocols.ts] ////
+
+=== tipos.ts ===
+export interface Step { done: boolean; value: number }
+>Step : Symbol(Step, Decl(tipos.ts, 0, 0))
+>done : Symbol(Step.done, Decl(tipos.ts, 0, 23))
+>value : Symbol(Step.value, Decl(tipos.ts, 0, 38))
+
+export interface Serializable { toJSON(): string }
+>Serializable : Symbol(Serializable, Decl(tipos.ts, 0, 54))
+>toJSON : Symbol(Serializable.toJSON, Decl(tipos.ts, 1, 31))
+
+export interface Printable { toString(): string; name: string }
+>Printable : Symbol(Printable, Decl(tipos.ts, 1, 50))
+>toString : Symbol(Printable.toString, Decl(tipos.ts, 2, 28))
+>name : Symbol(Printable.name, Decl(tipos.ts, 2, 48))
+
+=== protocolos.ts ===
+//# sourceDialect=js-spa
+importa type { Step, Serializable, Printable } desde "./tipos";
+>Step : Symbol(Step, Decl(protocolos.ts, 1, 14))
+>Serializable : Symbol(Serializable, Decl(protocolos.ts, 1, 20))
+>Printable : Symbol(Printable, Decl(protocolos.ts, 1, 34))
+
+// Object literal keys.
+const paso: Step = { hecho: cierto, valor: 2 };
+>paso : Symbol(paso, Decl(protocolos.ts, 4, 5))
+>Step : Symbol(Step, Decl(protocolos.ts, 1, 14))
+>hecho : Symbol(hecho, Decl(protocolos.ts, 4, 20))
+>valor : Symbol(valor, Decl(protocolos.ts, 4, 35))
+
+const serializable: Serializable = { aJSON() { devuelve "x"; } };
+>serializable : Symbol(serializable, Decl(protocolos.ts, 5, 5))
+>Serializable : Symbol(Serializable, Decl(protocolos.ts, 1, 20))
+>aJSON : Symbol(aJSON, Decl(protocolos.ts, 5, 36))
+
+const imprimible: Printable = { aCadena() { devuelve "x"; }, name: "como se escribe" };
+>imprimible : Symbol(imprimible, Decl(protocolos.ts, 6, 5))
+>Printable : Symbol(Printable, Decl(protocolos.ts, 1, 34))
+>aCadena : Symbol(aCadena, Decl(protocolos.ts, 6, 31))
+>name : Symbol(name, Decl(protocolos.ts, 6, 60))
+
+const conComillas: Step = { 'hecho': falso, ['valor']: 3 };
+>conComillas : Symbol(conComillas, Decl(protocolos.ts, 7, 5))
+>Step : Symbol(Step, Decl(protocolos.ts, 1, 14))
+>'hecho' : Symbol('hecho', Decl(protocolos.ts, 7, 27))
+>['valor'] : Symbol(['valor'], Decl(protocolos.ts, 7, 43))
+>'valor' : Symbol(['valor'], Decl(protocolos.ts, 7, 43))
+
+const propio = { value: 1, nombre: "a" };
+>propio : Symbol(propio, Decl(protocolos.ts, 8, 5))
+>value : Symbol(value, Decl(protocolos.ts, 8, 16))
+>nombre : Symbol(nombre, Decl(protocolos.ts, 8, 26))
+
+const leido: number = propio.value;
+>leido : Symbol(leido, Decl(protocolos.ts, 9, 5))
+>propio.value : Symbol(value, Decl(protocolos.ts, 8, 16))
+>propio : Symbol(propio, Decl(protocolos.ts, 8, 5))
+>value : Symbol(value, Decl(protocolos.ts, 8, 16))
+
+// Member access, constant string keys and `in`.
+const hecho: boolean = paso.hecho;
+>hecho : Symbol(hecho, Decl(protocolos.ts, 12, 5))
+>paso.hecho : Symbol(Step.done, Decl(tipos.ts, 0, 23))
+>paso : Symbol(paso, Decl(protocolos.ts, 4, 5))
+>hecho : Symbol(Step.done, Decl(tipos.ts, 0, 23))
+
+const valor: number = paso['valor'];
+>valor : Symbol(valor, Decl(protocolos.ts, 13, 5))
+>paso : Symbol(paso, Decl(protocolos.ts, 4, 5))
+
+const tieneValor = 'valor' en paso;
+>tieneValor : Symbol(tieneValor, Decl(protocolos.ts, 14, 5))
+>paso : Symbol(paso, Decl(protocolos.ts, 4, 5))
+
+// Destructuring.
+const { valor: v, hecho: h } = paso;
+>valor : Symbol(Step.value, Decl(tipos.ts, 0, 38))
+>v : Symbol(v, Decl(protocolos.ts, 17, 7))
+>hecho : Symbol(Step.done, Decl(tipos.ts, 0, 23))
+>h : Symbol(h, Decl(protocolos.ts, 17, 17))
+>paso : Symbol(paso, Decl(protocolos.ts, 4, 5))
+
+const { valor: otroValor } = { valor: 1 };
+>valor : Symbol(valor, Decl(protocolos.ts, 18, 30))
+>otroValor : Symbol(otroValor, Decl(protocolos.ts, 18, 7))
+>valor : Symbol(valor, Decl(protocolos.ts, 18, 30))
+
+// Thenables.
+const luegoPropio = { luego(resuelve: (v: number) => vacío) { resuelve(1); } };
+>luegoPropio : Symbol(luegoPropio, Decl(protocolos.ts, 21, 5))
+>luego : Symbol(luego, Decl(protocolos.ts, 21, 21))
+>resuelve : Symbol(resuelve, Decl(protocolos.ts, 21, 28))
+>v : Symbol(v, Decl(protocolos.ts, 21, 39))
+>resuelve : Symbol(resuelve, Decl(protocolos.ts, 21, 28))
+
+asinc función esperaLuego(): Promesa<number> {
+>esperaLuego : Symbol(esperaLuego, Decl(protocolos.ts, 21, 79))
+>Promesa : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+    devuelve espera luegoPropio;
+>luegoPropio : Symbol(luegoPropio, Decl(protocolos.ts, 21, 5))
+}
+
+// Descriptors.
+const descriptor: PropertyDescriptor = { valor: 1, escribible: cierto, configurable: falso };
+>descriptor : Symbol(descriptor, Decl(protocolos.ts, 27, 5))
+>PropertyDescriptor : Symbol(PropertyDescriptor, Decl(lib.es5.d.ts, --, --))
+>valor : Symbol(valor, Decl(protocolos.ts, 27, 40))
+>escribible : Symbol(escribible, Decl(protocolos.ts, 27, 50))
+>configurable : Symbol(configurable, Decl(protocolos.ts, 27, 70))
+
+const escribible: boolean | undefined = descriptor.escribible;
+>escribible : Symbol(escribible, Decl(protocolos.ts, 28, 5))
+>descriptor.escribible : Symbol(PropertyDescriptor.writable, Decl(lib.es5.d.ts, --, --))
+>descriptor : Symbol(descriptor, Decl(protocolos.ts, 27, 5))
+>escribible : Symbol(PropertyDescriptor.writable, Decl(lib.es5.d.ts, --, --))
+
+// Classes, parameter properties and interfaces.
+clase Paso implementa Step {
+>Paso : Symbol(Paso, Decl(protocolos.ts, 28, 62))
+>Step : Symbol(Step, Decl(protocolos.ts, 1, 14))
+
+    hecho = falso;
+>hecho : Symbol(Paso.hecho, Decl(protocolos.ts, 31, 28))
+
+    constructor(público valor: number) {}
+>valor : Symbol(Paso.valor, Decl(protocolos.ts, 33, 16))
+}
+const desdeClase: number = nuevo Paso(1).valor;
+>desdeClase : Symbol(desdeClase, Decl(protocolos.ts, 35, 5))
+>nuevo Paso(1).valor : Symbol(Paso.valor, Decl(protocolos.ts, 33, 16))
+>Paso : Symbol(Paso, Decl(protocolos.ts, 28, 62))
+>valor : Symbol(Paso.valor, Decl(protocolos.ts, 33, 16))
+
+interfaz Iterado { hecho: boolean; siguiente(): Iterado }
+>Iterado : Symbol(Iterado, Decl(protocolos.ts, 35, 47))
+>hecho : Symbol(Iterado.hecho, Decl(protocolos.ts, 36, 18))
+>siguiente : Symbol(Iterado.siguiente, Decl(protocolos.ts, 36, 34))
+>Iterado : Symbol(Iterado, Decl(protocolos.ts, 35, 47))
+
+const iterado: Iterado = { hecho: cierto, siguiente() { devuelve iterado; } };
+>iterado : Symbol(iterado, Decl(protocolos.ts, 37, 5))
+>Iterado : Symbol(Iterado, Decl(protocolos.ts, 35, 47))
+>hecho : Symbol(hecho, Decl(protocolos.ts, 37, 26))
+>siguiente : Symbol(siguiente, Decl(protocolos.ts, 37, 41))
+>iterado : Symbol(iterado, Decl(protocolos.ts, 37, 5))
+
+// Enums and namespaces are objects, whose keys follow the same rules.
+enum Orden { valor = 1, despues = valor + 1 }
+>Orden : Symbol(Orden, Decl(protocolos.ts, 37, 78))
+>valor : Symbol(Orden.valor, Decl(protocolos.ts, 40, 12))
+>despues : Symbol(Orden.despues, Decl(protocolos.ts, 40, 23))
+>valor : Symbol(Orden.valor, Decl(protocolos.ts, 40, 12))
+
+const orden: Orden = Orden.valor;
+>orden : Symbol(orden, Decl(protocolos.ts, 41, 5))
+>Orden : Symbol(Orden, Decl(protocolos.ts, 37, 78))
+>Orden.valor : Symbol(Orden.valor, Decl(protocolos.ts, 40, 12))
+>Orden : Symbol(Orden, Decl(protocolos.ts, 37, 78))
+>valor : Symbol(Orden.valor, Decl(protocolos.ts, 40, 12))
+
+namespace Espacio {
+>Espacio : Symbol(Espacio, Decl(protocolos.ts, 41, 33))
+
+    exporta const valor = 1;
+>valor : Symbol(valor, Decl(protocolos.ts, 43, 17))
+
+    exporta const doble = valor * 2;
+>doble : Symbol(doble, Decl(protocolos.ts, 44, 17))
+>valor : Symbol(valor, Decl(protocolos.ts, 43, 17))
+}
+const deEspacio: number = Espacio.valor;
+>deEspacio : Symbol(deEspacio, Decl(protocolos.ts, 46, 5))
+>Espacio.valor : Symbol(Espacio.valor, Decl(protocolos.ts, 43, 17))
+>Espacio : Symbol(Espacio, Decl(protocolos.ts, 41, 33))
+>valor : Symbol(Espacio.valor, Decl(protocolos.ts, 43, 17))
+
+// Properties assigned to a function.
+función ayuda() {}
+>ayuda : Symbol(ayuda, Decl(protocolos.ts, 46, 40))
+
+ayuda.valor = 1;
+>ayuda.valor : Symbol(ayuda.valor, Decl(protocolos.ts, 49, 18))
+>ayuda : Symbol(ayuda, Decl(protocolos.ts, 46, 40))
+>valor : Symbol(ayuda.valor, Decl(protocolos.ts, 49, 18))
+
+const deFuncion: number = ayuda.valor;
+>deFuncion : Symbol(deFuncion, Decl(protocolos.ts, 51, 5))
+>ayuda.valor : Symbol(ayuda.valor, Decl(protocolos.ts, 49, 18))
+>ayuda : Symbol(ayuda, Decl(protocolos.ts, 46, 40))
+>valor : Symbol(ayuda.valor, Decl(protocolos.ts, 49, 18))
+
+exporta const literal = { hecho: cierto, valor: 2, value: "propio" };
+>literal : Symbol(literal, Decl(protocolos.ts, 53, 13))
+>hecho : Symbol(hecho, Decl(protocolos.ts, 53, 25))
+>valor : Symbol(valor, Decl(protocolos.ts, 53, 40))
+>value : Symbol(value, Decl(protocolos.ts, 53, 50))
+
+=== ingles.ts ===
+// js-eng reads the same keys by their canonical names.
+import { literal } from "./protocolos";
+>literal : Symbol(literal, Decl(ingles.ts, 1, 8))
+
+const done: boolean = literal.done;
+>done : Symbol(done, Decl(ingles.ts, 2, 5))
+>literal.done : Symbol(hecho, Decl(protocolos.ts, 53, 25))
+>literal : Symbol(literal, Decl(ingles.ts, 1, 8))
+>done : Symbol(hecho, Decl(protocolos.ts, 53, 25))
+
+const value: number = literal.value;
+>value : Symbol(value, Decl(ingles.ts, 3, 5))
+>literal.value : Symbol(valor, Decl(protocolos.ts, 53, 40))
+>literal : Symbol(literal, Decl(ingles.ts, 1, 8))
+>value : Symbol(valor, Decl(protocolos.ts, 53, 40))
+

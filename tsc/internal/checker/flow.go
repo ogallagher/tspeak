@@ -462,9 +462,9 @@ func (c *Checker) narrowTypeByCallExpression(f *FlowState, t *Type, callExpressi
 	}
 	if c.containsMissingType(t) && ast.IsAccessExpression(f.reference) && ast.IsPropertyAccessExpression(callExpression.Expression()) {
 		callAccess := callExpression.Expression()
-		if c.isMatchingReference(f.reference.Expression(), c.getReferenceCandidate(callAccess.Expression())) && ast.IsIdentifier(callAccess.Name()) && callAccess.Name().Text() == "hasOwnProperty" && len(callExpression.Arguments()) == 1 {
+		if c.isMatchingReference(f.reference.Expression(), c.getReferenceCandidate(callAccess.Expression())) && ast.IsIdentifier(callAccess.Name()) && ast.IsCoreIdentifierText(callAccess.Name(), "hasOwnProperty") && len(callExpression.Arguments()) == 1 {
 			argument := callExpression.Arguments()[0]
-			if accessedName, ok := c.getAccessedPropertyName(f.reference); ok && ast.IsStringLiteralLike(argument) && accessedName == argument.Text() {
+			if accessedName, ok := c.getAccessedPropertyName(f.reference); ok && ast.IsStringLiteralLike(argument) && accessedName == c.getPropertyKey(argument, argument.Text(), core.CoreIdentifierCategoryProtocol) {
 				return c.getTypeWithFacts(t, core.IfElse(assumeTrue, TypeFactsNEUndefined, TypeFactsEQUndefined))
 			}
 		}
@@ -527,7 +527,7 @@ func (c *Checker) narrowTypeByBinaryExpression(f *FlowState, t *Type, expr *ast.
 		}
 		target := c.getReferenceCandidate(expr.Right)
 		if c.containsMissingType(t) && ast.IsAccessExpression(f.reference) && c.isMatchingReference(f.reference.Expression(), target) {
-			leftType := c.getTypeOfExpression(expr.Left)
+			leftType := c.getKeyTypeOfInOperand(expr.Left, c.getTypeOfExpression(expr.Left))
 			if isTypeUsableAsPropertyName(leftType) {
 				if accessedName, ok := c.getAccessedPropertyName(f.reference); ok && accessedName == getPropertyNameFromType(leftType) {
 					return c.getTypeWithFacts(t, core.IfElse(assumeTrue, TypeFactsNEUndefined, TypeFactsEQUndefined))
@@ -535,7 +535,7 @@ func (c *Checker) narrowTypeByBinaryExpression(f *FlowState, t *Type, expr *ast.
 			}
 		}
 		if c.isMatchingReference(f.reference, target) {
-			leftType := c.getTypeOfExpression(expr.Left)
+			leftType := c.getKeyTypeOfInOperand(expr.Left, c.getTypeOfExpression(expr.Left))
 			if isTypeUsableAsPropertyName(leftType) {
 				return c.narrowTypeByInKeyword(f, t, leftType, assumeTrue)
 			}
@@ -1548,7 +1548,7 @@ func isEvolvingArrayTypeList(types []*Type) bool {
 func (c *Checker) isEvolvingArrayOperationTarget(node *ast.Node) bool {
 	root := c.getReferenceRoot(node)
 	parent := root.Parent
-	isLengthPushOrUnshift := ast.IsPropertyAccessExpression(parent) && (parent.Name().Text() == "length" ||
+	isLengthPushOrUnshift := ast.IsPropertyAccessExpression(parent) && (ast.IsCoreIdentifierText(parent.Name(), "length") ||
 		ast.IsCallExpression(parent.Parent) && ast.IsIdentifier(parent.Name()) && ast.IsPushOrUnshiftIdentifier(parent.Name()))
 	isElementAssignment := ast.IsElementAccessExpression(parent) && parent.Expression() == root &&
 		ast.IsBinaryExpression(parent.Parent) && parent.Parent.AsBinaryExpression().OperatorToken.Kind == ast.KindEqualsToken &&
@@ -1744,7 +1744,7 @@ func (c *Checker) writeFlowCacheKey(b *keyBuilder, node *ast.Node, declaredType 
 
 func (c *Checker) getAccessedPropertyName(access *ast.Node) (string, bool) {
 	if ast.IsPropertyAccessExpression(access) {
-		return access.Name().Text(), true
+		return c.getPropertyKey(access.Name(), access.Name().Text(), core.CoreIdentifierCategoryProtocol), true
 	}
 	if ast.IsElementAccessExpression(access) {
 		return c.tryGetElementAccessExpressionName(access.AsElementAccessExpression())
@@ -1761,7 +1761,7 @@ func (c *Checker) getAccessedPropertyName(access *ast.Node) (string, bool) {
 func (c *Checker) tryGetElementAccessExpressionName(node *ast.ElementAccessExpression) (string, bool) {
 	switch {
 	case ast.IsStringOrNumericLiteralLike(node.ArgumentExpression):
-		return node.ArgumentExpression.Text(), true
+		return c.getPropertyKey(node.ArgumentExpression, node.ArgumentExpression.Text(), core.CoreIdentifierCategoryProtocol), true
 	case ast.IsEntityNameExpression(node.ArgumentExpression):
 		return c.tryGetNameFromEntityNameExpression(node.ArgumentExpression)
 	}
@@ -1810,15 +1810,25 @@ func tryGetNameFromType(t *Type) (string, bool) {
 func (c *Checker) getDestructuringPropertyName(node *ast.Node) (string, bool) {
 	parent := node.Parent
 	if ast.IsBindingElement(node) && ast.IsObjectBindingPattern(parent) {
-		return c.getLiteralPropertyNameText(getBindingElementPropertyName(node))
+		return c.getLiteralPropertyKey(getBindingElementPropertyName(node))
 	}
 	if ast.IsPropertyAssignment(node) || ast.IsShorthandPropertyAssignment(node) {
-		return c.getLiteralPropertyNameText(node.Name())
+		return c.getLiteralPropertyKey(node.Name())
 	}
 	if ast.IsArrayLiteralExpression(parent) || ast.IsArrayBindingPattern(parent) {
 		return strconv.Itoa(slices.Index(parent.Elements(), node)), true
 	}
 	return "", false
+}
+
+// getLiteralPropertyKey returns the key of a property name in a destructuring pattern, as getLiteralPropertyNameText
+// returns its text.
+func (c *Checker) getLiteralPropertyKey(name *ast.Node) (string, bool) {
+	text, ok := c.getLiteralPropertyNameText(name)
+	if ok {
+		text = c.getKeyOfPropertyNameNode(name, text, core.CoreIdentifierCategoriesLiteralKey)
+	}
+	return text, ok
 }
 
 func (c *Checker) getLiteralPropertyNameText(name *ast.Node) (string, bool) {
@@ -2385,7 +2395,7 @@ func (c *Checker) getTypeOfDestructuredProperty(t *Type, name *ast.Node) *Type {
 	if !isTypeUsableAsPropertyName(nameType) {
 		return c.errorType
 	}
-	text := getPropertyNameFromType(nameType)
+	text := c.getKeyOfPropertyNameNode(name, getPropertyNameFromType(nameType), core.CoreIdentifierCategoriesLiteralKey)
 	if propType := c.getTypeOfPropertyOfType(t, text); propType != nil {
 		return propType
 	}

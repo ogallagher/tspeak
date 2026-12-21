@@ -23,7 +23,7 @@ spaErrors.ts(13,1): error TS2304: Cannot find name 'argumentos'.
     clase Clase {
         constructor() { argumentos.length; }
         método() { devuelve argumentos; }
-        lee valor() { devuelve argumentos.length; }
+        ten valor() { devuelve argumentos.length; }
     }
     
     // A property name is as written.
