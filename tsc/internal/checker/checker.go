@@ -8467,7 +8467,7 @@ func (c *Checker) checkIndexedAccessIndexType(t *Type, accessNode *ast.Node) *Ty
 		return t
 	}
 	if c.isGenericObjectType(objectType) {
-		propertyName := c.getPropertyNameFromIndex(indexType, accessNode)
+		propertyName := c.getPropertyNameFromIndex(indexType, accessNode, objectType)
 		if propertyName != ast.InternalSymbolNameMissing {
 			propertySymbol := c.getConstituentProperty(objectType, propertyName)
 			if propertySymbol != nil && getDeclarationModifierFlagsFromSymbol(propertySymbol)&ast.ModifierFlagsNonPublicAccessibilityModifier != 0 {
@@ -11602,14 +11602,14 @@ func (c *Checker) checkPropertyAccessExpressionOrQualifiedName(node *ast.Node, l
 			}
 			return apparentType
 		}
-		prop = c.getPropertyOfTypeEx(apparentType, c.getPropertyKey(right, right.Text(), c.getAccessKeyCategories(leftType)), isConstEnumObjectType(apparentType) /*skipObjectFunctionPropertyAugment*/, node.Kind == ast.KindQualifiedName /*includeTypeOnlyMembers*/)
+		prop = c.getPropertyOfTypeEx(apparentType, c.getMemberKey(right, right.Text(), apparentType, c.getAccessKeyCategories(leftType)), isConstEnumObjectType(apparentType) /*skipObjectFunctionPropertyAugment*/, node.Kind == ast.KindQualifiedName /*includeTypeOnlyMembers*/)
 	}
 	c.markLinkedReferences(node, ReferenceHintProperty, prop, leftType)
 	var propType *Type
 	if prop == nil {
 		var indexInfo *IndexInfo
 		if !ast.IsPrivateIdentifier(right) && (assignmentKind == AssignmentKindNone || !c.isGenericObjectType(leftType) || isThisTypeParameter(leftType)) {
-			indexInfo = c.getApplicableIndexInfoForName(apparentType, c.getPropertyKey(right, right.Text(), c.getAccessKeyCategories(leftType)))
+			indexInfo = c.getApplicableIndexInfoForName(apparentType, c.getMemberKey(right, right.Text(), apparentType, c.getAccessKeyCategories(leftType)))
 		}
 		if indexInfo == nil {
 			isUncheckedJS := c.isUncheckedJSSuggestion(node, leftType.symbol, true /*excludeClasses*/)
@@ -11845,13 +11845,13 @@ func (c *Checker) reportNonexistentProperty(propNode *ast.Node, containingType *
 		} else {
 			missingProperty := scanner.DeclarationNameToString(propNode)
 			container := c.TypeToString(containingType)
-			libSuggestion := c.getSuggestedLibForNonExistentProperty(missingProperty, containingType)
+			libSuggestion := c.getSuggestedLibForNonExistentProperty(propNode, missingProperty, containingType)
 			if libSuggestion != "" {
 				diagnostic = NewDiagnosticChainForNode(diagnostic, propNode, diagnostics.Property_0_does_not_exist_on_type_1_Do_you_need_to_change_your_target_library_Try_changing_the_lib_compiler_option_to_2_or_later, missingProperty, container, libSuggestion)
 			} else {
 				suggestion := c.getSuggestedSymbolForNonexistentProperty(propNode, containingType)
 				if suggestion != nil {
-					suggestedName := ast.SymbolName(suggestion)
+					suggestedName := c.getMemberText(c.getDialectOfNode(propNode), suggestion, containingType)
 					message := core.IfElse(isUncheckedJS, diagnostics.Property_0_may_not_exist_on_type_1_Did_you_mean_2, diagnostics.Property_0_does_not_exist_on_type_1_Did_you_mean_2)
 					diagnostic = NewDiagnosticChainForNode(diagnostic, propNode, message, missingProperty, container, suggestedName)
 					if suggestion.ValueDeclaration() != nil {
@@ -11873,7 +11873,17 @@ func (c *Checker) reportNonexistentProperty(propNode *ast.Node, containingType *
 	c.addErrorOrSuggestion(!isUncheckedJS || diagnostic.Code() != diagnostics.Property_0_may_not_exist_on_type_1_Did_you_mean_2.Code(), diagnostic)
 }
 
-func (c *Checker) getSuggestedLibForNonExistentProperty(missingProperty string, containingType *Type) string {
+func (c *Checker) getSuggestedLibForNonExistentProperty(propNode *ast.Node, missingProperty string, containingType *Type) string {
+	// A dialect's spelling names the canonical property. A canonical name that the dialect spells differently
+	// is missing only as a custom name where the canonical property exists.
+	if dialect := c.getDialectOfNode(propNode); !dialect.IsEnglish() && ast.IsIdentifier(propNode) {
+		if name := core.BuiltinCoreIdentifiers().Name(dialect, propNode.Text()); name != "" {
+			missingProperty = name
+		}
+		if c.getPropertyOfType(containingType, missingProperty) != nil {
+			return ""
+		}
+	}
 	container := c.getApparentType(containingType).symbol
 	if container != nil {
 		featureMap := getFeatureMap()
@@ -11896,7 +11906,7 @@ func (c *Checker) getSuggestedSymbolForNonexistentProperty(name *ast.Node, conta
 			return c.isValidPropertyAccessForCompletions(parent, containingType, prop)
 		})
 	}
-	return c.getSpellingSuggestionForName(name.Text(), slices.Values(props), ast.SymbolFlagsValue)
+	return c.getSuggestedMember(c.getDialectOfNode(name), name.Text(), containingType, props)
 }
 
 // Checks if an existing property access is valid for completions purposes.
@@ -14731,7 +14741,13 @@ func (c *Checker) getSymbolOfNode(node *ast.Node) *ast.Symbol {
 }
 
 func (c *Checker) getLateBoundSymbol(symbol *ast.Symbol) *ast.Symbol {
-	if symbol.Flags()&ast.SymbolFlagsClassMember == 0 || symbol.Name() != ast.InternalSymbolNameComputed {
+	if symbol.Flags()&ast.SymbolFlagsClassMember == 0 {
+		return symbol
+	}
+	if symbol.Name() != ast.InternalSymbolNameComputed {
+		if c.hasDialects {
+			return c.getRenamedClassMember(symbol)
+		}
 		return symbol
 	}
 	links := c.lateBoundLinks.Get(symbol)
@@ -16360,7 +16376,7 @@ func (c *Checker) resolveQualifiedName(name *ast.Node, left *ast.Node, right *as
 			}
 		}
 	}
-	text := c.getPropertyKey(right, right.Text(), getExportKeyCategoriesOfSymbol(namespace))
+	text := c.getExportKey(right, right.Text(), namespace)
 	symbol := c.getMergedSymbol(c.getSymbol(c.getExportsOfSymbol(namespace), text, meaning))
 	if symbol == nil && namespace.Flags()&ast.SymbolFlagsAlias != 0 {
 		// `namespace` can be resolved further if there was a symbol merge with a re-export
@@ -16370,9 +16386,9 @@ func (c *Checker) resolveQualifiedName(name *ast.Node, left *ast.Node, right *as
 		if !ignoreErrors {
 			namespaceName := c.getFullyQualifiedName(namespace, nil /*containingLocation*/)
 			declarationName := scanner.DeclarationNameToString(right)
-			suggestionForNonexistentModule := c.getSuggestedSymbolForNonexistentModule(right, namespace)
+			suggestionForNonexistentModule, suggestionText := c.getSuggestedExport(right, namespace)
 			if suggestionForNonexistentModule != nil {
-				c.error(right, diagnostics.X_0_has_no_exported_member_named_1_Did_you_mean_2, namespaceName, declarationName, c.symbolToString(suggestionForNonexistentModule))
+				c.error(right, diagnostics.X_0_has_no_exported_member_named_1_Did_you_mean_2, namespaceName, declarationName, suggestionText)
 				return nil
 			}
 			var containingQualifiedName *ast.Node
@@ -16483,6 +16499,7 @@ func (c *Checker) getResolvedMembersOrExportsOfSymbol(symbol *ast.Symbol, resolu
 				}
 			}
 		}
+		earlySymbols = c.renameClassMembers(symbol, isStatic, earlySymbols, &lateSymbols)
 		links[resolutionKind] = c.combineSymbolTables(earlySymbols, lateSymbols)
 	}
 	return links[resolutionKind]
@@ -28073,7 +28090,7 @@ func (c *Checker) getPropertyTypeForIndexType(originalObjectType *Type, objectTy
 	var propName string
 	var hasPropName bool
 	if !(accessNode != nil && ast.IsPrivateIdentifier(accessNode)) {
-		propName = c.getPropertyNameFromIndex(indexType, accessNode)
+		propName = c.getPropertyNameFromIndex(indexType, accessNode, objectType)
 		hasPropName = propName != ast.InternalSymbolNameMissing
 	}
 	if hasPropName {
@@ -28220,7 +28237,12 @@ func (c *Checker) getPropertyTypeForIndexType(originalObjectType *Type, objectTy
 				} else {
 					var suggestion string
 					if hasPropName {
-						suggestion = c.getSuggestionForNonexistentProperty(propName, objectType)
+						argument := accessExpression.AsElementAccessExpression().ArgumentExpression
+						text := propName
+						if ast.IsStringLiteralLike(argument) {
+							text = argument.Text()
+						}
+						suggestion = c.getSuggestionForNonexistentProperty(text, objectType, argument)
 					}
 					if suggestion != "" {
 						c.error(accessExpression.AsElementAccessExpression().ArgumentExpression, diagnostics.Property_0_does_not_exist_on_type_1_Did_you_mean_2, propName /* as string */, c.TypeToString(objectType), suggestion)
@@ -28287,10 +28309,13 @@ func (c *Checker) typeHasStaticProperty(propName string, containingType *Type) b
 	return false
 }
 
-func (c *Checker) getSuggestionForNonexistentProperty(name string, containingType *Type) string {
-	symbol := c.getSpellingSuggestionForName(name, slices.Values(c.getPropertiesOfType(containingType)), ast.SymbolFlagsValue)
+// getSuggestionForNonexistentProperty returns the name of a property of containingType that a missing property name,
+// written at location, may have meant, as location's dialect writes it.
+func (c *Checker) getSuggestionForNonexistentProperty(name string, containingType *Type, location *ast.Node) string {
+	dialect := c.getDialectOfNode(location)
+	symbol := c.getSuggestedMember(dialect, name, containingType, c.getPropertiesOfType(containingType))
 	if symbol != nil {
-		return symbol.Name()
+		return c.getMemberText(dialect, symbol, containingType)
 	}
 	return ""
 }
@@ -28419,9 +28444,11 @@ func (c *Checker) getDeclaringConstructor(symbol *ast.Symbol) *ast.Node {
 	return nil
 }
 
-func (c *Checker) getPropertyNameFromIndex(indexType *Type, accessNode *ast.Node) string {
+// getPropertyNameFromIndex returns the name of the property of objectType that indexType names. objectType may be nil
+// without an accessNode.
+func (c *Checker) getPropertyNameFromIndex(indexType *Type, accessNode *ast.Node, objectType *Type) string {
 	if isTypeUsableAsPropertyName(indexType) {
-		return c.getKeyOfIndex(getPropertyNameFromType(indexType), accessNode)
+		return c.getKeyOfIndex(getPropertyNameFromType(indexType), accessNode, objectType)
 	}
 	if accessNode != nil && ast.IsPropertyName(accessNode) {
 		return ast.GetPropertyNameForPropertyNameNode(accessNode)
@@ -31057,7 +31084,7 @@ func (c *Checker) getContextualTypeForObjectLiteralElement(element *ast.Node, co
 			// in the type. It will just be "__computed", which does not appear in any
 			// SymbolTable.
 			symbol := c.getSymbolOfDeclaration(element)
-			return c.getTypeOfPropertyOfContextualTypeEx(t, symbol.Name(), c.valueSymbolLinks.Get(symbol).getNameType())
+			return c.getTypeOfPropertyOfContextualTypeEx(t, c.getContextualPropertyKey(symbol, t), c.valueSymbolLinks.Get(symbol).getNameType())
 		}
 		if ast.HasDynamicName(element) {
 			name := ast.GetNameOfDeclaration(element)

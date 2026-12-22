@@ -1,0 +1,60 @@
+//// [tests/cases/compiler/sourceDialectMembersErrors.ts] ////
+
+=== errores.ts ===
+//# sourceDialect=js-spa
+exporta {};
+
+const arr: number[] = [1, 2, 3];
+>arr : Symbol(arr, Decl(errores.ts, 3, 5))
+
+arr.length;
+>arr : Symbol(arr, Decl(errores.ts, 3, 5))
+
+arr.push(4);
+>arr : Symbol(arr, Decl(errores.ts, 3, 5))
+
+arr['length'];
+>arr : Symbol(arr, Decl(errores.ts, 3, 5))
+>'length' : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+
+const { length } = arr;
+>length : Symbol(length, Decl(errores.ts, 7, 7))
+>arr : Symbol(arr, Decl(errores.ts, 3, 5))
+
+Arreglo.from([1]);
+>Arreglo : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 4 more)
+
+nuevo Error("x").message;
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+// Misspelled names are compared with the dialect's spellings.
+arr.pegar(4);
+>arr : Symbol(arr, Decl(errores.ts, 3, 5))
+
+"abc".aMayusculas();
+
+// Plain data has no builtin `longitud`.
+const datos = { nombre: "Ana" };
+>datos : Symbol(datos, Decl(errores.ts, 16, 5))
+>nombre : Symbol(nombre, Decl(errores.ts, 16, 15))
+
+datos.longitud;
+>datos : Symbol(datos, Decl(errores.ts, 16, 5))
+
+// A word that is builtin on only some members of a union is an error until narrowed.
+declare const unión: number[] | { longitud: string };
+>unión : Symbol(unión, Decl(errores.ts, 20, 13))
+>longitud : Symbol(longitud, Decl(errores.ts, 20, 33))
+
+unión.longitud;
+>unión : Symbol(unión, Decl(errores.ts, 20, 13))
+
+// Namespaces of the standard library.
+const formato: Intl.DateTimeFormat = nuevo Intl.FormatoFechaHora("es");
+>formato : Symbol(formato, Decl(errores.ts, 24, 5))
+>Intl : Symbol(Intl, Decl(lib.es5.d.ts, --, --), Decl(lib.es2016.intl.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2018.intl.d.ts, --, --), Decl(lib.es2019.intl.d.ts, --, --) ... and 7 more)
+>DateTimeFormat : Symbol(Intl.DateTimeFormat)
+>Intl.FormatoFechaHora : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+>Intl : Symbol(Intl, Decl(lib.es5.d.ts, --, --), Decl(lib.es2016.intl.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2018.intl.d.ts, --, --), Decl(lib.es2019.intl.d.ts, --, --) ... and 7 more)
+>FormatoFechaHora : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+

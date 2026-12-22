@@ -1,0 +1,193 @@
+//// [tests/cases/compiler/sourceDialectClassMembers.ts] ////
+
+=== clases.ts ===
+//# sourceDialect=js-spa
+exporta {};
+
+clase Pila extiende Arreglo<number> {
+>Pila : Symbol(Pila, Decl(clases.ts, 1, 11))
+>Arreglo : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 4 more)
+
+    override pega(...elementos: number[]): number { devuelve super.pega(...elementos); }
+>pega : Symbol(Pila.pega, Decl(clases.ts, 3, 37))
+>elementos : Symbol(elementos, Decl(clases.ts, 4, 18))
+>super.pega : Symbol(Array.push, Decl(lib.es5.d.ts, --, --))
+>super : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 4 more)
+>pega : Symbol(Array.push, Decl(lib.es5.d.ts, --, --))
+>elementos : Symbol(elementos, Decl(clases.ts, 4, 18))
+
+    override despega(): number | undefined { devuelve super.despega(); }
+>despega : Symbol(Pila.despega, Decl(clases.ts, 4, 88))
+>super.despega : Symbol(Array.pop, Decl(lib.es5.d.ts, --, --))
+>super : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 4 more)
+>despega : Symbol(Array.pop, Decl(lib.es5.d.ts, --, --))
+
+    cima(): number | undefined { devuelve este[este.longitud - 1]; }
+>cima : Symbol(Pila.cima, Decl(clases.ts, 5, 72))
+>este : Symbol(Pila, Decl(clases.ts, 1, 11))
+>este.longitud : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+>este : Symbol(Pila, Decl(clases.ts, 1, 11))
+>longitud : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+}
+const pila = nuevo Pila();
+>pila : Symbol(pila, Decl(clases.ts, 8, 5))
+>Pila : Symbol(Pila, Decl(clases.ts, 1, 11))
+
+pila.pega(1);
+>pila.pega : Symbol(Pila.pega, Decl(clases.ts, 3, 37))
+>pila : Symbol(pila, Decl(clases.ts, 8, 5))
+>pega : Symbol(Pila.pega, Decl(clases.ts, 3, 37))
+
+const cima: number | undefined = pila.cima();
+>cima : Symbol(cima, Decl(clases.ts, 10, 5))
+>pila.cima : Symbol(Pila.cima, Decl(clases.ts, 5, 72))
+>pila : Symbol(pila, Decl(clases.ts, 8, 5))
+>cima : Symbol(Pila.cima, Decl(clases.ts, 5, 72))
+
+const largo: number = pila.longitud;
+>largo : Symbol(largo, Decl(clases.ts, 11, 5))
+>pila.longitud : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+>pila : Symbol(pila, Decl(clases.ts, 8, 5))
+>longitud : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+
+const comoArreglo: number[] = pila;
+>comoArreglo : Symbol(comoArreglo, Decl(clases.ts, 12, 5))
+>pila : Symbol(pila, Decl(clases.ts, 8, 5))
+
+clase MiError extiende Error {
+>MiError : Symbol(MiError, Decl(clases.ts, 12, 35))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+    override nombre = "MiError";
+>nombre : Symbol(MiError.nombre, Decl(clases.ts, 14, 30))
+
+    constructor(override mensaje: string) { super(mensaje); }
+>mensaje : Symbol(MiError.mensaje, Decl(clases.ts, 16, 16))
+>super : Symbol(ErrorConstructor, Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --), Decl(lib.es2026.error.d.ts, --, --))
+>mensaje : Symbol(mensaje, Decl(clases.ts, 16, 16))
+}
+const error = nuevo MiError("x");
+>error : Symbol(error, Decl(clases.ts, 18, 5))
+>MiError : Symbol(MiError, Decl(clases.ts, 12, 35))
+
+const nombre: string = error.nombre;
+>nombre : Symbol(nombre, Decl(clases.ts, 19, 5))
+>error.nombre : Symbol(MiError.nombre, Decl(clases.ts, 14, 30))
+>error : Symbol(error, Decl(clases.ts, 18, 5))
+>nombre : Symbol(MiError.nombre, Decl(clases.ts, 14, 30))
+
+const deError: Error = error;
+>deError : Symbol(deError, Decl(clases.ts, 20, 5))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+>error : Symbol(error, Decl(clases.ts, 18, 5))
+
+// Generic bases.
+clase Lista<T> extiende Arreglo<T> {
+>Lista : Symbol(Lista, Decl(clases.ts, 20, 29))
+>T : Symbol(T, Decl(clases.ts, 23, 12))
+>Arreglo : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 4 more)
+>T : Symbol(T, Decl(clases.ts, 23, 12))
+
+    override incluye(x: T): boolean { devuelve super.incluye(x); }
+>incluye : Symbol(Lista.incluye, Decl(clases.ts, 23, 36))
+>x : Symbol(x, Decl(clases.ts, 24, 21))
+>T : Symbol(T, Decl(clases.ts, 23, 12))
+>super.incluye : Symbol(Array.includes, Decl(lib.es2016.array.include.d.ts, --, --))
+>super : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 4 more)
+>incluye : Symbol(Array.includes, Decl(lib.es2016.array.include.d.ts, --, --))
+>x : Symbol(x, Decl(clases.ts, 24, 21))
+}
+const incluye: boolean = nuevo Lista<string>().incluye("a");
+>incluye : Symbol(incluye, Decl(clases.ts, 26, 5))
+>nuevo Lista<string>().incluye : Symbol(Lista.incluye, Decl(clases.ts, 23, 36))
+>Lista : Symbol(Lista, Decl(clases.ts, 20, 29))
+>incluye : Symbol(Lista.incluye, Decl(clases.ts, 23, 36))
+
+// Static members are resolved on the base constructor.
+clase MiFecha extiende Fecha {
+>MiFecha : Symbol(MiFecha, Decl(clases.ts, 26, 60))
+>Fecha : Symbol(Date, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2020.date.d.ts, --, --) ... and 1 more)
+
+    estático override ahora(): number { devuelve 0; }
+>ahora : Symbol(MiFecha.ahora, Decl(clases.ts, 29, 30))
+
+    estático hoy(): MiFecha { devuelve nuevo MiFecha(MiFecha.ahora()); }
+>hoy : Symbol(MiFecha.hoy, Decl(clases.ts, 30, 53))
+>MiFecha : Symbol(MiFecha, Decl(clases.ts, 26, 60))
+>MiFecha : Symbol(MiFecha, Decl(clases.ts, 26, 60))
+>MiFecha.ahora : Symbol(MiFecha.ahora, Decl(clases.ts, 29, 30))
+>MiFecha : Symbol(MiFecha, Decl(clases.ts, 26, 60))
+>ahora : Symbol(MiFecha.ahora, Decl(clases.ts, 29, 30))
+}
+const ahora: number = MiFecha.ahora();
+>ahora : Symbol(ahora, Decl(clases.ts, 33, 5))
+>MiFecha.ahora : Symbol(MiFecha.ahora, Decl(clases.ts, 29, 30))
+>MiFecha : Symbol(MiFecha, Decl(clases.ts, 26, 60))
+>ahora : Symbol(MiFecha.ahora, Decl(clases.ts, 29, 30))
+
+// Class expressions, and bases that are not builtin.
+const Conjunto2 = clase extiende Conjunto<number> {
+>Conjunto2 : Symbol(Conjunto2, Decl(clases.ts, 36, 5))
+>Conjunto : Symbol(Set, Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2025.collection.d.ts, --, --))
+
+    override agrega(x: number): este { devuelve super.agrega(x); }
+>agrega : Symbol(Conjunto2.agrega, Decl(clases.ts, 36, 51))
+>x : Symbol(x, Decl(clases.ts, 37, 20))
+>super.agrega : Symbol(Set.add, Decl(lib.es2015.collection.d.ts, --, --))
+>super : Symbol(Set, Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2025.collection.d.ts, --, --))
+>agrega : Symbol(Set.add, Decl(lib.es2015.collection.d.ts, --, --))
+>x : Symbol(x, Decl(clases.ts, 37, 20))
+
+};
+clase Base { longitud = 1; }
+>Base : Symbol(Base, Decl(clases.ts, 38, 2))
+>longitud : Symbol(Base.longitud, Decl(clases.ts, 39, 12))
+
+clase Derivada extiende Base { override longitud = 2; }
+>Derivada : Symbol(Derivada, Decl(clases.ts, 39, 28))
+>Base : Symbol(Base, Decl(clases.ts, 38, 2))
+>longitud : Symbol(Derivada.longitud, Decl(clases.ts, 40, 30))
+
+clase Sola { longitud = 1; pega(): vacío {} }
+>Sola : Symbol(Sola, Decl(clases.ts, 40, 55))
+>longitud : Symbol(Sola.longitud, Decl(clases.ts, 41, 12))
+>pega : Symbol(Sola.pega, Decl(clases.ts, 41, 26))
+
+const deSola: number = nuevo Sola().longitud;
+>deSola : Symbol(deSola, Decl(clases.ts, 42, 5))
+>nuevo Sola().longitud : Symbol(Sola.longitud, Decl(clases.ts, 41, 12))
+>Sola : Symbol(Sola, Decl(clases.ts, 40, 55))
+>longitud : Symbol(Sola.longitud, Decl(clases.ts, 41, 12))
+
+// A member of a class without a builtin base is as written.
+clase SinBase {
+>SinBase : Symbol(SinBase, Decl(clases.ts, 42, 45))
+
+    mensaje = "propio";
+>mensaje : Symbol(SinBase.mensaje, Decl(clases.ts, 45, 15))
+}
+const deSinBase: string = nuevo SinBase().mensaje;
+>deSinBase : Symbol(deSinBase, Decl(clases.ts, 48, 5))
+>nuevo SinBase().mensaje : Symbol(SinBase.mensaje, Decl(clases.ts, 45, 15))
+>SinBase : Symbol(SinBase, Decl(clases.ts, 42, 45))
+>mensaje : Symbol(SinBase.mensaje, Decl(clases.ts, 45, 15))
+
+=== ingles.ts ===
+// js-eng reads the overrides by their canonical names.
+class Stack extends Array<number> {
+>Stack : Symbol(Stack, Decl(ingles.ts, 0, 0))
+>Array : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 4 more)
+
+    override push(...items: number[]): number { return super.push(...items); }
+>push : Symbol(Stack.push, Decl(ingles.ts, 1, 35))
+>items : Symbol(items, Decl(ingles.ts, 2, 18))
+>super.push : Symbol(Array.push, Decl(lib.es5.d.ts, --, --))
+>super : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 4 more)
+>push : Symbol(Array.push, Decl(lib.es5.d.ts, --, --))
+>items : Symbol(items, Decl(ingles.ts, 2, 18))
+}
+new Stack().push(1);
+>new Stack().push : Symbol(Stack.push, Decl(ingles.ts, 1, 35))
+>Stack : Symbol(Stack, Decl(ingles.ts, 0, 0))
+>push : Symbol(Stack.push, Decl(ingles.ts, 1, 35))
+

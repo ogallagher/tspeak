@@ -127,12 +127,12 @@ exporta función calcula(formas: Forma[]): Resultado {
 >a : number
 >1 : 1
 
-        total += clave.length;
->total += clave.length : number
+        total += clave.longitud;
+>total += clave.longitud : number
 >total : number
->clave.length : number
+>clave.longitud : number
 >clave : string
->length : number
+>longitud : number
     }
     mientras (cierto) {
 >cierto : true
@@ -186,13 +186,13 @@ exporta función calcula(formas: Forma[]): Resultado {
 exporta asinc función* genera(): AsyncGenerator<number, vacío, unknown> {
 >genera : () => AsyncGenerator<number, void, unknown>
 
-    cede espera Promesa.resolve(1);
->cede espera Promesa.resolve(1) : unknown
->espera Promesa.resolve(1) : number
->Promesa.resolve(1) : Promise<number>
->Promesa.resolve : { (): Promise<void>; <T>(value: T): Promise<Awaited<T>>; <T>(value: T | PromiseLike<T>): Promise<Awaited<T>>; }
+    cede espera Promesa.resuelve(1);
+>cede espera Promesa.resuelve(1) : unknown
+>espera Promesa.resuelve(1) : number
+>Promesa.resuelve(1) : Promise<number>
+>Promesa.resuelve : { (): Promise<void>; <T>(value: T): Promise<Awaited<T>>; <T>(value: T | PromiseLike<T>): Promise<Awaited<T>>; }
 >Promesa : PromiseConstructor
->resolve : { (): Promise<void>; <T>(value: T): Promise<Awaited<T>>; <T>(value: T | PromiseLike<T>): Promise<Awaited<T>>; }
+>resuelve : { (): Promise<void>; <T>(value: T): Promise<Awaited<T>>; <T>(value: T | PromiseLike<T>): Promise<Awaited<T>>; }
 >1 : 1
 }
 

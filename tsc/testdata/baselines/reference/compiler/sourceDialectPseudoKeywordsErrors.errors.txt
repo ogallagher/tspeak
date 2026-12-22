@@ -1,6 +1,6 @@
 afirma.ts(2,36): error TS2880: Import assertions have been replaced by import attributes. Use 'with' instead of 'assert'.
-afirma.ts(3,52): error TS2353: Object literal may only specify known properties, and 'afirma' does not exist in type 'ImportCallOptions'.
 afirma.ts(3,52): error TS2880: Import assertions have been replaced by import attributes. Use 'with' instead of 'assert'.
+afirma.ts(5,50): error TS2561: Object literal may only specify known properties, but 'assert' does not exist in type 'ImportCallOptions'. Did you mean to write 'afirma'?
 as.ts(2,17): error TS1005: ',' expected.
 as.ts(2,17): error TS2305: Module '"datos"' has no exported member 'as'.
 as.ts(2,20): error TS1005: ',' expected.
@@ -98,11 +98,11 @@ targetEng.ts(2,16): error TS17012: 'dest' is not a valid meta-property for keywo
 !!! error TS2880: Import assertions have been replaced by import attributes. Use 'with' instead of 'assert'.
     exporta const dinámico = importa("./datos.json", { afirma: { type: "json" } });
                                                        ~~~~~~
-!!! error TS2353: Object literal may only specify known properties, and 'afirma' does not exist in type 'ImportCallOptions'.
-                                                       ~~~~~~
 !!! error TS2880: Import assertions have been replaced by import attributes. Use 'with' instead of 'assert'.
     // The English spelling is an unknown option, not import assertions.
     exporta const inglés = importa("./datos.json", { assert: { type: "json" } });
+                                                     ~~~~~~
+!!! error TS2561: Object literal may only specify known properties, but 'assert' does not exist in type 'ImportCallOptions'. Did you mean to write 'afirma'?
     
 ==== assert.ts (2 errors) ====
     //# sourceDialect=ts-spa

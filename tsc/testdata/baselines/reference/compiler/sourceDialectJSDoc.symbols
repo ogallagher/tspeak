@@ -12,12 +12,12 @@ función llama(retorno, texto) {
 >retorno : Symbol(retorno, Decl(jsdoc.js, 6, 14))
 >texto : Symbol(texto, Decl(jsdoc.js, 6, 22))
 
-    retorno(texto === nulo ? 0 : texto.length);
+    retorno(texto === nulo ? 0 : texto.longitud);
 >retorno : Symbol(retorno, Decl(jsdoc.js, 6, 14))
 >texto : Symbol(texto, Decl(jsdoc.js, 6, 22))
->texto.length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+>texto.longitud : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
 >texto : Symbol(texto, Decl(jsdoc.js, 6, 22))
->length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+>longitud : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
 
     devuelve cierto;
 }

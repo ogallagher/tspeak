@@ -1,0 +1,42 @@
+clases.ts(6,14): error TS4113: This member cannot have an 'override' modifier because it is not declared in the base class 'number[]'.
+clases.ts(7,5): error TS4114: This member must have an 'override' modifier because it overrides a member in the base class 'number[]'.
+clases.ts(12,14): error TS2416: Property 'mensaje' in type 'MiError' is not assignable to the same property in base type 'Error'.
+  Type 'number' is not assignable to type 'string'.
+clases.ts(16,7): error TS2506: 'A' is referenced directly or indirectly in its own base expression.
+clases.ts(16,18): error TS2449: Class 'B' used before its declaration.
+clases.ts(17,7): error TS2506: 'B' is referenced directly or indirectly in its own base expression.
+
+
+==== clases.ts (6 errors) ====
+    //# sourceDialect=js-spa
+    exporta {};
+    
+    // The canonical name is a custom name on a builtin base, so it overrides nothing.
+    clase Pila extiende Arreglo<number> {
+        override push(x: number): number { devuelve 0; }
+                 ~~~~
+!!! error TS4113: This member cannot have an 'override' modifier because it is not declared in the base class 'number[]'.
+        pega(...elementos: number[]): number { devuelve 0; }
+        ~~~~
+!!! error TS4114: This member must have an 'override' modifier because it overrides a member in the base class 'number[]'.
+    }
+    
+    // Overrides are checked by canonical names.
+    clase MiError extiende Error {
+        override mensaje = 1;
+                 ~~~~~~~
+!!! error TS2416: Property 'mensaje' in type 'MiError' is not assignable to the same property in base type 'Error'.
+!!! error TS2416:   Type 'number' is not assignable to type 'string'.
+    }
+    
+    // Circular bases.
+    clase A extiende B { longitud = 1; }
+          ~
+!!! error TS2506: 'A' is referenced directly or indirectly in its own base expression.
+                     ~
+!!! error TS2449: Class 'B' used before its declaration.
+!!! related TS2728 clases.ts:17:7: 'B' is declared here.
+    clase B extiende A { pega() {} }
+          ~
+!!! error TS2506: 'B' is referenced directly or indirectly in its own base expression.
+    

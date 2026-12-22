@@ -15,7 +15,7 @@ jsdocEng.js(5,12): error TS2304: Cannot find name 'función'.
      * @returns {cierto}
      */
     función llama(retorno, texto) {
-        retorno(texto === nulo ? 0 : texto.length);
+        retorno(texto === nulo ? 0 : texto.longitud);
         devuelve cierto;
     }
     

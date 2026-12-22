@@ -1,0 +1,27 @@
+/consola.ts(6,9): error TS2551: Property 'log' does not exist on type 'Console'. Did you mean 'reg'?
+
+
+==== /node_modules/@types/node/index.d.ts (0 errors) ====
+    declare module "node:console" {
+        global {
+            interface Console {
+                log(...data: any[]): void;
+                warn(...data: any[]): void;
+                table(tabularData: any): void;
+            }
+            var console: Console;
+        }
+        export = globalThis.console;
+    }
+    
+==== /consola.ts (1 errors) ====
+    //# sourceDialect=js-spa
+    exporta {};
+    
+    consola.reg("hola");
+    consola.advierte("cuidado");
+    consola.log("custom");
+            ~~~
+!!! error TS2551: Property 'log' does not exist on type 'Console'. Did you mean 'reg'?
+!!! related TS2728 /node_modules/@types/node/index.d.ts:4:13: 'reg' is declared here.
+    

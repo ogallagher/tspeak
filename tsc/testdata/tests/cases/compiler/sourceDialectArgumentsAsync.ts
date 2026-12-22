@@ -4,10 +4,10 @@
 // @filename: spa.ts
 //# sourceDialect=ts-spa
 función captura(...valores: number[]) {
-    devuelve asinc () => argumentos.length;
+    devuelve asinc () => argumentos.longitud;
 }
 función ordinario(arguments: number[]) {
-    devuelve asinc () => arguments.length;
+    devuelve asinc () => arguments.longitud;
 }
 
 // @filename: eng.ts

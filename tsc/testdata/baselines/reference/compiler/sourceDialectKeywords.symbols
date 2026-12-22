@@ -117,11 +117,11 @@ exporta función calcula(formas: Forma[]): Resultado {
 >clave : Symbol(clave, Decl(keywords.ts, 43, 14))
 >a : Symbol(a, Decl(keywords.ts, 43, 25))
 
-        total += clave.length;
+        total += clave.longitud;
 >total : Symbol(total, Decl(keywords.ts, 35, 7))
->clave.length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+>clave.longitud : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
 >clave : Symbol(clave, Decl(keywords.ts, 43, 14))
->length : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+>longitud : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
     }
     mientras (cierto) {
         rompe;
@@ -161,10 +161,10 @@ exporta asinc función* genera(): AsyncGenerator<number, vacío, unknown> {
 >genera : Symbol(genera, Decl(keywords.ts, 66, 1))
 >AsyncGenerator : Symbol(AsyncGenerator, Decl(lib.es2018.asyncgenerator.d.ts, --, --))
 
-    cede espera Promesa.resolve(1);
->Promesa.resolve : Symbol(PromiseConstructor.resolve, Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --))
+    cede espera Promesa.resuelve(1);
+>Promesa.resuelve : Symbol(PromiseConstructor.resolve, Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --))
 >Promesa : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
->resolve : Symbol(PromiseConstructor.resolve, Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --))
+>resuelve : Symbol(PromiseConstructor.resolve, Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --))
 }
 
 const objeto: { clave?: number, función: number, devuelve: number } = { clave: 1, función: 2, devuelve: 3 };

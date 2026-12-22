@@ -590,7 +590,7 @@ func (c *Checker) elaborateElement(source *Type, target *Type, relation *Relatio
 	} else if c.exactOptionalPropertyTypes && c.isExactOptionalPropertyMismatch(specificSource, targetPropType) {
 		diags = append(diags, createDiagnosticForNode(prop, diagnostics.Type_0_is_not_assignable_to_type_1_with_exactOptionalPropertyTypes_Colon_true_Consider_adding_undefined_to_the_type_of_the_target, c.TypeToString(specificSource), c.TypeToString(targetPropType)))
 	} else {
-		propName := c.getPropertyNameFromIndex(nameType, nil /*accessNode*/)
+		propName := c.getPropertyNameFromIndex(nameType, nil /*accessNode*/, nil /*objectType*/)
 		targetIsOptional := core.OrElse(c.getPropertyOfType(target, propName), c.unknownSymbol).Flags()&ast.SymbolFlagsOptional != 0
 		sourceIsOptional := core.OrElse(c.getPropertyOfType(source, propName), c.unknownSymbol).Flags()&ast.SymbolFlagsOptional != 0
 		targetPropType = c.removeMissingType(targetPropType, targetIsOptional)
@@ -716,7 +716,7 @@ func (c *Checker) isWeakType(t *Type) bool {
 
 func (c *Checker) hasCommonProperties(source *Type, target *Type, isComparingJsxAttributes bool) bool {
 	for _, prop := range c.getPropertiesOfType(source) {
-		if c.isKnownProperty(target, prop.Name(), isComparingJsxAttributes) {
+		if c.isKnownSourceProperty(target, prop, isComparingJsxAttributes) {
 			return true
 		}
 	}
@@ -1003,7 +1003,7 @@ func (c *Checker) getUnmatchedPropertiesWorker(source *Type, target *Type, requi
 			continue
 		}
 		if requireOptionalProperties || targetProp.Flags()&ast.SymbolFlagsOptional == 0 && targetProp.CheckFlags()&ast.CheckFlagsPartial == 0 {
-			sourceProp := c.getPropertyOfType(source, targetProp.Name())
+			sourceProp := c.getSourcePropertyForTarget(source, targetProp)
 			if sourceProp == nil || matchDiscriminantProperties {
 				targetProp = c.getPropertyOfType(target, targetProp.Name())
 			}
@@ -2844,7 +2844,7 @@ func (r *Relater) hasExcessProperties(source *Type, target *Type, reportErrors b
 	}
 	for _, prop := range r.c.getPropertiesOfType(source) {
 		if shouldCheckAsExcessProperty(prop, source.symbol) && !isIgnoredJsxProperty(source, prop) {
-			if !r.c.isKnownProperty(reducedTarget, prop.Name(), isComparingJsxAttributes) {
+			if !r.c.isKnownSourceProperty(reducedTarget, prop, isComparingJsxAttributes) {
 				if reportErrors {
 					// Report error in terms of object types in the target as those are the only ones
 					// we check in isKnownProperty.
@@ -2883,7 +2883,7 @@ func (r *Relater) hasExcessProperties(source *Type, target *Type, reportErrors b
 							name := prop.ValueDeclaration().Name()
 							r.errorNode = name
 							if ast.IsIdentifier(name) {
-								suggestion = r.c.getSuggestionForNonexistentProperty(name.Text(), errorTarget)
+								suggestion = r.c.getSuggestionForNonexistentProperty(name.Text(), errorTarget, name)
 							}
 						}
 						if suggestion != "" {
@@ -4395,7 +4395,7 @@ func (r *Relater) propertiesRelatedTo(source *Type, target *Type, reportErrors b
 	for _, targetProp := range excludeProperties(properties, excludedProperties) {
 		name := targetProp.Name()
 		if targetProp.Flags()&ast.SymbolFlagsPrototype == 0 && (!numericNamesOnly || jsnum.IsNumericLiteralName(name) || name == "length") && (!optionalsOnly || targetProp.Flags()&ast.SymbolFlagsOptional != 0) {
-			sourceProp := r.c.getPropertyOfType(source, name)
+			sourceProp := r.c.getSourcePropertyForTarget(source, targetProp)
 			if sourceProp != nil && sourceProp != targetProp {
 				related := r.propertyRelatedTo(source, target, sourceProp, targetProp, r.c.getNonMissingTypeOfSymbol, reportErrors, intersectionState, r.relation == r.c.comparableRelation)
 				if related == TernaryFalse {

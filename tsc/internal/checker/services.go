@@ -515,12 +515,17 @@ func (c *Checker) GetShorthandAssignmentValueSymbol(location *ast.Node) *ast.Sym
  */
 func (c *Checker) GetSymbolsOfParameterPropertyDeclaration(parameter *ast.Node /*ParameterPropertyDeclaration*/, parameterName string) (*ast.Symbol, *ast.Symbol) {
 	constructorDeclaration := parameter.Parent
-	classDeclaration := parameter.Parent.Parent
 
 	parameterSymbol := c.getSymbol(constructorDeclaration.Locals(), parameterName, ast.SymbolFlagsValue)
-	// The property's key can differ from the parameter's name in a dialect.
-	propertyKey := c.getKeyOfPropertyNameNode(parameter.Name(), parameterName, core.CoreIdentifierCategoriesLiteralKey)
-	propertySymbol := c.getSymbol(c.getMembersOfSymbol(classDeclaration.Symbol()), propertyKey, ast.SymbolFlagsValue)
+	// The property's key can differ from the parameter's name in a dialect. The binder declares the property last,
+	// so the key is the name of the parameter's symbol. A property that conflicts with another member is declared
+	// apart from the members, so the key is looked up there, as by name in English, and then renamed as a member.
+	var propertySymbol *ast.Symbol
+	if declared := parameter.Symbol(); declared != nil && declared.Flags()&ast.SymbolFlagsProperty != 0 {
+		if member := c.getSymbol(constructorDeclaration.Parent.Symbol().Members(), declared.Name(), ast.SymbolFlagsValue); member != nil {
+			propertySymbol = c.getMergedSymbol(c.getLateBoundSymbol(member))
+		}
+	}
 
 	if parameterSymbol != nil && propertySymbol != nil {
 		return parameterSymbol, propertySymbol

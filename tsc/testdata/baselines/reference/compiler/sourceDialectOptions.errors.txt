@@ -1,0 +1,77 @@
+ingles.ts(3,33): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Object literal may only specify known properties, and 'zonaHoraria' does not exist in type 'DateTimeFormatOptions'.
+opciones.ts(17,37): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Object literal may only specify known properties, but 'timeZone' does not exist in type 'DateTimeFormatOptions'. Did you mean to write 'zonaHoraria'?
+opciones.ts(18,35): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '{ zonaHoraria: number; }' is not assignable to parameter of type 'DateTimeFormatOptions'.
+      Types of property 'timeZone' are incompatible.
+        Type 'number' is not assignable to type 'string'.
+opciones.ts(19,35): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '{ estiloFecha: "corto"; }' is not assignable to parameter of type 'DateTimeFormatOptions'.
+      Types of property 'dateStyle' are incompatible.
+        Type '"corto"' is not assignable to type '"full" | "long" | "medium" | "short" | undefined'.
+opciones.ts(20,17): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Object literal may only specify known properties, but 'length' does not exist in type 'ArrayLike<unknown>'. Did you mean to write 'longitud'?
+
+
+==== opciones.ts (4 errors) ====
+    //# sourceDialect=js-spa
+    exporta {};
+    
+    const formato = nuevo Intl.FormatoFechaHora("es", { zonaHoraria: "UTC", estiloFecha: "short" });
+    const zona: string = formato.opcionesResueltas().zonaHoraria;
+    const opciones = { zonaHoraria: "UTC" };
+    nuevo Intl.FormatoFechaHora("es", opciones);
+    const declaradas: Intl.DateTimeFormatOptions = { horas12: cierto };
+    const horas12: boolean | undefined = declaradas.horas12;
+    const números = nuevo Intl.FormatoNúmero("es", { estilo: "currency", moneda: "EUR", máximoDígitosFracción: 2 });
+    const conCausa = nuevo Error("x", { causa: 1 });
+    const causa: unknown = conCausa.causa;
+    const deArrayLike: number[] = Arreglo.desde({ longitud: 2 }, (_, i) => i);
+    const crudo: string = Cadena.crudo({ crudo: ["a", "b"] }, 1);
+    
+    // Errors: an option spelled the English way is a custom name, and option types are checked.
+    nuevo Intl.FormatoFechaHora("es", { timeZone: "UTC" });
+                                        ~~~~~~~~
+!!! error TS2769: No overload matches this call.
+!!! error TS2769:   The last overload gave the following error.
+!!! error TS2769:     Object literal may only specify known properties, but 'timeZone' does not exist in type 'DateTimeFormatOptions'. Did you mean to write 'zonaHoraria'?
+!!! related TS2771 lib.es5.d.ts:--:--: The last overload is declared here.
+    nuevo Intl.FormatoFechaHora("es", { zonaHoraria: 1 });
+                                      ~~~~~~~~~~~~~~~~~~
+!!! error TS2769: No overload matches this call.
+!!! error TS2769:   The last overload gave the following error.
+!!! error TS2769:     Argument of type '{ zonaHoraria: number; }' is not assignable to parameter of type 'DateTimeFormatOptions'.
+!!! error TS2769:       Types of property 'timeZone' are incompatible.
+!!! error TS2769:         Type 'number' is not assignable to type 'string'.
+!!! related TS2771 lib.es5.d.ts:--:--: The last overload is declared here.
+    nuevo Intl.FormatoFechaHora("es", { estiloFecha: "corto" });
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2769: No overload matches this call.
+!!! error TS2769:   The last overload gave the following error.
+!!! error TS2769:     Argument of type '{ estiloFecha: "corto"; }' is not assignable to parameter of type 'DateTimeFormatOptions'.
+!!! error TS2769:       Types of property 'dateStyle' are incompatible.
+!!! error TS2769:         Type '"corto"' is not assignable to type '"full" | "long" | "medium" | "short" | undefined'.
+!!! related TS2771 lib.es5.d.ts:--:--: The last overload is declared here.
+    Arreglo.desde({ length: 2 });
+                    ~~~~~~
+!!! error TS2769: No overload matches this call.
+!!! error TS2769:   The last overload gave the following error.
+!!! error TS2769:     Object literal may only specify known properties, but 'length' does not exist in type 'ArrayLike<unknown>'. Did you mean to write 'longitud'?
+!!! related TS2771 lib.es2015.core.d.ts:--:--: The last overload is declared here.
+    
+==== ingles.ts (1 errors) ====
+    // js-eng uses the canonical names, and the js-spa spellings are ordinary keys there.
+    new Intl.DateTimeFormat("es", { timeZone: "UTC" });
+    new Intl.DateTimeFormat("es", { zonaHoraria: "UTC" });
+                                    ~~~~~~~~~~~
+!!! error TS2769: No overload matches this call.
+!!! error TS2769:   The last overload gave the following error.
+!!! error TS2769:     Object literal may only specify known properties, and 'zonaHoraria' does not exist in type 'DateTimeFormatOptions'.
+!!! related TS2771 lib.es5.d.ts:--:--: The last overload is declared here.
+    

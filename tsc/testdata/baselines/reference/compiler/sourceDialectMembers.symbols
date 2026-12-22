@@ -1,0 +1,353 @@
+//// [tests/cases/compiler/sourceDialectMembers.ts] ////
+
+=== miembros.ts ===
+//# sourceDialect=js-spa
+exporta {};
+
+// Builtin objects and their instances.
+const arr: number[] = [1, 2, 3];
+>arr : Symbol(arr, Decl(miembros.ts, 4, 5))
+
+const largo: number = arr.longitud;
+>largo : Symbol(largo, Decl(miembros.ts, 5, 5))
+>arr.longitud : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+>arr : Symbol(arr, Decl(miembros.ts, 4, 5))
+>longitud : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+
+arr.pega(4);
+>arr.pega : Symbol(Array.push, Decl(lib.es5.d.ts, --, --))
+>arr : Symbol(arr, Decl(miembros.ts, 4, 5))
+>pega : Symbol(Array.push, Decl(lib.es5.d.ts, --, --))
+
+const dobles: number[] = arr.mapea(x => x * 2).filtra(x => x > 2);
+>dobles : Symbol(dobles, Decl(miembros.ts, 7, 5))
+>arr.mapea(x => x * 2).filtra : Symbol(Array.filter, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
+>arr.mapea : Symbol(Array.map, Decl(lib.es5.d.ts, --, --))
+>arr : Symbol(arr, Decl(miembros.ts, 4, 5))
+>mapea : Symbol(Array.map, Decl(lib.es5.d.ts, --, --))
+>x : Symbol(x, Decl(miembros.ts, 7, 35))
+>x : Symbol(x, Decl(miembros.ts, 7, 35))
+>filtra : Symbol(Array.filter, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
+>x : Symbol(x, Decl(miembros.ts, 7, 54))
+>x : Symbol(x, Decl(miembros.ts, 7, 54))
+
+const deArreglo: number[] = Arreglo.desde([1]).concatena(Arreglo.de(2));
+>deArreglo : Symbol(deArreglo, Decl(miembros.ts, 8, 5))
+>Arreglo.desde([1]).concatena : Symbol(Array.concat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
+>Arreglo.desde : Symbol(ArrayConstructor.from, Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --))
+>Arreglo : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 4 more)
+>desde : Symbol(ArrayConstructor.from, Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --))
+>concatena : Symbol(Array.concat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --))
+>Arreglo.de : Symbol(ArrayConstructor.of, Decl(lib.es2015.core.d.ts, --, --))
+>Arreglo : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 4 more)
+>de : Symbol(ArrayConstructor.of, Decl(lib.es2015.core.d.ts, --, --))
+
+const texto: string = (1.5).aFijo(1).aMayúsculas();
+>texto : Symbol(texto, Decl(miembros.ts, 9, 5))
+>(1.5).aFijo(1).aMayúsculas : Symbol(String.toUpperCase, Decl(lib.es5.d.ts, --, --))
+>(1.5).aFijo : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+>aFijo : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+>aMayúsculas : Symbol(String.toUpperCase, Decl(lib.es5.d.ts, --, --))
+
+const largoDeTexto: number = "abc".longitud;
+>largoDeTexto : Symbol(largoDeTexto, Decl(miembros.ts, 10, 5))
+>"abc".longitud : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+>longitud : Symbol(String.length, Decl(lib.es5.d.ts, --, --))
+
+const máximo: number = Mat.máx(1, Mat.piso(2.5));
+>máximo : Symbol(máximo, Decl(miembros.ts, 11, 5))
+>Mat.máx : Symbol(Math.max, Decl(lib.es5.d.ts, --, --))
+>Mat : Symbol(Math, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2025.float16.d.ts, --, --) ... and 1 more)
+>máx : Symbol(Math.max, Decl(lib.es5.d.ts, --, --))
+>Mat.piso : Symbol(Math.floor, Decl(lib.es5.d.ts, --, --))
+>Mat : Symbol(Math, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2025.float16.d.ts, --, --) ... and 1 more)
+>piso : Symbol(Math.floor, Decl(lib.es5.d.ts, --, --))
+
+const ahora: number = Fecha.ahora();
+>ahora : Symbol(ahora, Decl(miembros.ts, 12, 5))
+>Fecha.ahora : Symbol(DateConstructor.now, Decl(lib.es5.d.ts, --, --))
+>Fecha : Symbol(Date, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2020.date.d.ts, --, --) ... and 1 more)
+>ahora : Symbol(DateConstructor.now, Decl(lib.es5.d.ts, --, --))
+
+const esArreglo: boolean = Arreglo.esArreglo(arr);
+>esArreglo : Symbol(esArreglo, Decl(miembros.ts, 13, 5))
+>Arreglo.esArreglo : Symbol(ArrayConstructor.isArray, Decl(lib.es5.d.ts, --, --))
+>Arreglo : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 4 more)
+>esArreglo : Symbol(ArrayConstructor.isArray, Decl(lib.es5.d.ts, --, --))
+>arr : Symbol(arr, Decl(miembros.ts, 4, 5))
+
+const mapa = nuevo Mapa<string, number>();
+>mapa : Symbol(mapa, Decl(miembros.ts, 14, 5))
+>Mapa : Symbol(Map, Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.collection.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2026.collection.d.ts, --, --))
+
+const tamaño: number = mapa.tamaño;
+>tamaño : Symbol(tamaño, Decl(miembros.ts, 15, 5))
+>mapa.tamaño : Symbol(Map.size, Decl(lib.es2015.collection.d.ts, --, --))
+>mapa : Symbol(mapa, Decl(miembros.ts, 14, 5))
+>tamaño : Symbol(Map.size, Decl(lib.es2015.collection.d.ts, --, --))
+
+const claves: string[] = Arreglo.desde(mapa.claves());
+>claves : Symbol(claves, Decl(miembros.ts, 16, 5))
+>Arreglo.desde : Symbol(ArrayConstructor.from, Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --))
+>Arreglo : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 4 more)
+>desde : Symbol(ArrayConstructor.from, Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --))
+>mapa.claves : Symbol(Map.keys, Decl(lib.es2015.iterable.d.ts, --, --))
+>mapa : Symbol(mapa, Decl(miembros.ts, 14, 5))
+>claves : Symbol(Map.keys, Decl(lib.es2015.iterable.d.ts, --, --))
+
+// Functions, errors and Object.prototype names, on any object.
+función saluda(nombre: string): string { devuelve nombre; }
+>saluda : Symbol(saluda, Decl(miembros.ts, 16, 54))
+>nombre : Symbol(nombre, Decl(miembros.ts, 19, 15))
+>nombre : Symbol(nombre, Decl(miembros.ts, 19, 15))
+
+const nombreDeFunción: string = saluda.nombre;
+>nombreDeFunción : Symbol(nombreDeFunción, Decl(miembros.ts, 20, 5))
+>saluda.nombre : Symbol(Function.name, Decl(lib.es2015.core.d.ts, --, --))
+>saluda : Symbol(saluda, Decl(miembros.ts, 16, 54))
+>nombre : Symbol(Function.name, Decl(lib.es2015.core.d.ts, --, --))
+
+const llamado: string = saluda.llama(indefinido, "Ana");
+>llamado : Symbol(llamado, Decl(miembros.ts, 21, 5))
+>saluda.llama : Symbol(CallableFunction.call, Decl(lib.es5.d.ts, --, --))
+>saluda : Symbol(saluda, Decl(miembros.ts, 16, 54))
+>llama : Symbol(CallableFunction.call, Decl(lib.es5.d.ts, --, --))
+>indefinido : Symbol(undefined)
+
+const error = nuevo Error("x");
+>error : Symbol(error, Decl(miembros.ts, 22, 5))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+const mensaje: string = error.mensaje;
+>mensaje : Symbol(mensaje, Decl(miembros.ts, 23, 5))
+>error.mensaje : Symbol(Error.message, Decl(lib.es5.d.ts, --, --))
+>error : Symbol(error, Decl(miembros.ts, 22, 5))
+>mensaje : Symbol(Error.message, Decl(lib.es5.d.ts, --, --))
+
+const pila: string | undefined = error.pila;
+>pila : Symbol(pila, Decl(miembros.ts, 24, 5))
+>error.pila : Symbol(Error.stack, Decl(lib.es5.d.ts, --, --))
+>error : Symbol(error, Decl(miembros.ts, 22, 5))
+>pila : Symbol(Error.stack, Decl(lib.es5.d.ts, --, --))
+
+const persona = { nombre: "Ana", edad: 3 };
+>persona : Symbol(persona, Decl(miembros.ts, 25, 5))
+>nombre : Symbol(nombre, Decl(miembros.ts, 25, 17))
+>edad : Symbol(edad, Decl(miembros.ts, 25, 32))
+
+const comoTexto: string = persona.aCadena();
+>comoTexto : Symbol(comoTexto, Decl(miembros.ts, 26, 5))
+>persona.aCadena : Symbol(Object.toString, Decl(lib.es5.d.ts, --, --))
+>persona : Symbol(persona, Decl(miembros.ts, 25, 5))
+>aCadena : Symbol(Object.toString, Decl(lib.es5.d.ts, --, --))
+
+const tienePropia: boolean = persona.tienePropiedadPropia("edad");
+>tienePropia : Symbol(tienePropia, Decl(miembros.ts, 27, 5))
+>persona.tienePropiedadPropia : Symbol(Object.hasOwnProperty, Decl(lib.es5.d.ts, --, --))
+>persona : Symbol(persona, Decl(miembros.ts, 25, 5))
+>tienePropiedadPropia : Symbol(Object.hasOwnProperty, Decl(lib.es5.d.ts, --, --))
+
+// Plain data keeps its keys as written, also words that are builtin elsewhere.
+const datos = { longitud: 3, pega: "no", nombre: "datos" };
+>datos : Symbol(datos, Decl(miembros.ts, 30, 5))
+>longitud : Symbol(longitud, Decl(miembros.ts, 30, 15))
+>pega : Symbol(pega, Decl(miembros.ts, 30, 28))
+>nombre : Symbol(nombre, Decl(miembros.ts, 30, 40))
+
+const longitudDeDatos: number = datos.longitud;
+>longitudDeDatos : Symbol(longitudDeDatos, Decl(miembros.ts, 31, 5))
+>datos.longitud : Symbol(longitud, Decl(miembros.ts, 30, 15))
+>datos : Symbol(datos, Decl(miembros.ts, 30, 5))
+>longitud : Symbol(longitud, Decl(miembros.ts, 30, 15))
+
+const pegaDeDatos: string = datos.pega;
+>pegaDeDatos : Symbol(pegaDeDatos, Decl(miembros.ts, 32, 5))
+>datos.pega : Symbol(pega, Decl(miembros.ts, 30, 28))
+>datos : Symbol(datos, Decl(miembros.ts, 30, 5))
+>pega : Symbol(pega, Decl(miembros.ts, 30, 28))
+
+const nombreDeDatos: string = persona.nombre;
+>nombreDeDatos : Symbol(nombreDeDatos, Decl(miembros.ts, 33, 5))
+>persona.nombre : Symbol(nombre, Decl(miembros.ts, 25, 17))
+>persona : Symbol(persona, Decl(miembros.ts, 25, 5))
+>nombre : Symbol(nombre, Decl(miembros.ts, 25, 17))
+
+// Type parameters resolve on their constraint, and `este` on the class.
+función primero<T extiende string[]>(lista: T): number { devuelve lista.longitud; }
+>primero : Symbol(primero, Decl(miembros.ts, 33, 45))
+>T : Symbol(T, Decl(miembros.ts, 36, 16))
+>lista : Symbol(lista, Decl(miembros.ts, 36, 37))
+>T : Symbol(T, Decl(miembros.ts, 36, 16))
+>lista.longitud : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+>lista : Symbol(lista, Decl(miembros.ts, 36, 37))
+>longitud : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+
+clase Caja {
+>Caja : Symbol(Caja, Decl(miembros.ts, 36, 83))
+
+    elementos: number[] = [];
+>elementos : Symbol(Caja.elementos, Decl(miembros.ts, 37, 12))
+
+    cuenta(): number { devuelve este.elementos.longitud; }
+>cuenta : Symbol(Caja.cuenta, Decl(miembros.ts, 38, 29))
+>este.elementos.longitud : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+>este.elementos : Symbol(Caja.elementos, Decl(miembros.ts, 37, 12))
+>este : Symbol(Caja, Decl(miembros.ts, 36, 83))
+>elementos : Symbol(Caja.elementos, Decl(miembros.ts, 37, 12))
+>longitud : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+}
+
+// Element access with a constant key, indexed access types, `in` and `borra`.
+const porClave: number = arr['longitud'];
+>porClave : Symbol(porClave, Decl(miembros.ts, 43, 5))
+>arr : Symbol(arr, Decl(miembros.ts, 4, 5))
+
+type Largo = number[]['longitud'];
+>Largo : Symbol(Largo, Decl(miembros.ts, 43, 41))
+
+const largoDeTipo: Largo = 1;
+>largoDeTipo : Symbol(largoDeTipo, Decl(miembros.ts, 45, 5))
+>Largo : Symbol(Largo, Decl(miembros.ts, 43, 41))
+
+const tieneLongitud: boolean = 'longitud' en arr;
+>tieneLongitud : Symbol(tieneLongitud, Decl(miembros.ts, 46, 5))
+>arr : Symbol(arr, Decl(miembros.ts, 4, 5))
+
+const opcional: { longitud?: number; mensaje?: string } = {};
+>opcional : Symbol(opcional, Decl(miembros.ts, 47, 5))
+>longitud : Symbol(longitud, Decl(miembros.ts, 47, 17))
+>mensaje : Symbol(mensaje, Decl(miembros.ts, 47, 36))
+
+borra opcional.longitud;
+>opcional.longitud : Symbol(longitud, Decl(miembros.ts, 47, 17))
+>opcional : Symbol(opcional, Decl(miembros.ts, 47, 5))
+>longitud : Symbol(longitud, Decl(miembros.ts, 47, 17))
+
+const errorParcial: Partial<Error> = {};
+>errorParcial : Symbol(errorParcial, Decl(miembros.ts, 49, 5))
+>Partial : Symbol(Partial, Decl(lib.es5.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+borra errorParcial.mensaje;
+>errorParcial.mensaje : Symbol(message, Decl(lib.es5.d.ts, --, --))
+>errorParcial : Symbol(errorParcial, Decl(miembros.ts, 49, 5))
+>mensaje : Symbol(message, Decl(lib.es5.d.ts, --, --))
+
+// Destructuring.
+const { longitud } = arr;
+>longitud : Symbol(longitud, Decl(miembros.ts, 53, 7))
+>arr : Symbol(arr, Decl(miembros.ts, 4, 5))
+
+const { longitud: n, pega } = arr;
+>n : Symbol(n, Decl(miembros.ts, 54, 7))
+>pega : Symbol(pega, Decl(miembros.ts, 54, 20))
+>arr : Symbol(arr, Decl(miembros.ts, 4, 5))
+
+const { mensaje: m, nombre: nombreDeError } = error;
+>m : Symbol(m, Decl(miembros.ts, 55, 7))
+>nombreDeError : Symbol(nombreDeError, Decl(miembros.ts, 55, 19))
+>error : Symbol(error, Decl(miembros.ts, 22, 5))
+
+const { longitud: l } = datos;
+>longitud : Symbol(longitud, Decl(miembros.ts, 30, 15))
+>l : Symbol(l, Decl(miembros.ts, 56, 7))
+>datos : Symbol(datos, Decl(miembros.ts, 30, 5))
+
+// Narrowing by a discriminant and by `in`.
+asinc función resultados(): Promesa<number> {
+>resultados : Symbol(resultados, Decl(miembros.ts, 56, 30))
+>Promesa : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+
+    const todas = espera Promesa.todasAsentadas([Promesa.resuelve(1)]);
+>todas : Symbol(todas, Decl(miembros.ts, 60, 9))
+>Promesa.todasAsentadas : Symbol(PromiseConstructor.allSettled, Decl(lib.es2020.promise.d.ts, --, --), Decl(lib.es2020.promise.d.ts, --, --))
+>Promesa : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+>todasAsentadas : Symbol(PromiseConstructor.allSettled, Decl(lib.es2020.promise.d.ts, --, --), Decl(lib.es2020.promise.d.ts, --, --))
+>Promesa.resuelve : Symbol(PromiseConstructor.resolve, Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --))
+>Promesa : Symbol(Promise, Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --), Decl(lib.es2018.promise.d.ts, --, --))
+>resuelve : Symbol(PromiseConstructor.resolve, Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --), Decl(lib.es2015.promise.d.ts, --, --))
+
+    sea suma = 0;
+>suma : Symbol(suma, Decl(miembros.ts, 61, 7))
+
+    por (const r de todas) {
+>r : Symbol(r, Decl(miembros.ts, 62, 14))
+>todas : Symbol(todas, Decl(miembros.ts, 60, 9))
+
+        si (r.estado === "fulfilled") {
+>r.estado : Symbol(status, Decl(lib.es2020.promise.d.ts, --, --), Decl(lib.es2020.promise.d.ts, --, --))
+>r : Symbol(r, Decl(miembros.ts, 62, 14))
+>estado : Symbol(status, Decl(lib.es2020.promise.d.ts, --, --), Decl(lib.es2020.promise.d.ts, --, --))
+
+            suma += r.valor;
+>suma : Symbol(suma, Decl(miembros.ts, 61, 7))
+>r.valor : Symbol(PromiseFulfilledResult.value, Decl(lib.es2020.promise.d.ts, --, --))
+>r : Symbol(r, Decl(miembros.ts, 62, 14))
+>valor : Symbol(PromiseFulfilledResult.value, Decl(lib.es2020.promise.d.ts, --, --))
+
+        } sino {
+            const razón: unknown = r.razón;
+>razón : Symbol(razón, Decl(miembros.ts, 66, 17))
+>r.razón : Symbol(PromiseRejectedResult.reason, Decl(lib.es2020.promise.d.ts, --, --))
+>r : Symbol(r, Decl(miembros.ts, 62, 14))
+>razón : Symbol(PromiseRejectedResult.reason, Decl(lib.es2020.promise.d.ts, --, --))
+        }
+    }
+    devuelve suma;
+>suma : Symbol(suma, Decl(miembros.ts, 61, 7))
+}
+función describe(x: string[] | { otro: number }): number {
+>describe : Symbol(describe, Decl(miembros.ts, 70, 1))
+>x : Symbol(x, Decl(miembros.ts, 71, 17))
+>otro : Symbol(otro, Decl(miembros.ts, 71, 32))
+
+    si ('longitud' en x) {
+>x : Symbol(x, Decl(miembros.ts, 71, 17))
+
+        devuelve x.longitud;
+>x.longitud : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+>x : Symbol(x, Decl(miembros.ts, 71, 17))
+>longitud : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+    }
+    devuelve x.otro;
+>x.otro : Symbol(otro, Decl(miembros.ts, 71, 32))
+>x : Symbol(x, Decl(miembros.ts, 71, 17))
+>otro : Symbol(otro, Decl(miembros.ts, 71, 32))
+}
+
+// Namespaces of the standard library, as values and as types.
+const formato: Intl.FormatoFechaHora = nuevo Intl.FormatoFechaHora("es");
+>formato : Symbol(formato, Decl(miembros.ts, 79, 5))
+>Intl : Symbol(Intl, Decl(lib.es5.d.ts, --, --), Decl(lib.es2016.intl.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2018.intl.d.ts, --, --), Decl(lib.es2019.intl.d.ts, --, --) ... and 7 more)
+>FormatoFechaHora : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+>Intl.FormatoFechaHora : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+>Intl : Symbol(Intl, Decl(lib.es5.d.ts, --, --), Decl(lib.es2016.intl.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2018.intl.d.ts, --, --), Decl(lib.es2019.intl.d.ts, --, --) ... and 7 more)
+>FormatoFechaHora : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+
+const reflejado: (string | symbol)[] = Refleja.clavesPropias({});
+>reflejado : Symbol(reflejado, Decl(miembros.ts, 80, 5))
+>Refleja.clavesPropias : Symbol(Reflect.ownKeys, Decl(lib.es2015.reflect.d.ts, --, --))
+>Refleja : Symbol(Reflect, Decl(lib.es2015.reflect.d.ts, --, --))
+>clavesPropias : Symbol(Reflect.ownKeys, Decl(lib.es2015.reflect.d.ts, --, --))
+
+=== ingles.ts ===
+// js-eng is unchanged.
+const arr: number[] = [1];
+>arr : Symbol(arr, Decl(ingles.ts, 1, 5))
+
+const length: number = arr.length;
+>length : Symbol(length, Decl(ingles.ts, 2, 5))
+>arr.length : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+>arr : Symbol(arr, Decl(ingles.ts, 1, 5))
+>length : Symbol(Array.length, Decl(lib.es5.d.ts, --, --))
+
+const data = { longitud: 1 };
+>data : Symbol(data, Decl(ingles.ts, 3, 5))
+>longitud : Symbol(longitud, Decl(ingles.ts, 3, 14))
+
+const longitud: number = data.longitud;
+>longitud : Symbol(longitud, Decl(ingles.ts, 4, 5))
+>data.longitud : Symbol(longitud, Decl(ingles.ts, 3, 14))
+>data : Symbol(data, Decl(ingles.ts, 3, 5))
+>longitud : Symbol(longitud, Decl(ingles.ts, 3, 14))
+

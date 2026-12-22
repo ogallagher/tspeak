@@ -50,7 +50,7 @@ exporta función calcula(formas: Forma[]): Resultado {
         }
     }
     por (const clave en { a: 1 }) {
-        total += clave.length;
+        total += clave.longitud;
     }
     mientras (cierto) {
         rompe;
@@ -75,7 +75,7 @@ exporta función calcula(formas: Forma[]): Resultado {
 }
 
 exporta asinc función* genera(): AsyncGenerator<number, vacío, unknown> {
-    cede espera Promesa.resolve(1);
+    cede espera Promesa.resuelve(1);
 }
 
 const objeto: { clave?: number, función: number, devuelve: number } = { clave: 1, función: 2, devuelve: 3 };

@@ -9,10 +9,10 @@ función declaración() {
 >flecha : Symbol(flecha, Decl(spa.ts, 2, 9))
 >argumentos : Symbol(arguments)
 
-    devuelve argumentos.length + flecha();
->argumentos.length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+    devuelve argumentos.longitud + flecha();
+>argumentos.longitud : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
 >argumentos : Symbol(arguments)
->length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+>longitud : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
 >flecha : Symbol(flecha, Decl(spa.ts, 2, 9))
 }
 const expresión = función () { devuelve argumentos[0]; };
@@ -22,20 +22,20 @@ const expresión = función () { devuelve argumentos[0]; };
 clase Clase {
 >Clase : Symbol(Clase, Decl(spa.ts, 5, 57))
 
-    constructor() { argumentos.length; }
->argumentos.length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+    constructor() { argumentos.longitud; }
+>argumentos.longitud : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
 >argumentos : Symbol(arguments)
->length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+>longitud : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
 
     método() { devuelve argumentos; }
->método : Symbol(Clase.método, Decl(spa.ts, 7, 40))
+>método : Symbol(Clase.método, Decl(spa.ts, 7, 42))
 >argumentos : Symbol(arguments)
 
-    ten valor() { devuelve argumentos.length; }
+    ten valor() { devuelve argumentos.longitud; }
 >valor : Symbol(Clase.valor, Decl(spa.ts, 8, 37))
->argumentos.length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+>argumentos.longitud : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
 >argumentos : Symbol(arguments)
->length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+>longitud : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
 }
 
 // A property name is as written.
@@ -46,13 +46,13 @@ función propiedades() {
 >caja : Symbol(caja, Decl(spa.ts, 14, 9))
 >argumentos : Symbol(argumentos, Decl(spa.ts, 14, 18))
 
-    const largo: number = caja.argumentos.length;
+    const largo: number = caja.argumentos.longitud;
 >largo : Symbol(largo, Decl(spa.ts, 15, 9))
->caja.argumentos.length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+>caja.argumentos.longitud : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
 >caja.argumentos : Symbol(argumentos, Decl(spa.ts, 14, 18))
 >caja : Symbol(caja, Decl(spa.ts, 14, 9))
 >argumentos : Symbol(argumentos, Decl(spa.ts, 14, 18))
->length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+>longitud : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
 
     caja.arguments;
 >caja : Symbol(caja, Decl(spa.ts, 14, 9))
@@ -69,10 +69,10 @@ función parámetro(arguments: string) {
 >parámetro : Symbol(parámetro, Decl(spa.ts, 18, 1))
 >arguments : Symbol(arguments, Decl(spa.ts, 21, 18))
 
-    devuelve arguments.trim();
->arguments.trim : Symbol(String.trim, Decl(lib.es5.d.ts, --, --))
+    devuelve arguments.recorta();
+>arguments.recorta : Symbol(String.trim, Decl(lib.es5.d.ts, --, --))
 >arguments : Symbol(arguments, Decl(spa.ts, 21, 18))
->trim : Symbol(String.trim, Decl(lib.es5.d.ts, --, --))
+>recorta : Symbol(String.trim, Decl(lib.es5.d.ts, --, --))
 }
 función local() {
 >local : Symbol(local, Decl(spa.ts, 23, 1))
@@ -80,10 +80,10 @@ función local() {
     const arguments = "a";
 >arguments : Symbol(arguments, Decl(spa.ts, 25, 9))
 
-    devuelve () => arguments.trim();
->arguments.trim : Symbol(String.trim, Decl(lib.es5.d.ts, --, --))
+    devuelve () => arguments.recorta();
+>arguments.recorta : Symbol(String.trim, Decl(lib.es5.d.ts, --, --))
 >arguments : Symbol(arguments, Decl(spa.ts, 25, 9))
->trim : Symbol(String.trim, Decl(lib.es5.d.ts, --, --))
+>recorta : Symbol(String.trim, Decl(lib.es5.d.ts, --, --))
 }
 función libre() {
 >libre : Symbol(libre, Decl(spa.ts, 27, 1))
@@ -129,10 +129,10 @@ argumentos;
 función variadica() {
 >variadica : Symbol(variadica, Decl(spa.js, 0, 0))
 
-    devuelve argumentos.length;
->argumentos.length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+    devuelve argumentos.longitud;
+>argumentos.longitud : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
 >argumentos : Symbol(arguments)
->length : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
+>longitud : Symbol(IArguments.length, Decl(lib.es5.d.ts, --, --))
 }
 /** @param {...number} valores */
 función noVariadica() {

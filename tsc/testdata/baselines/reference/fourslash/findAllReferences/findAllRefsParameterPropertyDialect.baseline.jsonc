@@ -1,0 +1,85 @@
+// === findAllReferences ===
+// === /clases.ts ===
+// //# sourceDialect=js-spa
+// exporta {};
+// 
+// clase Caja {
+//   constructor(público /*FIND ALL REFS*/valor: number) {
+//     valor++;
+//   }
+// }
+// --- (line: 9) skipped ---
+
+
+
+// === findAllReferences ===
+// === /clases.ts ===
+// //# sourceDialect=js-spa
+// exporta {};
+// 
+// clase Caja {
+//   constructor(público [|valor|]: number) {
+//     /*FIND ALL REFS*/[|valor|]++;
+//   }
+// }
+// nuevo Caja(1).valor;
+// --- (line: 10) skipped ---
+
+
+
+// === findAllReferences ===
+// === /clases.ts ===
+// --- (line: 5) skipped ---
+//     valor++;
+//   }
+// }
+// nuevo Caja(1)./*FIND ALL REFS*/valor;
+// 
+// clase MiError extiende Error {
+//   constructor(override mensaje: string) {
+// --- (line: 13) skipped ---
+
+
+
+// === findAllReferences ===
+// === /clases.ts ===
+// --- (line: 8) skipped ---
+// nuevo Caja(1).valor;
+// 
+// clase MiError extiende Error {
+//   constructor(override /*FIND ALL REFS*/[|mensaje|]: string) {
+//     super([|mensaje|]);
+//   }
+// }
+// nuevo MiError("x").[|mensaje|];
+// 
+
+
+
+// === findAllReferences ===
+// === /clases.ts ===
+// --- (line: 8) skipped ---
+// nuevo Caja(1).valor;
+// 
+// clase MiError extiende Error {
+//   constructor(override [|mensaje|]: string) {
+//     super(/*FIND ALL REFS*/[|mensaje|]);
+//   }
+// }
+// nuevo MiError("x").mensaje;
+// 
+
+
+
+// === findAllReferences ===
+// === /clases.ts ===
+// --- (line: 8) skipped ---
+// nuevo Caja(1).valor;
+// 
+// clase MiError extiende Error {
+//   constructor(override [|mensaje|]: string) {
+//     super([|mensaje|]);
+//   }
+// }
+// nuevo MiError("x")./*FIND ALL REFS*/[|mensaje|];
+// 

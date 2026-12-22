@@ -63,23 +63,23 @@ función Objetivo() {
 >dest : Symbol(Objetivo, Decl(pseudo.ts, 11, 25))
 >indefinido : Symbol(undefined)
 }
-por (const x de [1, 2]) { x.toFixed(); }
+por (const x de [1, 2]) { x.aFijo(); }
 >x : Symbol(x, Decl(pseudo.ts, 16, 10))
->x.toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+>x.aFijo : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
 >x : Symbol(x, Decl(pseudo.ts, 16, 10))
->toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+>aFijo : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
 
 asinc función recorre(xs: AsyncIterable<number>) {
->recorre : Symbol(recorre, Decl(pseudo.ts, 16, 40))
+>recorre : Symbol(recorre, Decl(pseudo.ts, 16, 38))
 >xs : Symbol(xs, Decl(pseudo.ts, 17, 22))
 >AsyncIterable : Symbol(AsyncIterable, Decl(lib.es2018.asynciterable.d.ts, --, --))
 
-    por espera (const x de xs) { x.toFixed(); }
+    por espera (const x de xs) { x.aFijo(); }
 >x : Symbol(x, Decl(pseudo.ts, 18, 21))
 >xs : Symbol(xs, Decl(pseudo.ts, 17, 22))
->x.toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+>x.aFijo : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
 >x : Symbol(x, Decl(pseudo.ts, 18, 21))
->toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+>aFijo : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
 }
 
 // Outside their grammar positions, they are identifiers and property names.
@@ -148,12 +148,12 @@ clase Base {
     "constructor"(público valor: number) {}
 >valor : Symbol(Base.valor, Decl(pseudo.ts, 31, 18))
 }
-nuevo Base(1).valor.toFixed();
->nuevo Base(1).valor.toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+nuevo Base(1).valor.aFijo();
+>nuevo Base(1).valor.aFijo : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
 >nuevo Base(1).valor : Symbol(Base.valor, Decl(pseudo.ts, 31, 18))
 >Base : Symbol(Base, Decl(pseudo.ts, 28, 45))
 >valor : Symbol(Base.valor, Decl(pseudo.ts, 31, 18))
->toFixed : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
+>aFijo : Symbol(Number.toFixed, Decl(lib.es5.d.ts, --, --))
 
 === pseudo.js ===
 //# sourceDialect=js-spa

@@ -1,0 +1,24 @@
+//// [tests/cases/compiler/sourceDialectConsole.ts] ////
+
+=== consola.ts ===
+//# sourceDialect=js-spa
+exporta {};
+
+consola.reg("hola");
+>consola.reg : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+>consola : Symbol(console, Decl(lib.dom.d.ts, --, --))
+>reg : Symbol(Console.log, Decl(lib.dom.d.ts, --, --))
+
+consola.advierte("cuidado");
+>consola.advierte : Symbol(Console.warn, Decl(lib.dom.d.ts, --, --))
+>consola : Symbol(console, Decl(lib.dom.d.ts, --, --))
+>advierte : Symbol(Console.warn, Decl(lib.dom.d.ts, --, --))
+
+consola.error("mal");
+>consola.error : Symbol(Console.error, Decl(lib.dom.d.ts, --, --))
+>consola : Symbol(console, Decl(lib.dom.d.ts, --, --))
+>error : Symbol(Console.error, Decl(lib.dom.d.ts, --, --))
+
+consola.log("custom");
+>consola : Symbol(console, Decl(lib.dom.d.ts, --, --))
+

@@ -1,0 +1,40 @@
+//// [tests/cases/compiler/sourceDialectClassMembersErrors.ts] ////
+
+=== clases.ts ===
+//# sourceDialect=js-spa
+exporta {};
+
+// The canonical name is a custom name on a builtin base, so it overrides nothing.
+clase Pila extiende Arreglo<number> {
+>Pila : Symbol(Pila, Decl(clases.ts, 1, 11))
+>Arreglo : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 4 more)
+
+    override push(x: number): number { devuelve 0; }
+>push : Symbol(Pila.push, Decl(clases.ts, 4, 37))
+>x : Symbol(x, Decl(clases.ts, 5, 18))
+
+    pega(...elementos: number[]): number { devuelve 0; }
+>pega : Symbol(Pila.pega, Decl(clases.ts, 5, 52))
+>elementos : Symbol(elementos, Decl(clases.ts, 6, 9))
+}
+
+// Overrides are checked by canonical names.
+clase MiError extiende Error {
+>MiError : Symbol(MiError, Decl(clases.ts, 7, 1))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+
+    override mensaje = 1;
+>mensaje : Symbol(MiError.mensaje, Decl(clases.ts, 10, 30))
+}
+
+// Circular bases.
+clase A extiende B { longitud = 1; }
+>A : Symbol(A, Decl(clases.ts, 12, 1))
+>B : Symbol(B, Decl(clases.ts, 15, 36))
+>longitud : Symbol(A.longitud, Decl(clases.ts, 15, 20))
+
+clase B extiende A { pega() {} }
+>B : Symbol(B, Decl(clases.ts, 15, 36))
+>A : Symbol(A, Decl(clases.ts, 12, 1))
+>pega : Symbol(B.pega, Decl(clases.ts, 16, 20))
+

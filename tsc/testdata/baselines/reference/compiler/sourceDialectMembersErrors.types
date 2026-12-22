@@ -1,0 +1,95 @@
+//// [tests/cases/compiler/sourceDialectMembersErrors.ts] ////
+
+=== errores.ts ===
+//# sourceDialect=js-spa
+exporta {};
+
+const arr: number[] = [1, 2, 3];
+>arr : number[]
+>[1, 2, 3] : number[]
+>1 : 1
+>2 : 2
+>3 : 3
+
+arr.length;
+>arr.length : any
+>arr : number[]
+>length : any
+
+arr.push(4);
+>arr.push(4) : any
+>arr.push : any
+>arr : number[]
+>push : any
+>4 : 4
+
+arr['length'];
+>arr['length'] : any
+>arr : number[]
+>'length' : "length"
+
+const { length } = arr;
+>length : any
+>arr : number[]
+
+Arreglo.from([1]);
+>Arreglo.from([1]) : any
+>Arreglo.from : any
+>Arreglo : ArrayConstructor
+>from : any
+>[1] : number[]
+>1 : 1
+
+nuevo Error("x").message;
+>nuevo Error("x").message : any
+>nuevo Error("x") : Error
+>Error : ErrorConstructor
+>"x" : "x"
+>message : any
+
+// Misspelled names are compared with the dialect's spellings.
+arr.pegar(4);
+>arr.pegar(4) : any
+>arr.pegar : any
+>arr : number[]
+>pegar : any
+>4 : 4
+
+"abc".aMayusculas();
+>"abc".aMayusculas() : any
+>"abc".aMayusculas : any
+>"abc" : "abc"
+>aMayusculas : any
+
+// Plain data has no builtin `longitud`.
+const datos = { nombre: "Ana" };
+>datos : { nombre: string; }
+>{ nombre: "Ana" } : { nombre: string; }
+>nombre : string
+>"Ana" : "Ana"
+
+datos.longitud;
+>datos.longitud : any
+>datos : { nombre: string; }
+>longitud : any
+
+// A word that is builtin on only some members of a union is an error until narrowed.
+declare const unión: number[] | { longitud: string };
+>unión : number[] | { longitud: string; }
+>longitud : string
+
+unión.longitud;
+>unión.longitud : any
+>unión : number[] | { longitud: string; }
+>longitud : any
+
+// Namespaces of the standard library.
+const formato: Intl.DateTimeFormat = nuevo Intl.FormatoFechaHora("es");
+>formato : Intl.DateTimeFormat
+>Intl : any
+>nuevo Intl.FormatoFechaHora("es") : Intl.DateTimeFormat
+>Intl.FormatoFechaHora : Intl.DateTimeFormatConstructor
+>Intl : typeof Intl
+>FormatoFechaHora : Intl.DateTimeFormatConstructor
+>"es" : "es"
+

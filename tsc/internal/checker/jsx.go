@@ -449,7 +449,7 @@ func (c *Checker) elaborateIterableOrArrayLikeTargetElementwise(iterator iter.Se
 		if sourcePropType == nil {
 			continue
 		}
-		propName := c.getPropertyNameFromIndex(nameType, nil /*accessNode*/)
+		propName := c.getPropertyNameFromIndex(nameType, nil /*accessNode*/, nil /*objectType*/)
 		if !c.checkTypeRelatedTo(sourcePropType, targetPropType, relation, nil /*errorNode*/) {
 			elaborated := next != nil && c.elaborateError(next, sourcePropType, targetPropType, relation, nil /*headMessage*/, diagnosticOutput)
 			reportedError = true

@@ -12,16 +12,16 @@ función llama(retorno, texto) {
 >retorno : (n: number) => void
 >texto : string | null
 
-    retorno(texto === nulo ? 0 : texto.length);
->retorno(texto === nulo ? 0 : texto.length) : void
+    retorno(texto === nulo ? 0 : texto.longitud);
+>retorno(texto === nulo ? 0 : texto.longitud) : void
 >retorno : (n: number) => void
->texto === nulo ? 0 : texto.length : number
+>texto === nulo ? 0 : texto.longitud : number
 >texto === nulo : boolean
 >texto : string | null
 >0 : 0
->texto.length : number
+>texto.longitud : number
 >texto : string
->length : number
+>longitud : number
 
     devuelve cierto;
 >cierto : true

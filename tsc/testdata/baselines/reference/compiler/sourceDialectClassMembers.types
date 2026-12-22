@@ -1,0 +1,223 @@
+//// [tests/cases/compiler/sourceDialectClassMembers.ts] ////
+
+=== clases.ts ===
+//# sourceDialect=js-spa
+exporta {};
+
+clase Pila extiende Arreglo<number> {
+>Pila : Pila
+>Arreglo : number[]
+
+    override pega(...elementos: number[]): number { devuelve super.pega(...elementos); }
+>pega : (...elementos: number[]) => number
+>elementos : number[]
+>super.pega(...elementos) : number
+>super.pega : (...items: number[]) => number
+>super : number[]
+>pega : (...items: number[]) => number
+>...elementos : number
+>elementos : number[]
+
+    override despega(): number | undefined { devuelve super.despega(); }
+>despega : () => number | undefined
+>super.despega() : number | undefined
+>super.despega : () => number | undefined
+>super : number[]
+>despega : () => number | undefined
+
+    cima(): number | undefined { devuelve este[este.longitud - 1]; }
+>cima : () => number | undefined
+>este[este.longitud - 1] : number
+>este : this
+>este.longitud - 1 : number
+>este.longitud : number
+>este : this
+>longitud : number
+>1 : 1
+}
+const pila = nuevo Pila();
+>pila : Pila
+>nuevo Pila() : Pila
+>Pila : typeof Pila
+
+pila.pega(1);
+>pila.pega(1) : number
+>pila.pega : (...elementos: number[]) => number
+>pila : Pila
+>pega : (...elementos: number[]) => number
+>1 : 1
+
+const cima: number | undefined = pila.cima();
+>cima : number | undefined
+>pila.cima() : number | undefined
+>pila.cima : () => number | undefined
+>pila : Pila
+>cima : () => number | undefined
+
+const largo: number = pila.longitud;
+>largo : number
+>pila.longitud : number
+>pila : Pila
+>longitud : number
+
+const comoArreglo: number[] = pila;
+>comoArreglo : number[]
+>pila : Pila
+
+clase MiError extiende Error {
+>MiError : MiError
+>Error : Error
+
+    override nombre = "MiError";
+>nombre : string
+>"MiError" : "MiError"
+
+    constructor(override mensaje: string) { super(mensaje); }
+>mensaje : string
+>super(mensaje) : void
+>super : ErrorConstructor
+>mensaje : string
+}
+const error = nuevo MiError("x");
+>error : MiError
+>nuevo MiError("x") : MiError
+>MiError : typeof MiError
+>"x" : "x"
+
+const nombre: string = error.nombre;
+>nombre : string
+>error.nombre : string
+>error : MiError
+>nombre : string
+
+const deError: Error = error;
+>deError : Error
+>error : MiError
+
+// Generic bases.
+clase Lista<T> extiende Arreglo<T> {
+>Lista : Lista<T>
+>Arreglo : T[]
+
+    override incluye(x: T): boolean { devuelve super.incluye(x); }
+>incluye : (x: T) => boolean
+>x : T
+>super.incluye(x) : boolean
+>super.incluye : (searchElement: T, fromIndex?: number) => boolean
+>super : T[]
+>incluye : (searchElement: T, fromIndex?: number) => boolean
+>x : T
+}
+const incluye: boolean = nuevo Lista<string>().incluye("a");
+>incluye : boolean
+>nuevo Lista<string>().incluye("a") : boolean
+>nuevo Lista<string>().incluye : (x: string) => boolean
+>nuevo Lista<string>() : Lista<string>
+>Lista : typeof Lista
+>incluye : (x: string) => boolean
+>"a" : "a"
+
+// Static members are resolved on the base constructor.
+clase MiFecha extiende Fecha {
+>MiFecha : MiFecha
+>Fecha : Date
+
+    estático override ahora(): number { devuelve 0; }
+>ahora : () => number
+>0 : 0
+
+    estático hoy(): MiFecha { devuelve nuevo MiFecha(MiFecha.ahora()); }
+>hoy : () => MiFecha
+>nuevo MiFecha(MiFecha.ahora()) : MiFecha
+>MiFecha : typeof MiFecha
+>MiFecha.ahora() : number
+>MiFecha.ahora : () => number
+>MiFecha : typeof MiFecha
+>ahora : () => number
+}
+const ahora: number = MiFecha.ahora();
+>ahora : number
+>MiFecha.ahora() : number
+>MiFecha.ahora : () => number
+>MiFecha : typeof MiFecha
+>ahora : () => number
+
+// Class expressions, and bases that are not builtin.
+const Conjunto2 = clase extiende Conjunto<number> {
+>Conjunto2 : typeof Conjunto2
+>clase extiende Conjunto<number> {    override agrega(x: number): este { devuelve super.agrega(x); }} : typeof Conjunto2
+>Conjunto : Set<number>
+
+    override agrega(x: number): este { devuelve super.agrega(x); }
+>agrega : (x: number) => this
+>x : number
+>super.agrega(x) : this
+>super.agrega : (value: number) => this
+>super : Set<number>
+>agrega : (value: number) => this
+>x : number
+
+};
+clase Base { longitud = 1; }
+>Base : Base
+>longitud : number
+>1 : 1
+
+clase Derivada extiende Base { override longitud = 2; }
+>Derivada : Derivada
+>Base : Base
+>longitud : number
+>2 : 2
+
+clase Sola { longitud = 1; pega(): vacío {} }
+>Sola : Sola
+>longitud : number
+>1 : 1
+>pega : () => void
+
+const deSola: number = nuevo Sola().longitud;
+>deSola : number
+>nuevo Sola().longitud : number
+>nuevo Sola() : Sola
+>Sola : typeof Sola
+>longitud : number
+
+// A member of a class without a builtin base is as written.
+clase SinBase {
+>SinBase : SinBase
+
+    mensaje = "propio";
+>mensaje : string
+>"propio" : "propio"
+}
+const deSinBase: string = nuevo SinBase().mensaje;
+>deSinBase : string
+>nuevo SinBase().mensaje : string
+>nuevo SinBase() : SinBase
+>SinBase : typeof SinBase
+>mensaje : string
+
+=== ingles.ts ===
+// js-eng reads the overrides by their canonical names.
+class Stack extends Array<number> {
+>Stack : Stack
+>Array : number[]
+
+    override push(...items: number[]): number { return super.push(...items); }
+>push : (...items: number[]) => number
+>items : number[]
+>super.push(...items) : number
+>super.push : (...items: number[]) => number
+>super : number[]
+>push : (...items: number[]) => number
+>...items : number
+>items : number[]
+}
+new Stack().push(1);
+>new Stack().push(1) : number
+>new Stack().push : (...items: number[]) => number
+>new Stack() : Stack
+>Stack : typeof Stack
+>push : (...items: number[]) => number
+>1 : 1
+

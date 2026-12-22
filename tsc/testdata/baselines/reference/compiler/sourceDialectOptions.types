@@ -1,0 +1,174 @@
+//// [tests/cases/compiler/sourceDialectOptions.ts] ////
+
+=== opciones.ts ===
+//# sourceDialect=js-spa
+exporta {};
+
+const formato = nuevo Intl.FormatoFechaHora("es", { zonaHoraria: "UTC", estiloFecha: "short" });
+>formato : Intl.DateTimeFormat
+>nuevo Intl.FormatoFechaHora("es", { zonaHoraria: "UTC", estiloFecha: "short" }) : Intl.DateTimeFormat
+>Intl.FormatoFechaHora : Intl.DateTimeFormatConstructor
+>Intl : typeof Intl
+>FormatoFechaHora : Intl.DateTimeFormatConstructor
+>"es" : "es"
+>{ zonaHoraria: "UTC", estiloFecha: "short" } : { zonaHoraria: string; estiloFecha: "short"; }
+>zonaHoraria : string
+>"UTC" : "UTC"
+>estiloFecha : "short"
+>"short" : "short"
+
+const zona: string = formato.opcionesResueltas().zonaHoraria;
+>zona : string
+>formato.opcionesResueltas().zonaHoraria : string
+>formato.opcionesResueltas() : Intl.ResolvedDateTimeFormatOptions
+>formato.opcionesResueltas : () => Intl.ResolvedDateTimeFormatOptions
+>formato : Intl.DateTimeFormat
+>opcionesResueltas : () => Intl.ResolvedDateTimeFormatOptions
+>zonaHoraria : string
+
+const opciones = { zonaHoraria: "UTC" };
+>opciones : { zonaHoraria: string; }
+>{ zonaHoraria: "UTC" } : { zonaHoraria: string; }
+>zonaHoraria : string
+>"UTC" : "UTC"
+
+nuevo Intl.FormatoFechaHora("es", opciones);
+>nuevo Intl.FormatoFechaHora("es", opciones) : Intl.DateTimeFormat
+>Intl.FormatoFechaHora : Intl.DateTimeFormatConstructor
+>Intl : typeof Intl
+>FormatoFechaHora : Intl.DateTimeFormatConstructor
+>"es" : "es"
+>opciones : { zonaHoraria: string; }
+
+const declaradas: Intl.DateTimeFormatOptions = { horas12: cierto };
+>declaradas : Intl.DateTimeFormatOptions
+>Intl : any
+>{ horas12: cierto } : { horas12: true; }
+>horas12 : true
+>cierto : true
+
+const horas12: boolean | undefined = declaradas.horas12;
+>horas12 : boolean | undefined
+>declaradas.horas12 : boolean | undefined
+>declaradas : Intl.DateTimeFormatOptions
+>horas12 : boolean | undefined
+
+const números = nuevo Intl.FormatoNúmero("es", { estilo: "currency", moneda: "EUR", máximoDígitosFracción: 2 });
+>números : Intl.NumberFormat
+>nuevo Intl.FormatoNúmero("es", { estilo: "currency", moneda: "EUR", máximoDígitosFracción: 2 }) : Intl.NumberFormat
+>Intl.FormatoNúmero : Intl.NumberFormatConstructor
+>Intl : typeof Intl
+>FormatoNúmero : Intl.NumberFormatConstructor
+>"es" : "es"
+>{ estilo: "currency", moneda: "EUR", máximoDígitosFracción: 2 } : { estilo: "currency"; moneda: string; máximoDígitosFracción: number; }
+>estilo : "currency"
+>"currency" : "currency"
+>moneda : string
+>"EUR" : "EUR"
+>máximoDígitosFracción : number
+>2 : 2
+
+const conCausa = nuevo Error("x", { causa: 1 });
+>conCausa : Error
+>nuevo Error("x", { causa: 1 }) : Error
+>Error : ErrorConstructor
+>"x" : "x"
+>{ causa: 1 } : { causa: number; }
+>causa : number
+>1 : 1
+
+const causa: unknown = conCausa.causa;
+>causa : unknown
+>conCausa.causa : unknown
+>conCausa : Error
+>causa : unknown
+
+const deArrayLike: number[] = Arreglo.desde({ longitud: 2 }, (_, i) => i);
+>deArrayLike : number[]
+>Arreglo.desde({ longitud: 2 }, (_, i) => i) : number[]
+>Arreglo.desde : { <T>(arrayLike: ArrayLike<T>): T[]; <T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[]; <T>(iterable: Iterable<T> | ArrayLike<T>): T[]; <T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[]; }
+>Arreglo : ArrayConstructor
+>desde : { <T>(arrayLike: ArrayLike<T>): T[]; <T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[]; <T>(iterable: Iterable<T> | ArrayLike<T>): T[]; <T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[]; }
+>{ longitud: 2 } : { longitud: number; }
+>longitud : number
+>2 : 2
+>(_, i) => i : (_: unknown, i: number) => number
+>_ : unknown
+>i : number
+>i : number
+
+const crudo: string = Cadena.crudo({ crudo: ["a", "b"] }, 1);
+>crudo : string
+>Cadena.crudo({ crudo: ["a", "b"] }, 1) : string
+>Cadena.crudo : (template: { raw: readonly string[] | ArrayLike<string>; }, ...substitutions: any[]) => string
+>Cadena : StringConstructor
+>crudo : (template: { raw: readonly string[] | ArrayLike<string>; }, ...substitutions: any[]) => string
+>{ crudo: ["a", "b"] } : { crudo: string[]; }
+>crudo : string[]
+>["a", "b"] : string[]
+>"a" : "a"
+>"b" : "b"
+>1 : 1
+
+// Errors: an option spelled the English way is a custom name, and option types are checked.
+nuevo Intl.FormatoFechaHora("es", { timeZone: "UTC" });
+>nuevo Intl.FormatoFechaHora("es", { timeZone: "UTC" }) : Intl.DateTimeFormat
+>Intl.FormatoFechaHora : Intl.DateTimeFormatConstructor
+>Intl : typeof Intl
+>FormatoFechaHora : Intl.DateTimeFormatConstructor
+>"es" : "es"
+>{ timeZone: "UTC" } : { timeZone: string; }
+>timeZone : string
+>"UTC" : "UTC"
+
+nuevo Intl.FormatoFechaHora("es", { zonaHoraria: 1 });
+>nuevo Intl.FormatoFechaHora("es", { zonaHoraria: 1 }) : Intl.DateTimeFormat
+>Intl.FormatoFechaHora : Intl.DateTimeFormatConstructor
+>Intl : typeof Intl
+>FormatoFechaHora : Intl.DateTimeFormatConstructor
+>"es" : "es"
+>{ zonaHoraria: 1 } : { zonaHoraria: number; }
+>zonaHoraria : number
+>1 : 1
+
+nuevo Intl.FormatoFechaHora("es", { estiloFecha: "corto" });
+>nuevo Intl.FormatoFechaHora("es", { estiloFecha: "corto" }) : Intl.DateTimeFormat
+>Intl.FormatoFechaHora : Intl.DateTimeFormatConstructor
+>Intl : typeof Intl
+>FormatoFechaHora : Intl.DateTimeFormatConstructor
+>"es" : "es"
+>{ estiloFecha: "corto" } : { estiloFecha: "corto"; }
+>estiloFecha : "corto"
+>"corto" : "corto"
+
+Arreglo.desde({ length: 2 });
+>Arreglo.desde({ length: 2 }) : unknown[]
+>Arreglo.desde : { <T>(arrayLike: ArrayLike<T>): T[]; <T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[]; <T>(iterable: Iterable<T> | ArrayLike<T>): T[]; <T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[]; }
+>Arreglo : ArrayConstructor
+>desde : { <T>(arrayLike: ArrayLike<T>): T[]; <T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[]; <T>(iterable: Iterable<T> | ArrayLike<T>): T[]; <T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[]; }
+>{ length: 2 } : { length: number; }
+>length : number
+>2 : 2
+
+=== ingles.ts ===
+// js-eng uses the canonical names, and the js-spa spellings are ordinary keys there.
+new Intl.DateTimeFormat("es", { timeZone: "UTC" });
+>new Intl.DateTimeFormat("es", { timeZone: "UTC" }) : Intl.DateTimeFormat
+>Intl.DateTimeFormat : Intl.DateTimeFormatConstructor
+>Intl : typeof Intl
+>DateTimeFormat : Intl.DateTimeFormatConstructor
+>"es" : "es"
+>{ timeZone: "UTC" } : { timeZone: string; }
+>timeZone : string
+>"UTC" : "UTC"
+
+new Intl.DateTimeFormat("es", { zonaHoraria: "UTC" });
+>new Intl.DateTimeFormat("es", { zonaHoraria: "UTC" }) : Intl.DateTimeFormat
+>Intl.DateTimeFormat : Intl.DateTimeFormatConstructor
+>Intl : typeof Intl
+>DateTimeFormat : Intl.DateTimeFormatConstructor
+>"es" : "es"
+>{ zonaHoraria: "UTC" } : { zonaHoraria: string; }
+>zonaHoraria : string
+>"UTC" : "UTC"
+

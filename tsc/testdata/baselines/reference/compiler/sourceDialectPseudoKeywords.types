@@ -69,27 +69,27 @@ función Objetivo() {
 >dest : () => boolean
 >indefinido : undefined
 }
-por (const x de [1, 2]) { x.toFixed(); }
+por (const x de [1, 2]) { x.aFijo(); }
 >x : number
 >[1, 2] : number[]
 >1 : 1
 >2 : 2
->x.toFixed() : string
->x.toFixed : (fractionDigits?: number) => string
+>x.aFijo() : string
+>x.aFijo : (fractionDigits?: number) => string
 >x : number
->toFixed : (fractionDigits?: number) => string
+>aFijo : (fractionDigits?: number) => string
 
 asinc función recorre(xs: AsyncIterable<number>) {
 >recorre : (xs: AsyncIterable<number>) => Promise<void>
 >xs : AsyncIterable<number>
 
-    por espera (const x de xs) { x.toFixed(); }
+    por espera (const x de xs) { x.aFijo(); }
 >x : number
 >xs : AsyncIterable<number>
->x.toFixed() : string
->x.toFixed : (fractionDigits?: number) => string
+>x.aFijo() : string
+>x.aFijo : (fractionDigits?: number) => string
 >x : number
->toFixed : (fractionDigits?: number) => string
+>aFijo : (fractionDigits?: number) => string
 }
 
 // Outside their grammar positions, they are identifiers and property names.
@@ -179,15 +179,15 @@ clase Base {
     "constructor"(público valor: number) {}
 >valor : number
 }
-nuevo Base(1).valor.toFixed();
->nuevo Base(1).valor.toFixed() : string
->nuevo Base(1).valor.toFixed : (fractionDigits?: number) => string
+nuevo Base(1).valor.aFijo();
+>nuevo Base(1).valor.aFijo() : string
+>nuevo Base(1).valor.aFijo : (fractionDigits?: number) => string
 >nuevo Base(1).valor : number
 >nuevo Base(1) : Base
 >Base : typeof Base
 >1 : 1
 >valor : number
->toFixed : (fractionDigits?: number) => string
+>aFijo : (fractionDigits?: number) => string
 
 === pseudo.js ===
 //# sourceDialect=js-spa

@@ -1,0 +1,34 @@
+//// [tests/cases/compiler/sourceDialectConsole.ts] ////
+
+=== consola.ts ===
+//# sourceDialect=js-spa
+exporta {};
+
+consola.reg("hola");
+>consola.reg("hola") : void
+>consola.reg : (...data: any[]) => void
+>consola : Console
+>reg : (...data: any[]) => void
+>"hola" : "hola"
+
+consola.advierte("cuidado");
+>consola.advierte("cuidado") : void
+>consola.advierte : (...data: any[]) => void
+>consola : Console
+>advierte : (...data: any[]) => void
+>"cuidado" : "cuidado"
+
+consola.error("mal");
+>consola.error("mal") : void
+>consola.error : (...data: any[]) => void
+>consola : Console
+>error : (...data: any[]) => void
+>"mal" : "mal"
+
+consola.log("custom");
+>consola.log("custom") : any
+>consola.log : any
+>consola : Console
+>log : any
+>"custom" : "custom"
+

@@ -1,0 +1,427 @@
+//// [tests/cases/compiler/sourceDialectMembers.ts] ////
+
+=== miembros.ts ===
+//# sourceDialect=js-spa
+exporta {};
+
+// Builtin objects and their instances.
+const arr: number[] = [1, 2, 3];
+>arr : number[]
+>[1, 2, 3] : number[]
+>1 : 1
+>2 : 2
+>3 : 3
+
+const largo: number = arr.longitud;
+>largo : number
+>arr.longitud : number
+>arr : number[]
+>longitud : number
+
+arr.pega(4);
+>arr.pega(4) : number
+>arr.pega : (...items: number[]) => number
+>arr : number[]
+>pega : (...items: number[]) => number
+>4 : 4
+
+const dobles: number[] = arr.mapea(x => x * 2).filtra(x => x > 2);
+>dobles : number[]
+>arr.mapea(x => x * 2).filtra(x => x > 2) : number[]
+>arr.mapea(x => x * 2).filtra : { <S extends number>(predicate: (value: number, index: number, array: number[]) => value is S, thisArg?: any): S[]; (predicate: (value: number, index: number, array: number[]) => unknown, thisArg?: any): number[]; }
+>arr.mapea(x => x * 2) : number[]
+>arr.mapea : <U>(callbackfn: (value: number, index: number, array: number[]) => U, thisArg?: any) => U[]
+>arr : number[]
+>mapea : <U>(callbackfn: (value: number, index: number, array: number[]) => U, thisArg?: any) => U[]
+>x => x * 2 : (x: number) => number
+>x : number
+>x * 2 : number
+>x : number
+>2 : 2
+>filtra : { <S extends number>(predicate: (value: number, index: number, array: number[]) => value is S, thisArg?: any): S[]; (predicate: (value: number, index: number, array: number[]) => unknown, thisArg?: any): number[]; }
+>x => x > 2 : (x: number) => boolean
+>x : number
+>x > 2 : boolean
+>x : number
+>2 : 2
+
+const deArreglo: number[] = Arreglo.desde([1]).concatena(Arreglo.de(2));
+>deArreglo : number[]
+>Arreglo.desde([1]).concatena(Arreglo.de(2)) : number[]
+>Arreglo.desde([1]).concatena : { (...items: ConcatArray<number>[]): number[]; (...items: (number | ConcatArray<number>)[]): number[]; }
+>Arreglo.desde([1]) : number[]
+>Arreglo.desde : { <T>(arrayLike: ArrayLike<T>): T[]; <T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[]; <T>(iterable: Iterable<T> | ArrayLike<T>): T[]; <T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[]; }
+>Arreglo : ArrayConstructor
+>desde : { <T>(arrayLike: ArrayLike<T>): T[]; <T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[]; <T>(iterable: Iterable<T> | ArrayLike<T>): T[]; <T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[]; }
+>[1] : number[]
+>1 : 1
+>concatena : { (...items: ConcatArray<number>[]): number[]; (...items: (number | ConcatArray<number>)[]): number[]; }
+>Arreglo.de(2) : number[]
+>Arreglo.de : <T>(...items: T[]) => T[]
+>Arreglo : ArrayConstructor
+>de : <T>(...items: T[]) => T[]
+>2 : 2
+
+const texto: string = (1.5).aFijo(1).aMayúsculas();
+>texto : string
+>(1.5).aFijo(1).aMayúsculas() : string
+>(1.5).aFijo(1).aMayúsculas : () => string
+>(1.5).aFijo(1) : string
+>(1.5).aFijo : (fractionDigits?: number) => string
+>(1.5) : 1.5
+>1.5 : 1.5
+>aFijo : (fractionDigits?: number) => string
+>1 : 1
+>aMayúsculas : () => string
+
+const largoDeTexto: number = "abc".longitud;
+>largoDeTexto : number
+>"abc".longitud : number
+>"abc" : "abc"
+>longitud : number
+
+const máximo: number = Mat.máx(1, Mat.piso(2.5));
+>máximo : number
+>Mat.máx(1, Mat.piso(2.5)) : number
+>Mat.máx : (...values: number[]) => number
+>Mat : Math
+>máx : (...values: number[]) => number
+>1 : 1
+>Mat.piso(2.5) : number
+>Mat.piso : (x: number) => number
+>Mat : Math
+>piso : (x: number) => number
+>2.5 : 2.5
+
+const ahora: number = Fecha.ahora();
+>ahora : number
+>Fecha.ahora() : number
+>Fecha.ahora : () => number
+>Fecha : DateConstructor
+>ahora : () => number
+
+const esArreglo: boolean = Arreglo.esArreglo(arr);
+>esArreglo : boolean
+>Arreglo.esArreglo(arr) : boolean
+>Arreglo.esArreglo : (arg: any) => arg is any[]
+>Arreglo : ArrayConstructor
+>esArreglo : (arg: any) => arg is any[]
+>arr : number[]
+
+const mapa = nuevo Mapa<string, number>();
+>mapa : Map<string, number>
+>nuevo Mapa<string, number>() : Map<string, number>
+>Mapa : MapConstructor
+
+const tamaño: number = mapa.tamaño;
+>tamaño : number
+>mapa.tamaño : number
+>mapa : Map<string, number>
+>tamaño : number
+
+const claves: string[] = Arreglo.desde(mapa.claves());
+>claves : string[]
+>Arreglo.desde(mapa.claves()) : string[]
+>Arreglo.desde : { <T>(arrayLike: ArrayLike<T>): T[]; <T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[]; <T>(iterable: Iterable<T> | ArrayLike<T>): T[]; <T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[]; }
+>Arreglo : ArrayConstructor
+>desde : { <T>(arrayLike: ArrayLike<T>): T[]; <T, U>(arrayLike: ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[]; <T>(iterable: Iterable<T> | ArrayLike<T>): T[]; <T, U>(iterable: Iterable<T> | ArrayLike<T>, mapfn: (v: T, k: number) => U, thisArg?: any): U[]; }
+>mapa.claves() : MapIterator<string>
+>mapa.claves : () => MapIterator<string>
+>mapa : Map<string, number>
+>claves : () => MapIterator<string>
+
+// Functions, errors and Object.prototype names, on any object.
+función saluda(nombre: string): string { devuelve nombre; }
+>saluda : (nombre: string) => string
+>nombre : string
+>nombre : string
+
+const nombreDeFunción: string = saluda.nombre;
+>nombreDeFunción : string
+>saluda.nombre : string
+>saluda : (nombre: string) => string
+>nombre : string
+
+const llamado: string = saluda.llama(indefinido, "Ana");
+>llamado : string
+>saluda.llama(indefinido, "Ana") : string
+>saluda.llama : <T, A extends any[], R>(this: (this: T, ...args: A) => R, thisArg: T, ...args: A) => R
+>saluda : (nombre: string) => string
+>llama : <T, A extends any[], R>(this: (this: T, ...args: A) => R, thisArg: T, ...args: A) => R
+>indefinido : undefined
+>"Ana" : "Ana"
+
+const error = nuevo Error("x");
+>error : Error
+>nuevo Error("x") : Error
+>Error : ErrorConstructor
+>"x" : "x"
+
+const mensaje: string = error.mensaje;
+>mensaje : string
+>error.mensaje : string
+>error : Error
+>mensaje : string
+
+const pila: string | undefined = error.pila;
+>pila : string | undefined
+>error.pila : string | undefined
+>error : Error
+>pila : string | undefined
+
+const persona = { nombre: "Ana", edad: 3 };
+>persona : { nombre: string; edad: number; }
+>{ nombre: "Ana", edad: 3 } : { nombre: string; edad: number; }
+>nombre : string
+>"Ana" : "Ana"
+>edad : number
+>3 : 3
+
+const comoTexto: string = persona.aCadena();
+>comoTexto : string
+>persona.aCadena() : string
+>persona.aCadena : () => string
+>persona : { nombre: string; edad: number; }
+>aCadena : () => string
+
+const tienePropia: boolean = persona.tienePropiedadPropia("edad");
+>tienePropia : boolean
+>persona.tienePropiedadPropia("edad") : boolean
+>persona.tienePropiedadPropia : (v: PropertyKey) => boolean
+>persona : { nombre: string; edad: number; }
+>tienePropiedadPropia : (v: PropertyKey) => boolean
+>"edad" : "edad"
+
+// Plain data keeps its keys as written, also words that are builtin elsewhere.
+const datos = { longitud: 3, pega: "no", nombre: "datos" };
+>datos : { longitud: number; pega: string; nombre: string; }
+>{ longitud: 3, pega: "no", nombre: "datos" } : { longitud: number; pega: string; nombre: string; }
+>longitud : number
+>3 : 3
+>pega : string
+>"no" : "no"
+>nombre : string
+>"datos" : "datos"
+
+const longitudDeDatos: number = datos.longitud;
+>longitudDeDatos : number
+>datos.longitud : number
+>datos : { longitud: number; pega: string; nombre: string; }
+>longitud : number
+
+const pegaDeDatos: string = datos.pega;
+>pegaDeDatos : string
+>datos.pega : string
+>datos : { longitud: number; pega: string; nombre: string; }
+>pega : string
+
+const nombreDeDatos: string = persona.nombre;
+>nombreDeDatos : string
+>persona.nombre : string
+>persona : { nombre: string; edad: number; }
+>nombre : string
+
+// Type parameters resolve on their constraint, and `este` on the class.
+función primero<T extiende string[]>(lista: T): number { devuelve lista.longitud; }
+>primero : <T extends string[]>(lista: T) => number
+>lista : T
+>lista.longitud : number
+>lista : T
+>longitud : number
+
+clase Caja {
+>Caja : Caja
+
+    elementos: number[] = [];
+>elementos : number[]
+>[] : never[]
+
+    cuenta(): number { devuelve este.elementos.longitud; }
+>cuenta : () => number
+>este.elementos.longitud : number
+>este.elementos : number[]
+>este : this
+>elementos : number[]
+>longitud : number
+}
+
+// Element access with a constant key, indexed access types, `in` and `borra`.
+const porClave: number = arr['longitud'];
+>porClave : number
+>arr['longitud'] : number
+>arr : number[]
+>'longitud' : "longitud"
+
+type Largo = number[]['longitud'];
+>Largo : number
+
+const largoDeTipo: Largo = 1;
+>largoDeTipo : number
+>1 : 1
+
+const tieneLongitud: boolean = 'longitud' en arr;
+>tieneLongitud : boolean
+>'longitud' en arr : boolean
+>'longitud' : "longitud"
+>arr : number[]
+
+const opcional: { longitud?: number; mensaje?: string } = {};
+>opcional : { longitud?: number; mensaje?: string; }
+>longitud : number | undefined
+>mensaje : string | undefined
+>{} : {}
+
+borra opcional.longitud;
+>borra opcional.longitud : boolean
+>opcional.longitud : number | undefined
+>opcional : { longitud?: number; mensaje?: string; }
+>longitud : number | undefined
+
+const errorParcial: Partial<Error> = {};
+>errorParcial : Partial<Error>
+>{} : {}
+
+borra errorParcial.mensaje;
+>borra errorParcial.mensaje : boolean
+>errorParcial.mensaje : string | undefined
+>errorParcial : Partial<Error>
+>mensaje : string | undefined
+
+// Destructuring.
+const { longitud } = arr;
+>longitud : number
+>arr : number[]
+
+const { longitud: n, pega } = arr;
+>longitud : any
+>n : number
+>pega : (...items: number[]) => number
+>arr : number[]
+
+const { mensaje: m, nombre: nombreDeError } = error;
+>mensaje : any
+>m : string
+>nombre : any
+>nombreDeError : string
+>error : Error
+
+const { longitud: l } = datos;
+>longitud : any
+>l : number
+>datos : { longitud: number; pega: string; nombre: string; }
+
+// Narrowing by a discriminant and by `in`.
+asinc función resultados(): Promesa<number> {
+>resultados : () => Promesa<number>
+
+    const todas = espera Promesa.todasAsentadas([Promesa.resuelve(1)]);
+>todas : [PromiseSettledResult<number>]
+>espera Promesa.todasAsentadas([Promesa.resuelve(1)]) : [PromiseSettledResult<number>]
+>Promesa.todasAsentadas([Promesa.resuelve(1)]) : Promise<[PromiseSettledResult<number>]>
+>Promesa.todasAsentadas : { <T extends readonly unknown[] | []>(values: T): Promise<{ -readonly [P in keyof T]: PromiseSettledResult<Awaited<T[P]>>; }>; <T>(values: Iterable<T | PromiseLike<T>>): Promise<PromiseSettledResult<Awaited<T>>[]>; }
+>Promesa : PromiseConstructor
+>todasAsentadas : { <T extends readonly unknown[] | []>(values: T): Promise<{ -readonly [P in keyof T]: PromiseSettledResult<Awaited<T[P]>>; }>; <T>(values: Iterable<T | PromiseLike<T>>): Promise<PromiseSettledResult<Awaited<T>>[]>; }
+>[Promesa.resuelve(1)] : [Promise<number>]
+>Promesa.resuelve(1) : Promise<number>
+>Promesa.resuelve : { (): Promise<void>; <T>(value: T): Promise<Awaited<T>>; <T>(value: T | PromiseLike<T>): Promise<Awaited<T>>; }
+>Promesa : PromiseConstructor
+>resuelve : { (): Promise<void>; <T>(value: T): Promise<Awaited<T>>; <T>(value: T | PromiseLike<T>): Promise<Awaited<T>>; }
+>1 : 1
+
+    sea suma = 0;
+>suma : number
+>0 : 0
+
+    por (const r de todas) {
+>r : PromiseSettledResult<number>
+>todas : [PromiseSettledResult<number>]
+
+        si (r.estado === "fulfilled") {
+>r.estado === "fulfilled" : boolean
+>r.estado : "fulfilled" | "rejected"
+>r : PromiseSettledResult<number>
+>estado : "fulfilled" | "rejected"
+>"fulfilled" : "fulfilled"
+
+            suma += r.valor;
+>suma += r.valor : number
+>suma : number
+>r.valor : number
+>r : PromiseFulfilledResult<number>
+>valor : number
+
+        } sino {
+            const razón: unknown = r.razón;
+>razón : unknown
+>r.razón : any
+>r : PromiseRejectedResult
+>razón : any
+        }
+    }
+    devuelve suma;
+>suma : number
+}
+función describe(x: string[] | { otro: number }): number {
+>describe : (x: string[] | { otro: number; }) => number
+>x : string[] | { otro: number; }
+>otro : number
+
+    si ('longitud' en x) {
+>'longitud' en x : boolean
+>'longitud' : "longitud"
+>x : string[] | { otro: number; }
+
+        devuelve x.longitud;
+>x.longitud : number
+>x : string[]
+>longitud : number
+    }
+    devuelve x.otro;
+>x.otro : number
+>x : { otro: number; }
+>otro : number
+}
+
+// Namespaces of the standard library, as values and as types.
+const formato: Intl.FormatoFechaHora = nuevo Intl.FormatoFechaHora("es");
+>formato : Intl.DateTimeFormat
+>Intl : any
+>nuevo Intl.FormatoFechaHora("es") : Intl.DateTimeFormat
+>Intl.FormatoFechaHora : Intl.DateTimeFormatConstructor
+>Intl : typeof Intl
+>FormatoFechaHora : Intl.DateTimeFormatConstructor
+>"es" : "es"
+
+const reflejado: (string | symbol)[] = Refleja.clavesPropias({});
+>reflejado : (string | symbol)[]
+>Refleja.clavesPropias({}) : (string | symbol)[]
+>Refleja.clavesPropias : (target: object) => (string | symbol)[]
+>Refleja : typeof Reflect
+>clavesPropias : (target: object) => (string | symbol)[]
+>{} : {}
+
+=== ingles.ts ===
+// js-eng is unchanged.
+const arr: number[] = [1];
+>arr : number[]
+>[1] : number[]
+>1 : 1
+
+const length: number = arr.length;
+>length : number
+>arr.length : number
+>arr : number[]
+>length : number
+
+const data = { longitud: 1 };
+>data : { longitud: number; }
+>{ longitud: 1 } : { longitud: number; }
+>longitud : number
+>1 : 1
+
+const longitud: number = data.longitud;
+>longitud : number
+>data.longitud : number
+>data : { longitud: number; }
+>longitud : number
+

@@ -1,0 +1,56 @@
+//// [tests/cases/compiler/sourceDialectConsoleNode.ts] ////
+
+=== /node_modules/@types/node/index.d.ts ===
+declare module "node:console" {
+>"node:console" : typeof import("node:console")
+
+    global {
+>global : typeof global
+
+        interface Console {
+            log(...data: any[]): void;
+>log : (...data: any[]) => void
+>data : any[]
+
+            warn(...data: any[]): void;
+>warn : (...data: any[]) => void
+>data : any[]
+
+            table(tabularData: any): void;
+>table : (tabularData: any) => void
+>tabularData : any
+        }
+        var console: Console;
+>console : Console
+    }
+    export = globalThis.console;
+>globalThis.console : Console
+>globalThis : typeof globalThis
+>console : Console
+}
+
+=== /consola.ts ===
+//# sourceDialect=js-spa
+exporta {};
+
+consola.reg("hola");
+>consola.reg("hola") : void
+>consola.reg : (...data: any[]) => void
+>consola : Console
+>reg : (...data: any[]) => void
+>"hola" : "hola"
+
+consola.advierte("cuidado");
+>consola.advierte("cuidado") : void
+>consola.advierte : (...data: any[]) => void
+>consola : Console
+>advierte : (...data: any[]) => void
+>"cuidado" : "cuidado"
+
+consola.log("custom");
+>consola.log("custom") : any
+>consola.log : any
+>consola : Console
+>log : any
+>"custom" : "custom"
+

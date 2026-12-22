@@ -27,9 +27,9 @@ const url = importa.meta;
 función Objetivo() {
     devuelve nuevo.dest === indefinido;
 }
-por (const x de [1, 2]) { x.toFixed(); }
+por (const x de [1, 2]) { x.aFijo(); }
 asinc función recorre(xs: AsyncIterable<number>) {
-    por espera (const x de xs) { x.toFixed(); }
+    por espera (const x de xs) { x.aFijo(); }
 }
 
 // Outside their grammar positions, they are identifiers and property names.
@@ -44,7 +44,7 @@ const box = { as, from, of, target, assert };
 clase Base {
     "constructor"(público valor: number) {}
 }
-nuevo Base(1).valor.toFixed();
+nuevo Base(1).valor.aFijo();
 
 // @filename: pseudo.js
 //# sourceDialect=js-spa

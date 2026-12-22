@@ -1,0 +1,15 @@
+consola.ts(7,9): error TS2551: Property 'log' does not exist on type 'Console'. Did you mean 'reg'?
+
+
+==== consola.ts (1 errors) ====
+    //# sourceDialect=js-spa
+    exporta {};
+    
+    consola.reg("hola");
+    consola.advierte("cuidado");
+    consola.error("mal");
+    consola.log("custom");
+            ~~~
+!!! error TS2551: Property 'log' does not exist on type 'Console'. Did you mean 'reg'?
+!!! related TS2728 lib.dom.d.ts:--:--: 'reg' is declared here.
+    

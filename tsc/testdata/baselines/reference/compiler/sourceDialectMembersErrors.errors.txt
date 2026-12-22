@@ -1,0 +1,70 @@
+errores.ts(5,5): error TS2551: Property 'length' does not exist on type 'number[]'. Did you mean 'longitud'?
+errores.ts(6,5): error TS2551: Property 'push' does not exist on type 'number[]'. Did you mean 'pega'?
+errores.ts(7,5): error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.
+errores.ts(8,9): error TS2339: Property 'length' does not exist on type 'number[]'.
+errores.ts(9,9): error TS2551: Property 'from' does not exist on type 'ArrayConstructor'. Did you mean 'desde'?
+errores.ts(10,18): error TS2551: Property 'message' does not exist on type 'Error'. Did you mean 'mensaje'?
+errores.ts(13,5): error TS2551: Property 'pegar' does not exist on type 'number[]'. Did you mean 'pega'?
+errores.ts(14,7): error TS2551: Property 'aMayusculas' does not exist on type '"abc"'. Did you mean 'aMayúsculas'?
+errores.ts(18,7): error TS2339: Property 'longitud' does not exist on type '{ nombre: string; }'.
+errores.ts(22,7): error TS2339: Property 'longitud' does not exist on type 'number[] | { longitud: string; }'.
+  Property 'longitud' does not exist on type 'number[]'.
+errores.ts(25,21): error TS2724: 'Intl' has no exported member named 'DateTimeFormat'. Did you mean 'FormatoFechaHora'?
+
+
+==== errores.ts (11 errors) ====
+    //# sourceDialect=js-spa
+    exporta {};
+    
+    const arr: number[] = [1, 2, 3];
+    arr.length;
+        ~~~~~~
+!!! error TS2551: Property 'length' does not exist on type 'number[]'. Did you mean 'longitud'?
+!!! related TS2728 lib.es5.d.ts:--:--: 'longitud' is declared here.
+    arr.push(4);
+        ~~~~
+!!! error TS2551: Property 'push' does not exist on type 'number[]'. Did you mean 'pega'?
+!!! related TS2728 lib.es5.d.ts:--:--: 'pega' is declared here.
+    arr['length'];
+        ~~~~~~~~
+!!! error TS7015: Element implicitly has an 'any' type because index expression is not of type 'number'.
+    const { length } = arr;
+            ~~~~~~
+!!! error TS2339: Property 'length' does not exist on type 'number[]'.
+    Arreglo.from([1]);
+            ~~~~
+!!! error TS2551: Property 'from' does not exist on type 'ArrayConstructor'. Did you mean 'desde'?
+!!! related TS2728 lib.es2015.core.d.ts:--:--: 'desde' is declared here.
+    nuevo Error("x").message;
+                     ~~~~~~~
+!!! error TS2551: Property 'message' does not exist on type 'Error'. Did you mean 'mensaje'?
+!!! related TS2728 lib.es5.d.ts:--:--: 'mensaje' is declared here.
+    
+    // Misspelled names are compared with the dialect's spellings.
+    arr.pegar(4);
+        ~~~~~
+!!! error TS2551: Property 'pegar' does not exist on type 'number[]'. Did you mean 'pega'?
+!!! related TS2728 lib.es5.d.ts:--:--: 'pega' is declared here.
+    "abc".aMayusculas();
+          ~~~~~~~~~~~
+!!! error TS2551: Property 'aMayusculas' does not exist on type '"abc"'. Did you mean 'aMayúsculas'?
+!!! related TS2728 lib.es5.d.ts:--:--: 'aMayúsculas' is declared here.
+    
+    // Plain data has no builtin `longitud`.
+    const datos = { nombre: "Ana" };
+    datos.longitud;
+          ~~~~~~~~
+!!! error TS2339: Property 'longitud' does not exist on type '{ nombre: string; }'.
+    
+    // A word that is builtin on only some members of a union is an error until narrowed.
+    declare const unión: number[] | { longitud: string };
+    unión.longitud;
+          ~~~~~~~~
+!!! error TS2339: Property 'longitud' does not exist on type 'number[] | { longitud: string; }'.
+!!! error TS2339:   Property 'longitud' does not exist on type 'number[]'.
+    
+    // Namespaces of the standard library.
+    const formato: Intl.DateTimeFormat = nuevo Intl.FormatoFechaHora("es");
+                        ~~~~~~~~~~~~~~
+!!! error TS2724: 'Intl' has no exported member named 'DateTimeFormat'. Did you mean 'FormatoFechaHora'?
+    

@@ -8,30 +8,30 @@
 //# sourceDialect=ts-spa
 función declaración() {
     const flecha = () => argumentos[1];
-    devuelve argumentos.length + flecha();
+    devuelve argumentos.longitud + flecha();
 }
 const expresión = función () { devuelve argumentos[0]; };
 clase Clase {
-    constructor() { argumentos.length; }
+    constructor() { argumentos.longitud; }
     método() { devuelve argumentos; }
-    ten valor() { devuelve argumentos.length; }
+    ten valor() { devuelve argumentos.longitud; }
 }
 
 // A property name is as written.
 función propiedades() {
     const caja = { argumentos };
-    const largo: number = caja.argumentos.length;
+    const largo: number = caja.argumentos.longitud;
     caja.arguments;
     devuelve { argumentos: 1 }.argumentos + largo;
 }
 
 // The English spelling is an ordinary name.
 función parámetro(arguments: string) {
-    devuelve arguments.trim();
+    devuelve arguments.recorta();
 }
 función local() {
     const arguments = "a";
-    devuelve () => arguments.trim();
+    devuelve () => arguments.recorta();
 }
 función libre() {
     devuelve arguments;
@@ -57,7 +57,7 @@ argumentos;
 // A function that uses the arguments object can have a tag for parameters that it does not declare.
 /** @param {...number} valores */
 función variadica() {
-    devuelve argumentos.length;
+    devuelve argumentos.longitud;
 }
 /** @param {...number} valores */
 función noVariadica() {

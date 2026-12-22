@@ -537,7 +537,7 @@ func (c *Checker) narrowTypeByBinaryExpression(f *FlowState, t *Type, expr *ast.
 		if c.isMatchingReference(f.reference, target) {
 			leftType := c.getKeyTypeOfInOperand(expr.Left, c.getTypeOfExpression(expr.Left))
 			if isTypeUsableAsPropertyName(leftType) {
-				return c.narrowTypeByInKeyword(f, t, leftType, assumeTrue)
+				return c.narrowTypeByInKeyword(f, t, leftType, expr.Left, assumeTrue)
 			}
 		}
 	case ast.KindCommaToken:
@@ -709,7 +709,7 @@ func (c *Checker) narrowTypeByDiscriminantProperty(t *Type, access *ast.Node, op
 	if (operator == ast.KindEqualsEqualsEqualsToken || operator == ast.KindExclamationEqualsEqualsToken) && t.flags&TypeFlagsUnion != 0 {
 		keyPropertyName := c.getKeyPropertyName(t)
 		if keyPropertyName != "" {
-			if accessedName, ok := c.getAccessedPropertyName(access); ok && keyPropertyName == accessedName {
+			if accessedName, ok := c.getAccessedPropertyKey(access, t); ok && keyPropertyName == accessedName {
 				candidate := c.getConstituentTypeForKeyType(t, c.getTypeOfExpression(value))
 				if candidate != nil {
 					if assumeTrue && operator == ast.KindEqualsEqualsEqualsToken || !assumeTrue && operator == ast.KindExclamationEqualsEqualsToken {
@@ -729,15 +729,15 @@ func (c *Checker) narrowTypeByDiscriminantProperty(t *Type, access *ast.Node, op
 }
 
 func (c *Checker) narrowTypeByDiscriminant(t *Type, access *ast.Node, narrowType func(t *Type) *Type) *Type {
-	propName, ok := c.getAccessedPropertyName(access)
-	if !ok {
-		return t
-	}
 	optionalChain := ast.IsOptionalChain(access)
 	removeNullable := c.strictNullChecks && (optionalChain || isNonNullAccess(access)) && c.maybeTypeOfKind(t, TypeFlagsNullable)
 	nonNullType := t
 	if removeNullable {
 		nonNullType = c.getTypeWithFacts(t, TypeFactsNEUndefinedOrNull)
+	}
+	propName, ok := c.getAccessedPropertyKey(access, nonNullType)
+	if !ok {
+		return t
 	}
 	propType := c.getTypeOfPropertyOfType(nonNullType, propName)
 	if propType == nil {
@@ -1004,16 +1004,24 @@ func (c *Checker) narrowTypeByPrivateIdentifierInInExpression(f *FlowState, t *T
 	return c.getNarrowedType(t, targetType, assumeTrue, true /*checkDerived*/)
 }
 
-func (c *Checker) narrowTypeByInKeyword(f *FlowState, t *Type, nameType *Type, assumeTrue bool) *Type {
+// narrowTypeByInKeyword narrows t by `name in x`, where nameType is the type of the left operand, left.
+func (c *Checker) narrowTypeByInKeyword(f *FlowState, t *Type, nameType *Type, left *ast.Node, assumeTrue bool) *Type {
 	name := getPropertyNameFromType(nameType)
+	// A constant key is resolved on each object.
+	keyOn := func(t *Type) string {
+		if c.hasDialects && ast.IsStringLiteralLike(left) && name == left.Text() {
+			return c.getMemberKey(left, name, t, core.CoreIdentifierCategoryNone)
+		}
+		return name
+	}
 	isKnownProperty := someType(t, func(t *Type) bool {
-		return c.isTypePresencePossible(t, name, true /*assumeTrue*/)
+		return c.isTypePresencePossible(t, keyOn(t), true /*assumeTrue*/)
 	})
 	if isKnownProperty {
 		// If the check is for a known property (i.e. a property declared in some constituent of
 		// the target type), we filter the target type by presence of absence of the property.
 		return c.filterType(t, func(t *Type) bool {
-			return c.isTypePresencePossible(t, name, assumeTrue)
+			return c.isTypePresencePossible(t, keyOn(t), assumeTrue)
 		})
 	}
 	if assumeTrue {
@@ -1236,7 +1244,7 @@ func (c *Checker) narrowTypeBySwitchOptionalChainContainment(t *Type, data *ast.
 
 func (c *Checker) narrowTypeBySwitchOnDiscriminantProperty(t *Type, access *ast.Node, data *ast.FlowSwitchClauseData) *Type {
 	if data.ClauseStart < data.ClauseEnd && t.flags&TypeFlagsUnion != 0 {
-		accessedName, _ := c.getAccessedPropertyName(access)
+		accessedName, _ := c.getAccessedPropertyKey(access, t)
 		if accessedName != "" && c.getKeyPropertyName(t) == accessedName {
 			clauseTypes := c.getSwitchClauseTypes(data.SwitchStatement)[data.ClauseStart:data.ClauseEnd]
 			candidate := c.getUnionType(core.Map(clauseTypes, func(s *Type) *Type {
@@ -1446,11 +1454,11 @@ func (c *Checker) getDiscriminantPropertyAccess(f *FlowState, expr *ast.Node, co
 	if f.declaredType.flags&TypeFlagsUnion != 0 || computedType.flags&TypeFlagsUnion != 0 {
 		access := c.getCandidateDiscriminantPropertyAccess(f, expr)
 		if access != nil {
-			if name, ok := c.getAccessedPropertyName(access); ok {
-				t := computedType
-				if f.declaredType.flags&TypeFlagsUnion != 0 && c.isTypeSubsetOf(computedType, f.declaredType) {
-					t = f.declaredType
-				}
+			t := computedType
+			if f.declaredType.flags&TypeFlagsUnion != 0 && c.isTypeSubsetOf(computedType, f.declaredType) {
+				t = f.declaredType
+			}
+			if name, ok := c.getAccessedPropertyKey(access, t); ok {
 				if c.isDiscriminantProperty(t, name) {
 					return access
 				}
@@ -1756,6 +1764,33 @@ func (c *Checker) getAccessedPropertyName(access *ast.Node) (string, bool) {
 		return strconv.Itoa(slices.Index(access.Parent.Parameters(), access)), true
 	}
 	return "", false
+}
+
+// getAccessedPropertyKey returns the key that an access names on objects of type t. getAccessedPropertyName returns
+// the name before the receiver is known, which is enough to compare accesses with each other.
+func (c *Checker) getAccessedPropertyKey(access *ast.Node, t *Type) (string, bool) {
+	name, ok := c.getAccessedPropertyName(access)
+	if !ok || !c.hasDialects {
+		return name, ok
+	}
+	var nameNode *ast.Node
+	switch {
+	case ast.IsPropertyAccessExpression(access):
+		if ast.IsIdentifier(access.Name()) {
+			nameNode = access.Name()
+		}
+	case ast.IsElementAccessExpression(access):
+		if argument := access.AsElementAccessExpression().ArgumentExpression; ast.IsStringLiteralLike(argument) {
+			nameNode = argument
+		}
+	case ast.IsBindingElement(access) && ast.IsObjectBindingPattern(access.Parent):
+		return c.getDestructuringKey(getBindingElementPropertyName(access), name, t), true
+	}
+	if nameNode == nil || name != nameNode.Text() {
+		// The name is not known when parsing, or it is a language protocol name.
+		return name, true
+	}
+	return c.getMemberKey(nameNode, name, t, core.CoreIdentifierCategoryNone), true
 }
 
 func (c *Checker) tryGetElementAccessExpressionName(node *ast.ElementAccessExpression) (string, bool) {
@@ -2395,7 +2430,7 @@ func (c *Checker) getTypeOfDestructuredProperty(t *Type, name *ast.Node) *Type {
 	if !isTypeUsableAsPropertyName(nameType) {
 		return c.errorType
 	}
-	text := c.getKeyOfPropertyNameNode(name, getPropertyNameFromType(nameType), core.CoreIdentifierCategoriesLiteralKey)
+	text := c.getDestructuringKey(name, getPropertyNameFromType(nameType), t)
 	if propType := c.getTypeOfPropertyOfType(t, text); propType != nil {
 		return propType
 	}

@@ -1,0 +1,44 @@
+//// [tests/cases/compiler/sourceDialectClassMembersErrors.ts] ////
+
+=== clases.ts ===
+//# sourceDialect=js-spa
+exporta {};
+
+// The canonical name is a custom name on a builtin base, so it overrides nothing.
+clase Pila extiende Arreglo<number> {
+>Pila : Pila
+>Arreglo : number[]
+
+    override push(x: number): number { devuelve 0; }
+>push : (x: number) => number
+>x : number
+>0 : 0
+
+    pega(...elementos: number[]): number { devuelve 0; }
+>pega : (...elementos: number[]) => number
+>elementos : number[]
+>0 : 0
+}
+
+// Overrides are checked by canonical names.
+clase MiError extiende Error {
+>MiError : MiError
+>Error : Error
+
+    override mensaje = 1;
+>mensaje : number
+>1 : 1
+}
+
+// Circular bases.
+clase A extiende B { longitud = 1; }
+>A : A
+>B : typeof B
+>longitud : number
+>1 : 1
+
+clase B extiende A { pega() {} }
+>B : B
+>A : typeof A
+>pega : () => void
+

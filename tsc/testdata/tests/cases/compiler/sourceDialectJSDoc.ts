@@ -11,7 +11,7 @@
  * @returns {cierto}
  */
 función llama(retorno, texto) {
-    retorno(texto === nulo ? 0 : texto.length);
+    retorno(texto === nulo ? 0 : texto.longitud);
     devuelve cierto;
 }
 

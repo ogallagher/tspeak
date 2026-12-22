@@ -12,11 +12,11 @@ función declaración() {
 >argumentos : IArguments
 >1 : 1
 
-    devuelve argumentos.length + flecha();
->argumentos.length + flecha() : any
->argumentos.length : number
+    devuelve argumentos.longitud + flecha();
+>argumentos.longitud + flecha() : any
+>argumentos.longitud : number
 >argumentos : IArguments
->length : number
+>longitud : number
 >flecha() : any
 >flecha : () => any
 }
@@ -30,20 +30,20 @@ const expresión = función () { devuelve argumentos[0]; };
 clase Clase {
 >Clase : Clase
 
-    constructor() { argumentos.length; }
->argumentos.length : number
+    constructor() { argumentos.longitud; }
+>argumentos.longitud : number
 >argumentos : IArguments
->length : number
+>longitud : number
 
     método() { devuelve argumentos; }
 >método : () => IArguments
 >argumentos : IArguments
 
-    ten valor() { devuelve argumentos.length; }
+    ten valor() { devuelve argumentos.longitud; }
 >valor : number
->argumentos.length : number
+>argumentos.longitud : number
 >argumentos : IArguments
->length : number
+>longitud : number
 }
 
 // A property name is as written.
@@ -55,13 +55,13 @@ función propiedades() {
 >{ argumentos } : { argumentos: IArguments; }
 >argumentos : IArguments
 
-    const largo: number = caja.argumentos.length;
+    const largo: number = caja.argumentos.longitud;
 >largo : number
->caja.argumentos.length : number
+>caja.argumentos.longitud : number
 >caja.argumentos : IArguments
 >caja : { argumentos: IArguments; }
 >argumentos : IArguments
->length : number
+>longitud : number
 
     caja.arguments;
 >caja.arguments : any
@@ -83,11 +83,11 @@ función parámetro(arguments: string) {
 >parámetro : (arguments: string) => string
 >arguments : string
 
-    devuelve arguments.trim();
->arguments.trim() : string
->arguments.trim : () => string
+    devuelve arguments.recorta();
+>arguments.recorta() : string
+>arguments.recorta : () => string
 >arguments : string
->trim : () => string
+>recorta : () => string
 }
 función local() {
 >local : () => () => string
@@ -96,12 +96,12 @@ función local() {
 >arguments : "a"
 >"a" : "a"
 
-    devuelve () => arguments.trim();
->() => arguments.trim() : () => string
->arguments.trim() : string
->arguments.trim : () => string
+    devuelve () => arguments.recorta();
+>() => arguments.recorta() : () => string
+>arguments.recorta() : string
+>arguments.recorta : () => string
 >arguments : "a"
->trim : () => string
+>recorta : () => string
 }
 función libre() {
 >libre : () => any
@@ -154,10 +154,10 @@ argumentos;
 función variadica() {
 >variadica : () => number
 
-    devuelve argumentos.length;
->argumentos.length : number
+    devuelve argumentos.longitud;
+>argumentos.longitud : number
 >argumentos : IArguments
->length : number
+>longitud : number
 }
 /** @param {...number} valores */
 función noVariadica() {

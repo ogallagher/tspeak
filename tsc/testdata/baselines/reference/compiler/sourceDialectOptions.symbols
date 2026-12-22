@@ -1,0 +1,120 @@
+//// [tests/cases/compiler/sourceDialectOptions.ts] ////
+
+=== opciones.ts ===
+//# sourceDialect=js-spa
+exporta {};
+
+const formato = nuevo Intl.FormatoFechaHora("es", { zonaHoraria: "UTC", estiloFecha: "short" });
+>formato : Symbol(formato, Decl(opciones.ts, 3, 5))
+>Intl.FormatoFechaHora : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+>Intl : Symbol(Intl, Decl(lib.es5.d.ts, --, --), Decl(lib.es2016.intl.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2018.intl.d.ts, --, --), Decl(lib.es2019.intl.d.ts, --, --) ... and 7 more)
+>FormatoFechaHora : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+>zonaHoraria : Symbol(zonaHoraria, Decl(opciones.ts, 3, 51))
+>estiloFecha : Symbol(estiloFecha, Decl(opciones.ts, 3, 71))
+
+const zona: string = formato.opcionesResueltas().zonaHoraria;
+>zona : Symbol(zona, Decl(opciones.ts, 4, 5))
+>formato.opcionesResueltas().zonaHoraria : Symbol(Intl.ResolvedDateTimeFormatOptions.timeZone, Decl(lib.es5.d.ts, --, --))
+>formato.opcionesResueltas : Symbol(Intl.DateTimeFormat.resolvedOptions, Decl(lib.es5.d.ts, --, --))
+>formato : Symbol(formato, Decl(opciones.ts, 3, 5))
+>opcionesResueltas : Symbol(Intl.DateTimeFormat.resolvedOptions, Decl(lib.es5.d.ts, --, --))
+>zonaHoraria : Symbol(Intl.ResolvedDateTimeFormatOptions.timeZone, Decl(lib.es5.d.ts, --, --))
+
+const opciones = { zonaHoraria: "UTC" };
+>opciones : Symbol(opciones, Decl(opciones.ts, 5, 5))
+>zonaHoraria : Symbol(zonaHoraria, Decl(opciones.ts, 5, 18))
+
+nuevo Intl.FormatoFechaHora("es", opciones);
+>Intl.FormatoFechaHora : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+>Intl : Symbol(Intl, Decl(lib.es5.d.ts, --, --), Decl(lib.es2016.intl.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2018.intl.d.ts, --, --), Decl(lib.es2019.intl.d.ts, --, --) ... and 7 more)
+>FormatoFechaHora : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+>opciones : Symbol(opciones, Decl(opciones.ts, 5, 5))
+
+const declaradas: Intl.DateTimeFormatOptions = { horas12: cierto };
+>declaradas : Symbol(declaradas, Decl(opciones.ts, 7, 5))
+>Intl : Symbol(Intl, Decl(lib.es5.d.ts, --, --), Decl(lib.es2016.intl.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2018.intl.d.ts, --, --), Decl(lib.es2019.intl.d.ts, --, --) ... and 7 more)
+>DateTimeFormatOptions : Symbol(Intl.DateTimeFormatOptions, Decl(lib.es5.d.ts, --, --), Decl(lib.es2020.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --))
+>horas12 : Symbol(horas12, Decl(opciones.ts, 7, 48))
+
+const horas12: boolean | undefined = declaradas.horas12;
+>horas12 : Symbol(horas12, Decl(opciones.ts, 8, 5))
+>declaradas.horas12 : Symbol(Intl.DateTimeFormatOptions.hour12, Decl(lib.es5.d.ts, --, --))
+>declaradas : Symbol(declaradas, Decl(opciones.ts, 7, 5))
+>horas12 : Symbol(Intl.DateTimeFormatOptions.hour12, Decl(lib.es5.d.ts, --, --))
+
+const números = nuevo Intl.FormatoNúmero("es", { estilo: "currency", moneda: "EUR", máximoDígitosFracción: 2 });
+>números : Symbol(números, Decl(opciones.ts, 9, 5))
+>Intl.FormatoNúmero : Symbol(Intl.NumberFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2018.intl.d.ts, --, --), Decl(lib.es2020.bigint.d.ts, --, --), Decl(lib.es2023.intl.d.ts, --, --))
+>Intl : Symbol(Intl, Decl(lib.es5.d.ts, --, --), Decl(lib.es2016.intl.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2018.intl.d.ts, --, --), Decl(lib.es2019.intl.d.ts, --, --) ... and 7 more)
+>FormatoNúmero : Symbol(Intl.NumberFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2018.intl.d.ts, --, --), Decl(lib.es2020.bigint.d.ts, --, --), Decl(lib.es2023.intl.d.ts, --, --))
+>estilo : Symbol(estilo, Decl(opciones.ts, 9, 48))
+>moneda : Symbol(moneda, Decl(opciones.ts, 9, 68))
+>máximoDígitosFracción : Symbol(máximoDígitosFracción, Decl(opciones.ts, 9, 83))
+
+const conCausa = nuevo Error("x", { causa: 1 });
+>conCausa : Symbol(conCausa, Decl(opciones.ts, 10, 5))
+>Error : Symbol(Error, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2022.error.d.ts, --, --))
+>causa : Symbol(causa, Decl(opciones.ts, 10, 35))
+
+const causa: unknown = conCausa.causa;
+>causa : Symbol(causa, Decl(opciones.ts, 11, 5))
+>conCausa.causa : Symbol(Error.cause, Decl(lib.es2022.error.d.ts, --, --))
+>conCausa : Symbol(conCausa, Decl(opciones.ts, 10, 5))
+>causa : Symbol(Error.cause, Decl(lib.es2022.error.d.ts, --, --))
+
+const deArrayLike: number[] = Arreglo.desde({ longitud: 2 }, (_, i) => i);
+>deArrayLike : Symbol(deArrayLike, Decl(opciones.ts, 12, 5))
+>Arreglo.desde : Symbol(ArrayConstructor.from, Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --))
+>Arreglo : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 4 more)
+>desde : Symbol(ArrayConstructor.from, Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --))
+>longitud : Symbol(longitud, Decl(opciones.ts, 12, 45))
+>_ : Symbol(_, Decl(opciones.ts, 12, 62))
+>i : Symbol(i, Decl(opciones.ts, 12, 64))
+>i : Symbol(i, Decl(opciones.ts, 12, 64))
+
+const crudo: string = Cadena.crudo({ crudo: ["a", "b"] }, 1);
+>crudo : Symbol(crudo, Decl(opciones.ts, 13, 5))
+>Cadena.crudo : Symbol(StringConstructor.raw, Decl(lib.es2015.core.d.ts, --, --))
+>Cadena : Symbol(String, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --) ... and 7 more)
+>crudo : Symbol(StringConstructor.raw, Decl(lib.es2015.core.d.ts, --, --))
+>crudo : Symbol(crudo, Decl(opciones.ts, 13, 36))
+
+// Errors: an option spelled the English way is a custom name, and option types are checked.
+nuevo Intl.FormatoFechaHora("es", { timeZone: "UTC" });
+>Intl.FormatoFechaHora : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+>Intl : Symbol(Intl, Decl(lib.es5.d.ts, --, --), Decl(lib.es2016.intl.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2018.intl.d.ts, --, --), Decl(lib.es2019.intl.d.ts, --, --) ... and 7 more)
+>FormatoFechaHora : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+>timeZone : Symbol(timeZone, Decl(opciones.ts, 16, 35))
+
+nuevo Intl.FormatoFechaHora("es", { zonaHoraria: 1 });
+>Intl.FormatoFechaHora : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+>Intl : Symbol(Intl, Decl(lib.es5.d.ts, --, --), Decl(lib.es2016.intl.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2018.intl.d.ts, --, --), Decl(lib.es2019.intl.d.ts, --, --) ... and 7 more)
+>FormatoFechaHora : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+>zonaHoraria : Symbol(zonaHoraria, Decl(opciones.ts, 17, 35))
+
+nuevo Intl.FormatoFechaHora("es", { estiloFecha: "corto" });
+>Intl.FormatoFechaHora : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+>Intl : Symbol(Intl, Decl(lib.es5.d.ts, --, --), Decl(lib.es2016.intl.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2018.intl.d.ts, --, --), Decl(lib.es2019.intl.d.ts, --, --) ... and 7 more)
+>FormatoFechaHora : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+>estiloFecha : Symbol(estiloFecha, Decl(opciones.ts, 18, 35))
+
+Arreglo.desde({ length: 2 });
+>Arreglo.desde : Symbol(ArrayConstructor.from, Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --))
+>Arreglo : Symbol(Array, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.symbol.wellknown.d.ts, --, --) ... and 4 more)
+>desde : Symbol(ArrayConstructor.from, Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.core.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --), Decl(lib.es2015.iterable.d.ts, --, --))
+>length : Symbol(length, Decl(opciones.ts, 19, 15))
+
+=== ingles.ts ===
+// js-eng uses the canonical names, and the js-spa spellings are ordinary keys there.
+new Intl.DateTimeFormat("es", { timeZone: "UTC" });
+>Intl.DateTimeFormat : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+>Intl : Symbol(Intl, Decl(lib.es5.d.ts, --, --), Decl(lib.es2016.intl.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2018.intl.d.ts, --, --), Decl(lib.es2019.intl.d.ts, --, --) ... and 7 more)
+>DateTimeFormat : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+>timeZone : Symbol(timeZone, Decl(ingles.ts, 1, 31))
+
+new Intl.DateTimeFormat("es", { zonaHoraria: "UTC" });
+>Intl.DateTimeFormat : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+>Intl : Symbol(Intl, Decl(lib.es5.d.ts, --, --), Decl(lib.es2016.intl.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2018.intl.d.ts, --, --), Decl(lib.es2019.intl.d.ts, --, --) ... and 7 more)
+>DateTimeFormat : Symbol(Intl.DateTimeFormat, Decl(lib.es5.d.ts, --, --), Decl(lib.es5.d.ts, --, --), Decl(lib.es2017.intl.d.ts, --, --), Decl(lib.es2021.intl.d.ts, --, --), Decl(lib.esnext.intl.d.ts, --, --))
+>zonaHoraria : Symbol(zonaHoraria, Decl(ingles.ts, 2, 31))
+

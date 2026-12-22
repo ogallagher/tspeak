@@ -3,10 +3,10 @@
 //// [spa.ts]
 //# sourceDialect=ts-spa
 función captura(...valores: number[]) {
-    devuelve asinc () => argumentos.length;
+    devuelve asinc () => argumentos.longitud;
 }
 función ordinario(arguments: number[]) {
-    devuelve asinc () => arguments.length;
+    devuelve asinc () => arguments.longitud;
 }
 
 //// [eng.ts]
@@ -33,11 +33,11 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 function captura(...valores) {
     return () => {
         var arguments_1 = arguments;
-        return __awaiter(this, void 0, void 0, function* () { return arguments_1.length; });
+        return __awaiter(this, void 0, void 0, function* () { return arguments_1.longitud; });
     };
 }
 function ordinario(arguments) {
-    return () => __awaiter(this, void 0, void 0, function* () { return arguments.length; });
+    return () => __awaiter(this, void 0, void 0, function* () { return arguments.longitud; });
 }
 //// [eng.js]
 "use strict";
